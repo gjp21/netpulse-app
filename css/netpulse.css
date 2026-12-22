@@ -252,6 +252,26 @@ svg.ico-sm { width: 15px; height: 15px; }
 .lstep.active .ldot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
 .lstep.done { color: var(--green); }
 .lstep.done .ldot { background: var(--green); }
+.btn-stop {
+  height: 26px; padding: 0 10px; border-radius: 8px; font-size: 11px; font-weight: 700;
+  border: 1px solid rgba(248, 113, 113, 0.45); background: rgba(248, 113, 113, 0.14);
+  color: #fecaca; cursor: pointer; transition: all 0.15s ease;
+}
+.btn-stop:hover { background: rgba(248, 113, 113, 0.25); }
+.rail-opt:disabled, .seg-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.server-rail.locked { opacity: 0.65; }
+.provider-result-pill {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 6px;
+  padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 650;
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--text-dim);
+}
+.cmp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; }
+.cmp-card {
+  display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: 12px;
+  background: var(--surface-2); border: 1px solid var(--border); font-size: 11.5px;
+}
+.cmp-card.current { border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.08); }
+.cmp-head { display: flex; align-items: center; justify-content: space-between; font-weight: 700; color: var(--text); }
 
 /* Symmetrical 4-Tile / 2x2 Quick Grid with Breathable Gaps */
 .quick-grid {

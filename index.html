@@ -24,7 +24,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="css/netpulse.css?v=19" />
+  <link rel="stylesheet" href="css/netpulse.css?v=20" />
 </head>
 <body>
   <!-- Slim Modern Header -->
@@ -132,9 +132,12 @@
         </div>
 
         <div id="liveBar" class="live-bar">
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:650;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;font-weight:650;">
             <span id="liveDoing">...</span>
-            <span id="livePct" class="mono" style="color:var(--accent);">0%</span>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span id="livePct" class="mono" style="color:var(--accent);">0%</span>
+              <button id="btnStopRun" class="btn-stop" type="button" style="display:none;">Detener</button>
+            </div>
           </div>
           <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
           <div class="live-steps" id="liveSteps">
@@ -151,13 +154,13 @@
         <div class="card-header">
           <div>
             <h2 data-i18n="resHeading">Resumen de Red</h2>
-            <div id="speedProviderBadge" class="card-sub"></div>
+            <div id="speedProviderBadge" class="provider-result-pill"></div>
           </div>
           <button id="btnQuickRescan" class="icon-btn" type="button" aria-label="Re-scan">
             <svg class="ico ico-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
           </button>
         </div>
-        <div id="providerCompareBox" style="display:none;margin-bottom:12px;"></div>
+        <div id="providerCompareBox" style="display:none;margin-bottom:14px;"></div>
         <div class="summary-hero">
           <div id="gaugeWrap"></div>
           <div class="kpi-grid">
@@ -512,11 +515,11 @@
     </div>
   </div>
 
-  <script src="js/i18n.js?v=19"></script>
-  <script src="js/browser-probes.js?v=19"></script>
-  <script src="js/analyzer.js?v=19"></script>
-  <script src="js/charts.js?v=19"></script>
-  <script src="js/exporter.js?v=19"></script>
-  <script src="js/main.js?v=19"></script>
+  <script src="js/i18n.js?v=20"></script>
+  <script src="js/browser-probes.js?v=20"></script>
+  <script src="js/analyzer.js?v=20"></script>
+  <script src="js/charts.js?v=20"></script>
+  <script src="js/exporter.js?v=20"></script>
+  <script src="js/main.js?v=20"></script>
 </body>
 </html>

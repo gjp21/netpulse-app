@@ -22,6 +22,7 @@
     devices: null,
     ssh: null,
     roomTests: [],
+    providerRuns: {},
     baselineSnapshot: null,
     profile: {
       planDown: 500, planUp: 50, ispType: 'fiber', monthlyCost: 75,
@@ -31,6 +32,7 @@
   };
 
   let pendingPresetId = null;
+  let activeRunToken = 0;
   const $ = (id) => document.getElementById(id);
   const T = () => window.NETPULSE_I18N[state.lang];
 
@@ -49,6 +51,7 @@
         speed: state.speed,
         devices: state.devices,
         roomTests: state.roomTests,
+        providerRuns: state.providerRuns,
         baselineSnapshot: state.baselineSnapshot,
       };
       localStorage.setItem(SESSION_KEY, JSON.stringify(payload));
@@ -71,6 +74,7 @@
       if (saved.speed) state.speed = saved.speed;
       if (saved.devices) state.devices = saved.devices;
       if (Array.isArray(saved.roomTests)) state.roomTests = saved.roomTests;
+      if (saved.providerRuns && typeof saved.providerRuns === 'object') state.providerRuns = saved.providerRuns;
       if (saved.baselineSnapshot) state.baselineSnapshot = saved.baselineSnapshot;
     } catch {}
   }
@@ -211,16 +215,51 @@
     updateStatusHeader();
   }
 
-  async function runModule(key, pctStart, pctEnd, deferRender = false) {
+  function setControlsLocked(locked) {
+    $('providerDrawer').classList.toggle('locked', locked);
+    document.querySelectorAll('#providerDrawer .rail-opt, #planTierBar .seg-btn, #wallTypeBar .seg-btn, #btnRunWalk, #btnQuickRescan').forEach((el) => {
+      el.disabled = locked;
+    });
+    document.querySelectorAll('#view-plan input, #view-plan select').forEach((el) => {
+      el.disabled = locked;
+    });
+    $('btnStopRun').style.display = locked ? 'inline-flex' : 'none';
+    $('btnStopRun').textContent = state.lang === 'es' ? 'Detener' : 'Stop';
+  }
+
+  function stopActiveRun() {
+    if (!state.running) return;
+    activeRunToken += 1; // invalidates in-flight promises immediately
+    stopSmoothTicker();
+    state.running = false;
+    setControlsLocked(false);
+    $('btnRunFull').disabled = false;
+    $('btnRunFull').classList.remove('scanning');
+    $('orbIco').innerHTML = PLAY_SVG;
+    $('orbLabel').textContent = T().orbStart;
+    $('liveDoing').textContent = state.lang === 'es' ? 'Prueba detenida — puedes cambiar servidor o ajustes' : 'Test stopped — safe to change server or settings';
+    renderAll();
+  }
+
+  function providerIconSvg(p) {
+    if (p === 'mlab') return '<svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
+    if (p === 'fastly') return '<svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
+    if (p === 'multi') return '<svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>';
+    return '<svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>';
+  }
+
+  async function runModule(key, pctStart, pctEnd, deferRender = false, runToken = activeRunToken, runProvider = state.speedProvider) {
+    if (runToken !== activeRunToken) return;
     const es = state.lang === 'es';
     setLiveProgress(T().stepsDoing[key] || key, pctStart);
     if (key === 'system') setLiveStep('wifi', 'active');
     if (key === 'dns') setLiveStep('dns', 'active');
     if (key === 'speed') setLiveStep('down', 'active');
 
-    const useBrowserNative = !state.online || (state.isRemoteLan && key === 'speed') || (key === 'speed' && state.speedProvider !== 'cloudflare');
+    const useBrowserNative = !state.online || (state.isRemoteLan && key === 'speed') || (key === 'speed' && runProvider !== 'cloudflare');
 
     const onSpeedStage = (stage, pct) => {
+      if (runToken !== activeRunToken) return;
       if (stage === 'ping') {
         setLiveProgress(es ? 'Midiendo latencia en reposo...' : 'Measuring idle latency...', pct);
         startSmoothTicker(56);
@@ -243,16 +282,21 @@
     if (useBrowserNative) {
       try {
         const bp = window.NetPulseBrowserProbes;
-        if (key === 'system') { state.system = await bp.runBrowserSystem(getManualMobileWifi()); setLiveStep('wifi', 'done'); }
-        else if (key === 'dns') { state.dns = await bp.runBrowserDns(); setLiveStep('dns', 'done'); }
-        else if (key === 'speed') {
-          state.speed = await bp.runBrowserSpeedtest(false, state.speedProvider, onSpeedStage);
-          setLiveStep('down', 'done'); setLiveStep('up', 'done');
-        } else return;
+        let res = null;
+        if (key === 'system') res = await bp.runBrowserSystem(getManualMobileWifi());
+        else if (key === 'dns') res = await bp.runBrowserDns();
+        else if (key === 'speed') res = await bp.runBrowserSpeedtest(false, runProvider, onSpeedStage);
+        else return;
+        if (runToken !== activeRunToken) return;
+        state[key] = res;
+        if (key === 'system') setLiveStep('wifi', 'done');
+        if (key === 'dns') setLiveStep('dns', 'done');
+        if (key === 'speed') { setLiveStep('down', 'done'); setLiveStep('up', 'done'); }
         stopSmoothTicker();
         if (!deferRender) renderAll();
         setLiveProgress(`${T().stepsDoing[key] || key}`, pctEnd);
       } catch (e) {
+        if (runToken !== activeRunToken) return;
         stopSmoothTicker();
         setLiveProgress(`Error: ${e.message}`, pctEnd);
       }
@@ -263,6 +307,7 @@
       if (key === 'speed') startSmoothTicker(92);
       const ep = { system: '/api/system', dns: '/api/dns', mtu: '/api/mtu', speed: '/api/speedtest', devices: '/api/devices' }[key];
       const data = await apiGet(ep);
+      if (runToken !== activeRunToken) return;
       stopSmoothTicker();
       state[key] = data;
       if (key === 'system') setLiveStep('wifi', 'done');
@@ -275,6 +320,7 @@
       if (!deferRender) renderAll();
       setLiveProgress(`${T().stepsDoing[key] || key}`, pctEnd);
     } catch (e) {
+      if (runToken !== activeRunToken) return;
       stopSmoothTicker();
       setLiveProgress(`Error: ${e.message}`, pctEnd);
     }
@@ -283,10 +329,12 @@
   async function runFullDiagnostic() {
     if (state.running) return;
     switchView('home');
+    const myToken = ++activeRunToken;
+    const lockedProvider = state.speedProvider;
     state.running = true;
     livePctVal = 0;
     resetLiveSteps();
-    // Hide any prior/partial score while scanning so the user NEVER sees a premature score!
+    setControlsLocked(true);
     $('resultSummaryCard').style.display = 'none';
     $('accTechSummary').style.display = 'none';
     $('btnRunFull').disabled = true;
@@ -295,27 +343,52 @@
     $('orbLabel').textContent = '5%';
 
     try {
-      setLiveProgress(T().stepsDoing.system, 5);
+      const provNames = { cloudflare: 'Cloudflare', mlab: 'M-Lab (Google)', fastly: 'Fastly CDN', multi: 'Cloudflare + M-Lab' };
+      setLiveProgress(`${provNames[lockedProvider] || lockedProvider} · ${T().stepsDoing.system}`, 5);
       startSmoothTicker(18);
-      await runModule('system', 10, 20, true);
+      await runModule('system', 10, 20, true, myToken, lockedProvider);
+      if (myToken !== activeRunToken) return;
       startSmoothTicker(36);
-      await runModule('dns', 24, 38, true);
-      if (state.online) await runModule('mtu', 40, 46, true);
-      await runModule('speed', 48, 94, true);
-      if (state.online) await runModule('devices', 95, 99, true);
+      await runModule('dns', 24, 38, true, myToken, lockedProvider);
+      if (myToken !== activeRunToken) return;
+      if (state.online) await runModule('mtu', 40, 46, true, myToken, lockedProvider);
+      if (myToken !== activeRunToken) return;
+      await runModule('speed', 48, 94, true, myToken, lockedProvider);
+      if (myToken !== activeRunToken) return;
+      if (state.online) await runModule('devices', 95, 99, true, myToken, lockedProvider);
+      if (myToken !== activeRunToken) return;
+
       stopSmoothTicker();
       state.running = false;
-      renderAll();
       const analysis = window.NetPulseAnalyzer.evaluate(state, state.profile, state.lang);
-      setLiveProgress(`${state.lang === 'es' ? 'Análisis completo' : 'Analysis complete'} · ${analysis.overall}/100 (${analysis.grade})`, 100);
-    } finally {
-      stopSmoothTicker();
-      state.running = false;
-      $('btnRunFull').disabled = false;
-      $('btnRunFull').classList.remove('scanning');
-      $('orbIco').innerHTML = PLAY_SVG;
-      $('orbLabel').textContent = T().orbStart;
+      // Save result indexed by provider so switching providers enables instant side-by-side comparison!
+      if (state.speed) {
+        const pKey = state.speed.provider || lockedProvider;
+        state.providerRuns[pKey] = {
+          provider: pKey,
+          label: state.speed.providerLabel || provNames[pKey] || pKey,
+          colo: state.speed.serverColo || '',
+          down: state.speed.downloadMbps,
+          up: state.speed.uploadMbps,
+          ping: state.speed.idlePingMs,
+          bloat: state.speed.bufferbloatGrade,
+          score: analysis.overall,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        };
+      }
       renderAll();
+      setLiveProgress(`${provNames[lockedProvider] || lockedProvider} · ${analysis.overall}/100 (${analysis.grade})`, 100);
+    } finally {
+      if (myToken === activeRunToken) {
+        stopSmoothTicker();
+        state.running = false;
+        setControlsLocked(false);
+        $('btnRunFull').disabled = false;
+        $('btnRunFull').classList.remove('scanning');
+        $('orbIco').innerHTML = PLAY_SVG;
+        $('orbLabel').textContent = T().orbStart;
+        renderAll();
+      }
     }
   }
 
@@ -396,12 +469,37 @@
     }).join('');
 
     const sp = state.speed;
-    $('speedProviderBadge').textContent = sp ? `${sp.providerLabel || 'Cloudflare'}${sp.serverColo ? ' · ' + sp.serverColo : ''}` : '';
+    if (sp) {
+      const pKey = sp.provider || 'cloudflare';
+      const ts = sp.timestamp ? new Date(sp.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+      $('speedProviderBadge').innerHTML = `${providerIconSvg(pKey)}<span>${sp.providerLabel || 'Cloudflare Speed'}${sp.serverColo ? ' · ' + sp.serverColo : ''}${ts ? ' · ' + ts : ''}</span>`;
+    } else {
+      $('speedProviderBadge').innerHTML = '';
+    }
+
+    // Show side-by-side Provider Comparison whenever multi-compare ran OR user tested 2+ providers!
     const cmpBox = $('providerCompareBox');
+    const savedRuns = Object.values(state.providerRuns || {});
     if (sp && sp.comparison && sp.comparison.length) {
-      cmpBox.style.display = 'flex'; cmpBox.style.gap = '8px'; cmpBox.style.flexWrap = 'wrap';
-      cmpBox.innerHTML = sp.comparison.map((c) => `<span class="pill info">${c.name}: <strong>${c.down}↓ / ${c.up}↑M</strong> · ${c.ping}ms</span>`).join('');
-    } else { cmpBox.style.display = 'none'; }
+      cmpBox.style.display = 'block';
+      cmpBox.innerHTML = `<div class="cmp-grid">${sp.comparison.map((c) => `
+        <div class="cmp-card">
+          <div class="cmp-head"><span>${c.name}</span><span class="pill info">${c.colo || 'Edge'}</span></div>
+          <div class="mono" style="color:var(--accent);font-weight:700;">${c.down}↓ / ${c.up}↑ Mbps</div>
+          <div class="card-sub">Ping ${c.ping} ms · Bloat ${c.bloat}</div>
+        </div>`).join('')}</div>`;
+    } else if (savedRuns.length >= 2) {
+      const curProv = sp ? (sp.provider || 'cloudflare') : '';
+      cmpBox.style.display = 'block';
+      cmpBox.innerHTML = `<div class="cmp-grid">${savedRuns.map((r) => `
+        <div class="cmp-card ${r.provider === curProv ? 'current' : ''}">
+          <div class="cmp-head"><span style="display:inline-flex;align-items:center;gap:5px;">${providerIconSvg(r.provider)}${r.label}</span><span class="mono">${r.score}/100</span></div>
+          <div class="mono" style="color:var(--accent);font-weight:700;">${r.down}↓ / ${r.up}↑ Mbps</div>
+          <div class="card-sub">Ping ${r.ping ?? '-'} ms · Bloat ${r.bloat} · ${r.time}</div>
+        </div>`).join('')}</div>`;
+    } else {
+      cmpBox.style.display = 'none';
+    }
 
     $('kpiDownVal').textContent = sp ? `${sp.downloadMbps}` : '--';
     $('kpiUpVal').textContent = sp ? `${sp.uploadMbps}` : '--';
@@ -545,10 +643,12 @@
     $('qtScan').addEventListener('click', runFullDiagnostic);
     $('btnRunFull').addEventListener('click', runFullDiagnostic);
     $('btnQuickRescan').addEventListener('click', runFullDiagnostic);
+    $('btnStopRun').addEventListener('click', stopActiveRun);
 
-    // Side-by-Side Vertical Server Rail (zero duplication, 1 tap)
+    // Side-by-Side Vertical Server Rail (locked while running!)
     document.querySelectorAll('#providerDrawer .rail-opt').forEach((ch) => {
       ch.addEventListener('click', () => {
+        if (state.running) return;
         state.speedProvider = ch.getAttribute('data-provider');
         try { localStorage.setItem('np_speed_provider', state.speedProvider); } catch {}
         syncProviderUI();
