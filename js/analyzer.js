@@ -486,6 +486,10 @@ window.NetPulseAnalyzer = (function () {
         desc: es ? 'Si el problema es mala ubicación de nodos, DNS lento o interferencia, pagar por más Mbps por sí solo no arregla cortes ni lag. (Nota: Wi-Fi 6 sí ayuda mucho en hormigón; solo la banda de 6 GHz de 6E/7 tiene menor alcance a través de paredes gruesas).' : 'If the issue is poor node placement, slow DNS, or interference, paying for more Mbps alone will not fix drops or lag. (Note: Wi-Fi 6 works great in concrete; only the 6 GHz band on 6E/7 has shorter range through thick walls).',
       },
       {
+        title: es ? 'NO pegues el Philips Hue Bridge (u otro Hub Zigbee) encima del router Wi-Fi' : 'DO NOT stack Philips Hue Bridge (or Zigbee Hubs) on top of your Wi-Fi router',
+        desc: es ? 'Los switches de batería (Hue Dimmer/Wall Switch) usan Zigbee en 2.4 GHz. Si el Hub toca el router o comparte el mismo canal 2.4 GHz, el Wi-Fi "ensordece" al Hub y los botones físicos fallan aunque Google Home/Alexa sí funcionen.' : 'Battery switches (Hue Dimmer/Wall Switch) use 2.4 GHz Zigbee. Stacking the Hub on the router or overlapping Wi-Fi 2.4 GHz channels deafens the Hub so physical buttons miss presses even when voice control works.',
+      },
+      {
         title: es ? 'NO dejes UPnP ni acceso administrativo WAN encendidos' : 'DO NOT leave UPnP or WAN Remote Admin enabled',
         desc: es ? 'Permiten que dispositivos IoT comprometidos abran puertos hacia Internet sin tu permiso.' : 'They allow compromised IoT gear to punch holes in your firewall without permission.',
       }
@@ -514,6 +518,14 @@ window.NetPulseAnalyzer = (function () {
         body: es
           ? '• 2.4 GHz (IoT y electrodomésticos): fija ancho en 20 MHz, canal limpio 1, 6 u 11, DTIM = 3, Airtime Fairness = OFF y Roaming Assistant = OFF.\n• 5 GHz-1 (celulares/laptops/TVs): 80 MHz (evita 160 MHz si hay vecinos o radar), Roaming Assistant = -70 dBm.\n• 5 GHz-2 (Backhaul Mesh Tri-Band): fija canal UNII-3 sin DFS (ej. 149/80 MHz) y desactiva Auto-DFS para evitar cortes de 60 seg por radar.\n• Conflictos físicos: apaga el Wi-Fi interno del módem del ISP para evitar doble red co-canal, y cambia puertos USB del router a USB 2.0 si interfieren con 2.4 GHz.'
           : '• 2.4 GHz (IoT & appliances): pin 20 MHz width, non-overlapping channel 1/6/11, DTIM = 3, Airtime Fairness = OFF, Roaming Assistant = OFF.\n• 5 GHz-1 (phones/laptops/TVs): 80 MHz (avoid 160 MHz in crowded RF/radar areas), Roaming Assistant = -70 dBm.\n• 5 GHz-2 (Tri-Band Mesh Backhaul): pin non-DFS UNII-3 (e.g. 149/80 MHz) & disable Auto-DFS to stop 60-second radar drops.\n• RF conflicts: disable ISP gateway Wi-Fi to avoid co-channel overlap, and set router USB mode to USB 2.0 if 2.4 GHz suffers interference.',
+      },
+      {
+        id: 'iot24',
+        tag: '2.4 GHz / Hue',
+        title: es ? 'Optimización 2.4 GHz IoT y Convivencia con Philips Hue / Zigbee' : '2.4 GHz IoT Tuning & Philips Hue / Zigbee Coexistence',
+        body: es
+          ? '• Por qué fallan los switches Hue mientras la voz (Google/Alexa) sí funciona: los switches de batería usan Zigbee (2.4 GHz, señal muy baja), NO Wi-Fi. La voz entra por cable/LAN al Hue Bridge y sale con corriente fuerte, pero el switch pequeño se ahoga si tu Wi-Fi 2.4 GHz pisa su canal.\n• Separación limpia de canales (sin choque):\n  - Wi-Fi 2.4 GHz Canal 1 (2412 MHz) ↔ Philips Hue Zigbee Canal 25 (2475 MHz) → 63 MHz libres (ideal).\n  - Wi-Fi 2.4 GHz Canal 11 (2462 MHz) pisa Zigbee 20–24 (evitar juntos).\n• Distancia física: evita apoyar el Hue Bridge o SmartThings Hub directamente encima/tocando el router (deja al menos 20–30 cm, ideal 1–2 m).\n• Ajustes óptimos en 2.4 GHz para IoT: ancho fijo 20 MHz, WPA2-AES, Roaming Assistant OFF, Airtime Fairness OFF, DTIM = 3, y si hay micro-cortes en ESP/IoT apagar Implicit/Universal Beamforming y WMM APSD en 2.4 GHz.'
+          : '• Why Hue battery switches lag/fail while voice (Google/Alexa) works: battery switches speak low-power 2.4 GHz Zigbee, NOT Wi-Fi. Voice enters via Ethernet and transmits at mains power, while a battery switch gets drowned out if Wi-Fi 2.4 GHz overlaps its Zigbee channel.\n• Clean RF channel separation:\n  - Wi-Fi 2.4 GHz Ch 1 (2412 MHz) ↔ Philips Hue Zigbee Ch 25 (2475 MHz) → 63 MHz clear gap (ideal).\n  - Wi-Fi 2.4 GHz Ch 11 overlaps Zigbee Ch 20–24 (avoid pairing them).\n• Physical spacing: never stack Hue Bridge or Zigbee/Thread hubs on top of the Wi-Fi router (leave at least 8–12 in / 20–30 cm, ideally 3–6 ft).\n• Best 2.4 GHz IoT settings: fixed 20 MHz width, WPA2-AES, Roaming Assistant OFF, Airtime Fairness OFF, DTIM = 3, and optionally disable Implicit Beamforming & WMM APSD on 2.4 GHz if ESP/IoT gear stutters.',
       },
       {
         id: 'clients',
