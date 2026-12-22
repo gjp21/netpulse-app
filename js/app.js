@@ -536,7 +536,13 @@
 
   document.addEventListener('DOMContentLoaded', async () => {
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      let reloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!reloaded) { reloaded = true; location.reload(); }
+      });
+      navigator.serviceWorker.register('./sw.js?v=8', { updateViaCache: 'none' })
+        .then((reg) => { try { reg.update(); } catch {} })
+        .catch(() => {});
     }
     wireEvents();
     await detectBackend();

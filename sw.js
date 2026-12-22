@@ -1,42 +1,26 @@
-/* NetPulse Studio Service Worker - Offline UI Shell Cache v3 */
-const CACHE_NAME = 'netpulse-studio-v7';
-const CORE_ASSETS = [
-  './',
-  './index.html',
-  './css/styles.css',
-  './js/i18n.js',
-  './js/browser-probes.js',
-  './js/analyzer.js',
-  './js/charts.js',
-  './js/exporter.js',
-  './js/app.js',
-  './manifest.json',
-  './icon.svg',
-];
+/* NetPulse Studio Service Worker v8 - Always Network-First (Zero Stale UI) */
+const CACHE_NAME = 'netpulse-studio-v8';
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
-  );
+self.addEventListener('install', () => {
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-  if (url.pathname.startsWith('/api/') || url.origin !== self.location.origin) {
-    return;
-  }
+  if (url.pathname.startsWith('/api/') || url.origin !== self.location.origin) return;
+
+  // Always fetch fresh from network (bypassing HTTP cache); only use cache when truly offline
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-store' })
       .then((resp) => {
         if (resp && resp.status === 200) {
           const clone = resp.clone();
