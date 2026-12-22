@@ -70,12 +70,12 @@ svg.ico-xs { width: 13px; height: 13px; flex: 0 0 auto; }
 }
 .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
 .brand-mark {
-  width: 35px; height: 35px; border-radius: 11px;
-  background: linear-gradient(145deg, rgba(56, 189, 248, 0.28), rgba(129, 140, 248, 0.2));
-  border: 1px solid rgba(56, 189, 248, 0.42);
-  box-shadow: var(--inset-top), 0 0 14px rgba(56, 189, 248, 0.2);
-  display: grid; place-items: center; color: #7dd3fc;
+  width: 38px; height: 38px; border-radius: 10px;
+  background: transparent; border: none; padding: 0; overflow: hidden;
+  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.28);
+  display: grid; place-items: center; flex-shrink: 0;
 }
+.brand-logo-svg { width: 38px; height: 38px; display: block; }
 .brand h1 { margin: 0; font-size: 15.5px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
 .brand-status { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-dim); margin-top: 1px; }
 .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }

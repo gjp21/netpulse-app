@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="NetPulse" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="icon.svg?v=44" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="icon.svg?v=44" />
+  <link rel="icon" href="icon.svg?v=45" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg?v=45" />
   <title>NetPulse</title>
   <!-- Purge any legacy Service Worker caches immediately so CSS/HTML never mismatch -->
   <script>
@@ -30,25 +30,42 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="css/netpulse.css?v=44" />
+  <link rel="stylesheet" href="css/netpulse.css?v=45" />
 </head>
 <body>
   <!-- Slim Modern Header -->
   <header class="topbar">
     <div class="brand" id="brandHome" role="button" tabindex="0">
       <div class="brand-mark">
-        <svg class="ico" width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="none" aria-hidden="true">
+        <svg class="brand-logo-svg" width="38" height="38" viewBox="0 0 512 512" aria-hidden="true">
           <defs>
-            <linearGradient id="npBrandPulse" x1="0" y1="0" x2="1" y2="0">
+            <linearGradient id="npHdrBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0b1936"/>
+              <stop offset="52%" stop-color="#0f3460"/>
+              <stop offset="100%" stop-color="#1e2259"/>
+            </linearGradient>
+            <radialGradient id="npHdrGlow" cx="72%" cy="32%" r="60%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="npHdrRing" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#818cf8"/>
+            </linearGradient>
+            <linearGradient id="npHdrBolt" x1="0" y1="0.5" x2="1" y2="0.5">
+              <stop offset="0%" stop-color="#7dd3fc"/>
+              <stop offset="48%" stop-color="#ffffff"/>
               <stop offset="100%" stop-color="#34d399"/>
             </linearGradient>
           </defs>
-          <path d="M4.5 9.8 A 13.5 13.5 0 0 1 23.5 9.8" fill="none" stroke="#38bdf8" stroke-opacity="0.48" stroke-width="2" stroke-linecap="round"/>
-          <path d="M8 13.2 A 8.5 8.5 0 0 1 20 13.2" fill="none" stroke="#0ea5e9" stroke-width="2.1" stroke-linecap="round"/>
-          <path d="M3.5 19.5 L8.2 19.5 L10.8 14 L14.2 23.2 L17.1 16.8 L19.6 19.5 L24.5 19.5" fill="none" stroke="url(#npBrandPulse)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="3.5" cy="19.5" r="1.6" fill="#38bdf8"/>
-          <circle cx="24.5" cy="19.5" r="1.8" fill="#34d399"/>
+          <rect width="512" height="512" rx="124" fill="url(#npHdrBg)"/>
+          <rect width="512" height="512" rx="124" fill="url(#npHdrGlow)"/>
+          <rect x="10" y="10" width="492" height="492" rx="114" fill="none" stroke="rgba(125,211,252,0.34)" stroke-width="10"/>
+          <path d="M 382 152 A 164 164 0 1 0 388 354" fill="none" stroke="url(#npHdrRing)" stroke-width="38" stroke-linecap="round"/>
+          <path d="M 184 164 A 104 104 0 0 1 328 164" fill="none" stroke="#38bdf8" stroke-opacity="0.38" stroke-width="22" stroke-linecap="round"/>
+          <path d="M 102 268 L 178 268 L 222 172 L 274 344 L 318 242 L 392 242" fill="none" stroke="url(#npHdrBolt)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="406" cy="242" r="48" fill="#34d399" fill-opacity="0.24"/>
+          <circle cx="406" cy="242" r="28" fill="#34d399"/>
         </svg>
       </div>
       <div>
@@ -750,12 +767,12 @@
     </div>
   </div>
 
-  <script src="js/i18n.js?v=44"></script>
-  <script src="js/glossary.js?v=44"></script>
-  <script src="js/browser-probes.js?v=44"></script>
-  <script src="js/analyzer.js?v=44"></script>
-  <script src="js/charts.js?v=44"></script>
-  <script src="js/exporter.js?v=44"></script>
-  <script src="js/main.js?v=44"></script>
+  <script src="js/i18n.js?v=45"></script>
+  <script src="js/glossary.js?v=45"></script>
+  <script src="js/browser-probes.js?v=45"></script>
+  <script src="js/analyzer.js?v=45"></script>
+  <script src="js/charts.js?v=45"></script>
+  <script src="js/exporter.js?v=45"></script>
+  <script src="js/main.js?v=45"></script>
 </body>
 </html>
