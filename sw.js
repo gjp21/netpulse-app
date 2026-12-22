@@ -1,5 +1,5 @@
-/* NetPulse Studio Service Worker - Offline UI Shell Cache */
-const CACHE_NAME = 'netpulse-studio-v2';
+/* NetPulse Studio Service Worker - Offline UI Shell Cache v3 */
+const CACHE_NAME = 'netpulse-studio-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -32,7 +32,6 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  // Always go straight to network for live diagnostics, API, and external speedtest/DoH
   if (url.pathname.startsWith('/api/') || url.origin !== self.location.origin) {
     return;
   }
