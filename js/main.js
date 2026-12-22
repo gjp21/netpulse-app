@@ -301,7 +301,7 @@
       livePctVal = Math.max(livePctVal, Math.min(100, Math.round(pct)));
       $('progressFill').style.width = `${livePctVal}%`;
       $('livePct').textContent = `${livePctVal}%`;
-      if (state.running) $('orbLabel').textContent = `${livePctVal}%`;
+      if (state.running) $('orbLabel').textContent = state.lang === 'es' ? 'DETENER' : 'STOP';
       setOrbProgress(livePctVal, visualState || (state.running ? 'running' : undefined));
     }
     if (visualState) setLiveVisualState(visualState);
@@ -315,7 +315,6 @@
         livePctVal += 1;
         $('progressFill').style.width = `${livePctVal}%`;
         $('livePct').textContent = `${livePctVal}%`;
-        $('orbLabel').textContent = `${livePctVal}%`;
         setOrbProgress(livePctVal, 'running');
       }
     }, 320);
@@ -350,8 +349,8 @@
       if (t[k]) el.textContent = t[k];
     });
     if (state.running) {
-      $('orbLabel').textContent = `${livePctVal}%`;
-      $('orbSub').textContent = state.lang === 'es' ? 'DETENER' : 'STOP';
+      $('orbLabel').textContent = state.lang === 'es' ? 'DETENER' : 'STOP';
+      $('orbSub').style.display = 'none';
     }
     $('langEs').classList.toggle('active', state.lang === 'es');
     $('langEn').classList.toggle('active', state.lang === 'en');
@@ -411,8 +410,7 @@
     document.querySelectorAll('#view-plan input, #view-plan select').forEach((el) => {
       el.disabled = locked;
     });
-    $('orbSub').style.display = locked ? 'inline-block' : 'none';
-    $('orbSub').textContent = state.lang === 'es' ? 'DETENER' : 'STOP';
+    $('orbSub').style.display = 'none';
   }
 
   function stopActiveRun() {
@@ -531,7 +529,7 @@
     resetLiveTelemetry(lockedProvider);
     $('btnRunFull').classList.add('scanning');
     $('orbIco').innerHTML = STOP_SVG;
-    $('orbLabel').textContent = '5%';
+    $('orbLabel').textContent = state.lang === 'es' ? 'DETENER' : 'STOP';
 
     try {
       const provNames = { cloudflare: 'Cloudflare', mlab: 'M-Lab (Google)', fastly: 'Fastly CDN', multi: 'Cloudflare + M-Lab' };
