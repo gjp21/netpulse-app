@@ -246,11 +246,14 @@ svg.ico-xs { width: 13px; height: 13px; flex: 0 0 auto; }
     margin-bottom: 18px;
   }
   #view-home.has-results .home-bento .hero-stage {
-    max-width: none; margin: 0; height: 100%; padding: 20px 22px; justify-content: space-between;
+    max-width: none; margin: 0; height: 100%; padding: 20px 22px; gap: 14px; justify-content: space-between;
   }
+  #view-home.has-results .home-bento .hero-title-row { margin-bottom: 0; }
   #view-home.has-results .home-bento .hero-row {
-    flex: 1; align-items: center;
+    flex: 1; align-items: stretch;
   }
+  #view-home.has-results .home-bento .orb-ring { align-self: center; }
+  #view-home.has-results .home-bento .server-rail { height: 100%; }
   #view-home.has-results .home-results-col {
     height: 100%;
   }
@@ -416,7 +419,7 @@ details.acc-top > summary { padding: 16px 20px; }
 }
 .rail-opt {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  height: 34px; padding: 0 11px; border-radius: 10px;
+  min-height: 36px; height: 100%; padding: 0 11px; border-radius: 10px;
   border: 1px solid transparent; background: transparent;
   color: var(--text-dim); font-size: 12.5px; font-weight: 600;
   cursor: pointer; text-align: left; transition: all 0.15s ease;
