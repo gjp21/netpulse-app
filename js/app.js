@@ -1,5 +1,6 @@
 /* NetPulse Studio v7 - Modern Minimalist Controller (Symmetrical + Semantic Dots) */
 (function () {
+  const APP_VERSION = 'v1.0';
   const PLAY_SVG = '<svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="margin-left:2px;"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
   const STOP_SVG = '<svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>';
 
@@ -327,7 +328,8 @@
   function updateStatusHeader() {
     const t = T();
     $('statusDot').className = state.online ? 'status-dot ok' : 'status-dot info';
-    $('statusText').textContent = state.online ? `${t.statusLocal} · ${state.runtime}` : t.statusMobile;
+    $('statusText').textContent = state.online ? `${t.statusLocal} · ${APP_VERSION}` : APP_VERSION;
+    if ($('appVersionBadge')) $('appVersionBadge').textContent = APP_VERSION;
   }
 
   function applyTheme(theme, persist = true) {
