@@ -106,13 +106,46 @@
     document.querySelectorAll('#wallTypeBar .seg-btn').forEach((c) => c.classList.toggle('active', c.getAttribute('data-wall') === p.walls));
   }
 
+  let livePctVal = 0;
+  let smoothTimer = null;
+
+  function setLiveStep(stepId, status) {
+    const el = document.querySelector(`#liveSteps .lstep[data-lstep="${stepId}"]`);
+    if (!el) return;
+    el.classList.remove('active', 'done');
+    if (status) el.classList.add(status);
+  }
+
+  function resetLiveSteps() {
+    document.querySelectorAll('#liveSteps .lstep').forEach((el) => el.classList.remove('active', 'done'));
+  }
+
   function setLiveProgress(doing, pct) {
     $('liveBar').classList.add('show');
     $('liveDoing').textContent = doing;
     if (pct !== null && pct !== undefined) {
-      $('progressFill').style.width = `${pct}%`;
-      $('livePct').textContent = `${pct}%`;
+      livePctVal = Math.max(livePctVal, Math.min(100, Math.round(pct)));
+      $('progressFill').style.width = `${livePctVal}%`;
+      $('livePct').textContent = `${livePctVal}%`;
+      if (state.running) $('orbLabel').textContent = `${livePctVal}%`;
     }
+  }
+
+  function startSmoothTicker(capPct) {
+    stopSmoothTicker();
+    smoothTimer = setInterval(() => {
+      if (!state.running) { stopSmoothTicker(); return; }
+      if (livePctVal < capPct) {
+        livePctVal += 1;
+        $('progressFill').style.width = `${livePctVal}%`;
+        $('livePct').textContent = `${livePctVal}%`;
+        $('orbLabel').textContent = `${livePctVal}%`;
+      }
+    }, 320);
+  }
+
+  function stopSmoothTicker() {
+    if (smoothTimer) { clearInterval(smoothTimer); smoothTimer = null; }
   }
 
   function updateStatusHeader() {
@@ -177,36 +210,71 @@
     updateStatusHeader();
   }
 
-  async function runModule(key, pctStart, pctEnd) {
+  async function runModule(key, pctStart, pctEnd, deferRender = false) {
+    const es = state.lang === 'es';
     setLiveProgress(T().stepsDoing[key] || key, pctStart);
+    if (key === 'system') setLiveStep('wifi', 'active');
+    if (key === 'dns') setLiveStep('dns', 'active');
+    if (key === 'speed') setLiveStep('down', 'active');
+
     const useBrowserNative = !state.online || (state.isRemoteLan && key === 'speed') || (key === 'speed' && state.speedProvider !== 'cloudflare');
+
+    const onSpeedStage = (stage, pct) => {
+      if (stage === 'ping') {
+        setLiveProgress(es ? 'Midiendo latencia en reposo...' : 'Measuring idle latency...', pct);
+        startSmoothTicker(56);
+      } else if (stage === 'download') {
+        setLiveStep('down', 'active');
+        setLiveProgress(es ? 'Midiendo velocidad de descarga...' : 'Measuring download speed...', pct);
+        startSmoothTicker(76);
+      } else if (stage === 'upload') {
+        setLiveStep('down', 'done');
+        setLiveStep('up', 'active');
+        setLiveProgress(es ? 'Midiendo subida y Bufferbloat...' : 'Measuring upload & Bufferbloat...', pct);
+        startSmoothTicker(92);
+      } else if (stage === 'scoring') {
+        setLiveStep('up', 'done');
+        stopSmoothTicker();
+        setLiveProgress(es ? 'Calculando puntuación final...' : 'Calculating final score...', pct);
+      }
+    };
 
     if (useBrowserNative) {
       try {
         const bp = window.NetPulseBrowserProbes;
-        if (key === 'system') state.system = await bp.runBrowserSystem(getManualMobileWifi());
-        else if (key === 'dns') state.dns = await bp.runBrowserDns();
-        else if (key === 'speed') state.speed = await bp.runBrowserSpeedtest(false, state.speedProvider);
-        else return;
-        renderAll();
-        setLiveProgress(`${T().stepsDoing[key] || key} OK`, pctEnd);
+        if (key === 'system') { state.system = await bp.runBrowserSystem(getManualMobileWifi()); setLiveStep('wifi', 'done'); }
+        else if (key === 'dns') { state.dns = await bp.runBrowserDns(); setLiveStep('dns', 'done'); }
+        else if (key === 'speed') {
+          state.speed = await bp.runBrowserSpeedtest(false, state.speedProvider, onSpeedStage);
+          setLiveStep('down', 'done'); setLiveStep('up', 'done');
+        } else return;
+        stopSmoothTicker();
+        if (!deferRender) renderAll();
+        setLiveProgress(`${T().stepsDoing[key] || key}`, pctEnd);
       } catch (e) {
+        stopSmoothTicker();
         setLiveProgress(`Error: ${e.message}`, pctEnd);
       }
       return;
     }
 
     try {
+      if (key === 'speed') startSmoothTicker(92);
       const ep = { system: '/api/system', dns: '/api/dns', mtu: '/api/mtu', speed: '/api/speedtest', devices: '/api/devices' }[key];
       const data = await apiGet(ep);
+      stopSmoothTicker();
       state[key] = data;
+      if (key === 'system') setLiveStep('wifi', 'done');
+      if (key === 'dns') setLiveStep('dns', 'done');
+      if (key === 'speed') { setLiveStep('down', 'done'); setLiveStep('up', 'done'); }
       if (key === 'system' && data.publicInfo && data.publicInfo.isp && /t-mobile|verizon wireless|at&t mobility|starlink/i.test(data.publicInfo.isp)) {
         state.profile.ispType = /starlink/i.test(data.publicInfo.isp) ? 'starlink' : '5g';
         $('inIspType').value = state.profile.ispType;
       }
-      renderAll();
-      setLiveProgress(`${T().stepsDoing[key] || key} OK`, pctEnd);
+      if (!deferRender) renderAll();
+      setLiveProgress(`${T().stepsDoing[key] || key}`, pctEnd);
     } catch (e) {
+      stopSmoothTicker();
       setLiveProgress(`Error: ${e.message}`, pctEnd);
     }
   }
@@ -215,25 +283,38 @@
     if (state.running) return;
     switchView('home');
     state.running = true;
+    livePctVal = 0;
+    resetLiveSteps();
+    // Hide any prior/partial score while scanning so the user NEVER sees a premature score!
+    $('resultSummaryCard').style.display = 'none';
+    $('accTechSummary').style.display = 'none';
     $('btnRunFull').disabled = true;
     $('btnRunFull').classList.add('scanning');
     $('orbIco').innerHTML = SPIN_SVG;
-    $('orbLabel').textContent = T().orbScanning;
+    $('orbLabel').textContent = '5%';
 
     try {
-      await runModule('system', 15, 28);
-      await runModule('dns', 35, 50);
-      if (state.online) await runModule('mtu', 55, 68);
-      await runModule('speed', 72, 92);
-      if (state.online) await runModule('devices', 95, 100);
+      setLiveProgress(T().stepsDoing.system, 5);
+      startSmoothTicker(18);
+      await runModule('system', 10, 20, true);
+      startSmoothTicker(36);
+      await runModule('dns', 24, 38, true);
+      if (state.online) await runModule('mtu', 40, 46, true);
+      await runModule('speed', 48, 94, true);
+      if (state.online) await runModule('devices', 95, 99, true);
+      stopSmoothTicker();
+      state.running = false;
+      renderAll();
       const analysis = window.NetPulseAnalyzer.evaluate(state, state.profile, state.lang);
-      setLiveProgress(`${analysis.overall}/100 (${analysis.grade})`, 100);
+      setLiveProgress(`${state.lang === 'es' ? 'Análisis completo' : 'Analysis complete'} · ${analysis.overall}/100 (${analysis.grade})`, 100);
     } finally {
+      stopSmoothTicker();
       state.running = false;
       $('btnRunFull').disabled = false;
       $('btnRunFull').classList.remove('scanning');
       $('orbIco').innerHTML = PLAY_SVG;
       $('orbLabel').textContent = T().orbStart;
+      renderAll();
     }
   }
 
@@ -297,10 +378,11 @@
     const t = T();
     const es = state.lang === 'es';
     const analysis = window.NetPulseAnalyzer.evaluate(state, state.profile, state.lang);
-    const hasData = !!(state.system || state.speed || state.dns);
+    // Only reveal final Score Card once Speedtest actually completed AND we are not mid-scan!
+    const hasCompleteResult = !state.running && !!state.speed;
 
-    $('resultSummaryCard').style.display = hasData ? 'block' : 'none';
-    $('accTechSummary').style.display = hasData ? 'block' : 'none';
+    $('resultSummaryCard').style.display = hasCompleteResult ? 'block' : 'none';
+    $('accTechSummary').style.display = hasCompleteResult ? 'block' : 'none';
 
     const gradeDesc = analysis.overall >= 86 ? t.gradeExcellent : (analysis.overall >= 72 ? t.gradeGood : (analysis.overall >= 58 ? t.gradeFair : t.gradePoor));
     window.NetPulseCharts.renderGauge($('gaugeWrap'), analysis.overall, analysis.grade, gradeDesc);

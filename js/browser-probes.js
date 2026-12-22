@@ -107,7 +107,9 @@ window.NetPulseBrowserProbes = (function () {
     } catch { return 0; }
   }
 
-  async function runCloudflareSpeedtest(quickMode = false) {
+  async function runCloudflareSpeedtest(quickMode = false, onProgress = null) {
+    const emit = (stage, pct) => { if (typeof onProgress === 'function') onProgress(stage, pct); };
+    emit('ping', 44);
     const trace = await fetchCfTrace();
     await probeCfLatency();
     const idleSamples = [];
@@ -123,6 +125,7 @@ window.NetPulseBrowserProbes = (function () {
       jitter = Math.round((diffs / (idleSamples.length - 1)) * 10) / 10;
     }
 
+    emit('download', 58);
     const loadedDown = [];
     let dlDone = false;
     const dlLoop = (async () => {
@@ -138,6 +141,7 @@ window.NetPulseBrowserProbes = (function () {
     const downloadMbps = dlSec > 0 ? Math.round(((dlArr.reduce((a, b) => a + b, 0) * 8) / dlSec / 1_000_000) * 100) / 100 : 0;
     const loadedDownPing = loadedDown.length ? Math.round((loadedDown.reduce((a, b) => a + b, 0) / loadedDown.length) * 10) / 10 : idlePing;
 
+    emit('upload', 78);
     const loadedUp = [];
     let ulDone = false;
     const ulLoop = (async () => {
@@ -153,6 +157,7 @@ window.NetPulseBrowserProbes = (function () {
     const uploadMbps = ulSec > 0 ? Math.round(((ulArr.reduce((a, b) => a + b, 0) * 8) / ulSec / 1_000_000) * 100) / 100 : 0;
     const loadedUpPing = loadedUp.length ? Math.round((loadedUp.reduce((a, b) => a + b, 0) / loadedUp.length) * 10) / 10 : idlePing;
 
+    emit('scoring', 93);
     const bloatDelta = Math.max((loadedDownPing || 0) - (idlePing || 0), (loadedUpPing || 0) - (idlePing || 0));
     return {
       timestamp: new Date().toISOString(),
@@ -246,7 +251,9 @@ window.NetPulseBrowserProbes = (function () {
     });
   }
 
-  async function runMlabSpeedtest(quickMode = false) {
+  async function runMlabSpeedtest(quickMode = false, onProgress = null) {
+    const emit = (stage, pct) => { if (typeof onProgress === 'function') onProgress(stage, pct); };
+    emit('ping', 44);
     const locResp = await fetch('https://locate.measurementlab.net/v2/nearest/ndt/ndt7', { cache: 'no-store' });
     if (!locResp.ok) throw new Error('M-Lab locate unavailable');
     const loc = await locResp.json();
@@ -255,8 +262,11 @@ window.NetPulseBrowserProbes = (function () {
 
     const city = target.location ? `${target.location.city}, ${target.location.country}` : target.machine;
     const dur = quickMode ? 4500 : 7000;
+    emit('download', 56);
     const dl = await mlabWsDownload(target.urls['wss:///ndt/v7/download'], dur);
+    emit('upload', 78);
     const ul = await mlabWsUpload(target.urls['wss:///ndt/v7/upload'], Math.round(dur * 0.75));
+    emit('scoring', 93);
 
     const idlePing = dl.minRttMs || 35;
     const loadedDown = dl.loadedRttMs || idlePing;
@@ -281,7 +291,9 @@ window.NetPulseBrowserProbes = (function () {
   }
 
   // ---------- PROVIDER 3: FASTLY GLOBAL CDN ----------
-  async function runFastlySpeedtest(quickMode = false) {
+  async function runFastlySpeedtest(quickMode = false, onProgress = null) {
+    const emit = (stage, pct) => { if (typeof onProgress === 'function') onProgress(stage, pct); };
+    emit('ping', 46);
     // Multi-file parallel fetch from Fastly Anycast Edge (CORS-enabled) + ping
     const urls = [
       'https://fastly.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
@@ -299,6 +311,7 @@ window.NetPulseBrowserProbes = (function () {
     const idlePing = pingSamples.length ? Math.round((pingSamples.reduce((a, b) => a + b, 0) / pingSamples.length) * 10) / 10 : null;
 
     const batch = quickMode ? urls.slice(0, 2) : urls;
+    emit('download', 62);
     const t0 = performance.now();
     const loadedPings = [];
     let done = false;
@@ -323,6 +336,7 @@ window.NetPulseBrowserProbes = (function () {
     const loadedDownPing = loadedPings.length ? Math.round((loadedPings.reduce((a, b) => a + b, 0) / loadedPings.length) * 10) / 10 : idlePing;
 
     // Upload cross-check via Cloudflare __up (Fastly CDN is read-only)
+    emit('upload', 80);
     const t1 = performance.now();
     const ulArr = await Promise.all([cfUploadStream(1_000_000), cfUploadStream(1_000_000)]);
     const ulSec = Math.max(0.2, (performance.now() - t1) / 1000);
@@ -344,13 +358,13 @@ window.NetPulseBrowserProbes = (function () {
   }
 
   // ---------- UNIFIED ENTRYPOINT + MULTI-COMPARE ----------
-  async function runBrowserSpeedtest(quickMode = false, provider = 'cloudflare') {
-    if (provider === 'mlab') return runMlabSpeedtest(quickMode);
-    if (provider === 'fastly') return runFastlySpeedtest(quickMode);
+  async function runBrowserSpeedtest(quickMode = false, provider = 'cloudflare', onProgress = null) {
+    if (provider === 'mlab') return runMlabSpeedtest(quickMode, onProgress);
+    if (provider === 'fastly') return runFastlySpeedtest(quickMode, onProgress);
     if (provider === 'multi') {
-      const cf = await runCloudflareSpeedtest(true);
+      const cf = await runCloudflareSpeedtest(true, (s, p) => onProgress && onProgress(s, Math.round(40 + (p - 40) * 0.45)));
       let ml = null;
-      try { ml = await runMlabSpeedtest(true); } catch {}
+      try { ml = await runMlabSpeedtest(true, (s, p) => onProgress && onProgress(s, Math.round(66 + (p - 40) * 0.5))); } catch {}
       if (!ml) return cf;
       const best = ml.downloadMbps > cf.downloadMbps ? { ...ml } : { ...cf };
       best.provider = 'multi';
@@ -361,7 +375,7 @@ window.NetPulseBrowserProbes = (function () {
       ];
       return best;
     }
-    return runCloudflareSpeedtest(quickMode);
+    return runCloudflareSpeedtest(quickMode, onProgress);
   }
 
   async function runBrowserDns() {
