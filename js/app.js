@@ -1,11 +1,11 @@
-/* NetPulse Studio v3 - Mobile-First + Desktop Progressive Disclosure Controller */
+/* NetPulse Studio v5 - Ultra-Visual Minimalist Controller with Deep Tap-to-Drill */
 (function () {
   const state = {
     lang: 'es',
     online: false,
     isRemoteLan: false,
     lanUrls: [],
-    runtime: 'mobile-pwa',
+    runtime: 'mobile',
     presets: [],
     activeView: 'home',
     activeSeg: 'do',
@@ -21,16 +21,8 @@
     roomTests: [],
     baselineSnapshot: null,
     profile: {
-      planDown: 500,
-      planUp: 50,
-      ispType: 'fiber',
-      monthlyCost: 75,
-      people: 3,
-      streams4k: 2,
-      videoCalls: 1,
-      gamers: 1,
-      smartDevices: 18,
-      walls: 'concrete',
+      planDown: 500, planUp: 50, ispType: 'fiber', monthlyCost: 75,
+      people: 3, streams4k: 2, videoCalls: 1, gamers: 1, smartDevices: 18, walls: 'concrete',
     },
   };
 
@@ -45,14 +37,19 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function setLiveProgress(doing, takeaway, pct) {
-    $('liveStrip').classList.add('show');
+  function setLiveProgress(doing, pct) {
+    $('liveBar').classList.add('show');
     $('liveDoing').textContent = doing;
-    $('liveTakeaway').textContent = takeaway || '';
     if (pct !== null && pct !== undefined) {
       $('progressFill').style.width = `${pct}%`;
       $('livePct').textContent = `${pct}%`;
     }
+  }
+
+  function updateStatusHeader() {
+    const t = T();
+    $('statusDot').className = state.online ? 'status-dot ok' : 'status-dot info';
+    $('statusText').textContent = state.online ? `${t.statusLocal} (${state.runtime})` : t.statusMobile;
   }
 
   function applyTranslations() {
@@ -67,19 +64,6 @@
     renderAll();
   }
 
-  function updateStatusHeader() {
-    const t = T();
-    const dot = $('statusDot');
-    const txt = $('statusText');
-    if (state.online) {
-      dot.className = 'status-dot ok';
-      txt.textContent = `${t.statusLocal} (${state.runtime})`;
-    } else {
-      dot.className = 'status-dot info';
-      txt.textContent = `${t.statusMobile}`;
-    }
-  }
-
   async function apiGet(path) {
     const res = await fetch(path, { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -87,11 +71,7 @@
   }
 
   async function apiPost(path, payload) {
-    const res = await fetch(path, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
+    const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     return res.json();
   }
 
@@ -117,7 +97,7 @@
           $('lanUrlList').textContent = state.lanUrls.join('  |  ');
           $('lanBanner').classList.add('show');
         }
-        if ($('btnSaveServer')) $('btnSaveServer').style.display = 'inline-flex';
+        $('btnSaveServer').style.display = 'inline-flex';
         updateStatusHeader();
         renderPresets();
         return;
@@ -128,8 +108,7 @@
   }
 
   async function runModule(key, pctStart, pctEnd) {
-    const nar = T().stepsNarration[key];
-    setLiveProgress(nar.doing, nar.takeaway, pctStart);
+    setLiveProgress(T().stepsDoing[key] || key, pctStart);
     const useBrowserNative = !state.online || (state.isRemoteLan && key === 'speed') || (key === 'speed' && state.speedProvider !== 'cloudflare');
 
     if (useBrowserNative) {
@@ -138,17 +117,11 @@
         if (key === 'system') state.system = await bp.runBrowserSystem(getManualMobileWifi());
         else if (key === 'dns') state.dns = await bp.runBrowserDns();
         else if (key === 'speed') state.speed = await bp.runBrowserSpeedtest(false, state.speedProvider);
-        else {
-          setLiveProgress(
-            state.lang === 'es' ? `${key.toUpperCase()} profundo requiere servidor local PC/Mac.` : `Deep ${key.toUpperCase()} requires PC/Mac local server.`,
-            nar.takeaway, pctEnd
-          );
-          return;
-        }
+        else return;
         renderAll();
-        setLiveProgress(`${key.toUpperCase()} ✓`, nar.takeaway, pctEnd);
+        setLiveProgress(`${T().stepsDoing[key] || key} ✓`, pctEnd);
       } catch (e) {
-        setLiveProgress(`Error (${key}): ${e.message}`, nar.takeaway, pctEnd);
+        setLiveProgress(`Error: ${e.message}`, pctEnd);
       }
       return;
     }
@@ -157,16 +130,14 @@
       const ep = { system: '/api/system', dns: '/api/dns', mtu: '/api/mtu', speed: '/api/speedtest', devices: '/api/devices' }[key];
       const data = await apiGet(ep);
       state[key] = data;
-      if (key === 'system' && data.publicInfo && data.publicInfo.isp) {
-        if (/t-mobile|verizon wireless|at&t mobility|starlink/i.test(data.publicInfo.isp)) {
-          state.profile.ispType = /starlink/i.test(data.publicInfo.isp) ? 'starlink' : '5g';
-          if ($('inIspType')) $('inIspType').value = state.profile.ispType;
-        }
+      if (key === 'system' && data.publicInfo && data.publicInfo.isp && /t-mobile|verizon wireless|at&t mobility|starlink/i.test(data.publicInfo.isp)) {
+        state.profile.ispType = /starlink/i.test(data.publicInfo.isp) ? 'starlink' : '5g';
+        $('inIspType').value = state.profile.ispType;
       }
       renderAll();
-      setLiveProgress(`${key.toUpperCase()} ✓`, nar.takeaway, pctEnd);
+      setLiveProgress(`${T().stepsDoing[key] || key} ✓`, pctEnd);
     } catch (e) {
-      setLiveProgress(`Error (${key}): ${e.message}`, nar.takeaway, pctEnd);
+      setLiveProgress(`Error: ${e.message}`, pctEnd);
     }
   }
 
@@ -175,8 +146,10 @@
     switchView('home');
     state.running = true;
     $('btnRunFull').disabled = true;
-    $('btnRunFull').textContent = T().btnScanning;
-    if ($('homeGuideAcc')) $('homeGuideAcc').open = false;
+    $('btnRunFull').classList.add('scanning');
+    $('orbIco').textContent = '⏳';
+    $('orbLabel').textContent = T().orbScanning;
+    $('providerDrawer').classList.remove('open');
 
     try {
       await runModule('system', 15, 28);
@@ -185,93 +158,55 @@
       await runModule('speed', 72, 92);
       if (state.online) await runModule('devices', 95, 100);
       const analysis = window.NetPulseAnalyzer.evaluate(state, state.profile, state.lang);
-      setLiveProgress(
-        state.lang === 'es' ? `✅ Listo — Puntuación ${analysis.overall}/100 (Grado ${analysis.grade})` : `✅ Done — Score ${analysis.overall}/100 (Grade ${analysis.grade})`,
-        analysis.roi.headline,
-        100
-      );
+      setLiveProgress(`✅ ${analysis.overall}/100 (${analysis.grade})`, 100);
     } finally {
       state.running = false;
       $('btnRunFull').disabled = false;
-      $('btnRunFull').textContent = T().btnScanMain;
+      $('btnRunFull').classList.remove('scanning');
+      $('orbIco').textContent = '↻';
+      $('orbLabel').textContent = T().orbStart;
     }
   }
 
   function loadDemoData() {
     state.system = {
-      timestamp: new Date().toISOString(),
-      runtime: 'demo-sample',
-      os: 'Demo Client Device',
-      hostname: 'CLIENT-DEVICE',
-      gateway: '192.168.1.1',
-      gatewayPing: { host: '192.168.1.1', min: 2, avg: 4.2, max: 9, loss: 0, reachable: true },
-      dnsServers: ['192.168.1.1'],
-      wifi: {
-        connected: true, ssid: 'HomeMesh_WiFi', adapter: 'Wi-Fi 6 Client', radio: '802.11ax',
-        generation: 'Wi-Fi 6 (802.11ax)', band: '5 GHz', channel: 44,
-        rxMbps: 866, txMbps: 780, signalPct: 76, estRssi: -62,
-      },
-      adapterProps: {},
-      publicInfo: { ip: '203.0.113.42', isp: 'Example Fiber / 5G Demo ISP', asn: 64512, city: 'Demo City', country: 'US', colo: 'MIA' },
+      timestamp: new Date().toISOString(), runtime: 'demo', os: 'Demo Client', hostname: 'CLIENT-PHONE',
+      gateway: '192.168.1.1', gatewayPing: { host: '192.168.1.1', avg: 4.2, loss: 0, reachable: true }, dnsServers: ['192.168.1.1'],
+      wifi: { connected: true, ssid: 'HomeMesh', generation: 'Wi-Fi 6 (802.11ax)', band: '5 GHz', channel: 44, rxMbps: 866, txMbps: 780, signalPct: 76, estRssi: -62 },
+      adapterProps: {}, publicInfo: { ip: '203.0.113.42', isp: 'Example Fiber ISP', asn: 64512, city: 'Demo City', country: 'US', colo: 'MIA' },
     };
     state.dns = {
-      timestamp: new Date().toISOString(),
-      currentDns: '192.168.1.1',
+      timestamp: new Date().toISOString(), currentDns: '192.168.1.1',
       fastestRecommended: { id: 'cf', label: 'Cloudflare (1.1.1.1)', ip: '1.1.1.1', queryAvgMs: 28.4, pingAvg: 24.0, cdnPop: 'MIA' },
       results: [
-        { id: 'current', label: 'ISP Default DNS', ip: '192.168.1.1', pingAvg: 4.2, queryAvgMs: 92.5, pingLoss: 0, cdnPop: 'ORD' },
+        { id: 'current', label: 'ISP DNS', ip: '192.168.1.1', pingAvg: 4.2, queryAvgMs: 92.5, pingLoss: 0, cdnPop: 'ORD' },
         { id: 'cf', label: 'Cloudflare (1.1.1.1)', ip: '1.1.1.1', pingAvg: 24.0, queryAvgMs: 28.4, pingLoss: 0, cdnPop: 'MIA' },
-        { id: 'cf_sec', label: 'Cloudflare Malware (1.1.1.2)', ip: '1.1.1.2', pingAvg: 25.1, queryAvgMs: 31.2, pingLoss: 0, cdnPop: 'MIA' },
-        { id: 'google', label: 'Google DNS (8.8.8.8)', ip: '8.8.8.8', pingAvg: 29.4, queryAvgMs: 34.8, pingLoss: 0, cdnPop: 'MIA' },
+        { id: 'google', label: 'Google (8.8.8.8)', ip: '8.8.8.8', pingAvg: 29.4, queryAvgMs: 34.8, pingLoss: 0, cdnPop: 'MIA' },
       ],
     };
-    state.mtu = {
-      timestamp: new Date().toISOString(),
-      maxPassingMtu: 1420,
-      mtuMismatch: true,
-      mtuProbes: [
-        { ipMtu: 1500, payload: 1472, passed: false },
-        { ipMtu: 1440, payload: 1412, passed: false },
-        { ipMtu: 1420, payload: 1392, passed: true },
-        { ipMtu: 1280, payload: 1252, passed: true },
-      ],
-      ipv6Status: 'broken', globalIpv6Count: 1, ipv6PingOk: false, ipv6HttpsOk: false,
-      doubleNat: true, has464xlat: true, privateHops: ['192.168.1.1', '192.0.0.1'],
-    };
-    state.speed = {
-      timestamp: new Date().toISOString(),
-      downloadMbps: 185.4, uploadMbps: 24.8, idlePingMs: 38.2, jitterMs: 8.4,
-      loadedDownPingMs: 174.0, loadedUpPingMs: 268.5, bufferbloatDeltaMs: 230, bufferbloatGrade: 'D',
-      serverColo: 'MIA', isp: 'Demo ISP',
-    };
-    state.devices = {
-      timestamp: new Date().toISOString(),
-      count: 4,
-      devices: [
-        { ip: '192.168.1.15', mac: '80:8A:BD:44:55:66', vendor: 'Samsung Smart TV', category: 'tv_appliance', stationaryCandidate: true },
-        { ip: '192.168.1.22', mac: '38:42:0B:77:88:99', vendor: 'Sonos', category: 'audio', stationaryCandidate: true },
-        { ip: '192.168.1.31', mac: '00:04:4B:AA:BB:CC', vendor: 'NVIDIA Shield', category: 'streaming', stationaryCandidate: true },
-        { ip: '192.168.1.88', mac: 'DA:12:34:56:78:90', vendor: 'Phone / Tablet', category: 'mobile', stationaryCandidate: false },
-      ],
-    };
+    state.mtu = { timestamp: new Date().toISOString(), maxPassingMtu: 1420, mtuMismatch: true, mtuProbes: [{ ipMtu: 1500, passed: false }, { ipMtu: 1420, passed: true }], ipv6Status: 'broken', globalIpv6Count: 1, doubleNat: true, has464xlat: true, privateHops: ['192.168.1.1'] };
+    state.speed = { timestamp: new Date().toISOString(), provider: 'cloudflare', providerLabel: 'Cloudflare Speed', downloadMbps: 185.4, uploadMbps: 24.8, idlePingMs: 38.2, jitterMs: 8.4, loadedDownPingMs: 174.0, loadedUpPingMs: 268.5, bufferbloatDeltaMs: 230, bufferbloatGrade: 'D', serverColo: 'MIA' };
+    state.devices = { timestamp: new Date().toISOString(), count: 4, devices: [
+      { ip: '192.168.1.15', mac: '80:8A:BD:44:55:66', vendor: 'Samsung Smart TV', stationaryCandidate: true },
+      { ip: '192.168.1.22', mac: '38:42:0B:77:88:99', vendor: 'Sonos', stationaryCandidate: true },
+      { ip: '192.168.1.31', mac: '00:04:4B:AA:BB:CC', vendor: 'NVIDIA Shield', stationaryCandidate: true },
+      { ip: '192.168.1.88', mac: 'DA:12:34:56:78:90', vendor: 'Phone', stationaryCandidate: false },
+    ] };
     state.roomTests = [
-      { room: 'Sala / Living Room', device: 'Demo Phone', downloadMbps: 210, uploadMbps: 26, idlePingMs: 34, bufferbloatDeltaMs: 95, bufferbloatGrade: 'B', notes: 'Near router' },
-      { room: 'Cuarto Principal / Master', device: 'Demo Phone', downloadMbps: 92, uploadMbps: 18, idlePingMs: 41, bufferbloatDeltaMs: 140, bufferbloatGrade: 'C', notes: '1 wall' },
-      { room: 'Patio / Terrace', device: 'Demo Phone', downloadMbps: 18, uploadMbps: 4, idlePingMs: 68, bufferbloatDeltaMs: 310, bufferbloatGrade: 'F', notes: 'Dead zone' },
+      { room: 'Sala', device: 'Demo', downloadMbps: 210, uploadMbps: 26, idlePingMs: 34, bufferbloatDeltaMs: 95, bufferbloatGrade: 'B' },
+      { room: 'Cuarto', device: 'Demo', downloadMbps: 92, uploadMbps: 18, idlePingMs: 41, bufferbloatDeltaMs: 140, bufferbloatGrade: 'C' },
+      { room: 'Patio', device: 'Demo', downloadMbps: 18, uploadMbps: 4, idlePingMs: 68, bufferbloatDeltaMs: 310, bufferbloatGrade: 'F' },
     ];
-    if ($('homeGuideAcc')) $('homeGuideAcc').open = false;
     switchView('home');
-    setLiveProgress(state.lang === 'es' ? '✨ Ejemplo Demo cargado' : '✨ Demo sample loaded', '', 100);
     renderAll();
   }
 
   function renderPresets() {
     const box = $('sshPresetsBox');
-    if (!box) return;
     if (!state.presets.length) { box.innerHTML = ''; return; }
     box.innerHTML = state.presets.map((p) => `
-      <div class="rec-item" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <div><div class="rec-title">${p.id}</div><div class="rec-desc">${p.label}</div></div>
+      <div class="verdict-badge" style="margin-bottom:6px;font-size:12px;">
+        <span>${p.id}</span>
         <button class="btn btn-amber btn-sm" data-preset="${p.id}">Apply</button>
       </div>`).join('');
     box.querySelectorAll('[data-preset]').forEach((btn) => {
@@ -281,48 +216,10 @@
         if (!p) return;
         pendingPresetId = pid;
         $('modalTitle').textContent = `Confirm: ${p.id}`;
-        $('modalBody').textContent = `${p.label}\n\nAuto NVRAM backup runs first (/tmp/nvram_backup.txt). Proceed?`;
+        $('modalBody').textContent = `${p.label}\n\nAuto NVRAM backup runs first. Proceed?`;
         $('confirmModal').classList.add('open');
       });
     });
-  }
-
-  function renderWifiComparison(analysis) {
-    const es = state.lang === 'es';
-    const gens = [
-      { id: 'wifi5', name: 'Wi-Fi 5 (ac)', speed: '200–450 Mbps', walls: es ? 'Media' : 'Medium', best: es ? 'Planes ≤300 Mbps' : '≤300 Mbps plans' },
-      { id: 'wifi6', name: 'Wi-Fi 6 (ax)', speed: '500–950 Mbps', walls: es ? 'Mejor en hormigón' : 'Best in concrete', best: es ? '90% de hogares (20–60 equipos)' : '90% of homes (20–60 devs)' },
-      { id: 'wifi6e', name: 'Wi-Fi 6E (6 GHz)', speed: '900–1600 Mbps', walls: es ? 'Débil en hormigón' : 'Weak in concrete', best: es ? 'Aptos drywall saturados' : 'Crowded drywall apts' },
-      { id: 'wifi7', name: 'Wi-Fi 7 (be)', speed: '1500–3500+ Mbps', walls: es ? '6 GHz corto; pide cable' : 'Short 6 GHz; needs Ethernet', best: es ? 'Fibra ≥1–2 Gbps + clientes Wi-Fi 7' : '≥1–2 Gbps Fiber + Wi-Fi 7' },
-    ];
-    $('wifiVerdictBox').innerHTML = `
-      <div class="rec-title" style="color:var(--green);margin-bottom:3px;">💡 ${analysis.wifiAdvisor.verdictTitle}</div>
-      <div class="rec-desc">${analysis.wifiAdvisor.verdictBody}</div>`;
-    $('wifiGrid').innerHTML = gens.map((g) => {
-      const isRec = analysis.wifiAdvisor.recommendedGen === g.id;
-      return `
-        <div class="wifi-card ${isRec ? 'recommended' : ''}">
-          ${isRec ? `<span class="wifi-tag" style="background:rgba(52,211,153,0.2);color:var(--green);">${es ? '★ IDEAL PARA TI' : '★ BEST FIT'}</span>` : ''}
-          <h3 style="margin:0 0 5px;">${g.name}</h3>
-          <div style="font-size:12px;color:var(--text-dim);display:grid;gap:3px;">
-            <div><strong>Speed:</strong> ${g.speed}</div>
-            <div><strong>${es ? 'Paredes:' : 'Walls:'}</strong> ${g.walls}</div>
-            <div><strong>${es ? 'Ideal:' : 'Best:'}</strong> ${g.best}</div>
-          </div>
-        </div>`;
-    }).join('');
-  }
-
-  function renderDeltaBanner(analysis) {
-    const b = $('deltaBanner');
-    if (!state.baselineSnapshot || !state.speed) { b.classList.remove('show'); return; }
-    const prev = state.baselineSnapshot;
-    const dScore = analysis.overall - (prev.analysis ? prev.analysis.overall : 0);
-    const dDown = prev.speed ? +(state.speed.downloadMbps - prev.speed.downloadMbps).toFixed(1) : 0;
-    const dBloat = prev.speed ? Math.round((state.speed.bufferbloatDeltaMs || 0) - (prev.speed.bufferbloatDeltaMs || 0)) : 0;
-    const fmt = (v, u, inv) => `<strong style="color:${(inv ? v <= 0 : v >= 0) ? 'var(--green)' : 'var(--red)'};">${v > 0 ? '+' : ''}${v}${u}</strong>`;
-    b.innerHTML = `<div><strong>📊 Antes vs Después:</strong> Score ${fmt(dScore, ' pts', false)} · Down ${fmt(dDown, ' Mbps', false)} · Bloat ${fmt(dBloat, ' ms', true)}</div>`;
-    b.classList.add('show');
   }
 
   function renderAll() {
@@ -331,7 +228,7 @@
     const analysis = window.NetPulseAnalyzer.evaluate(state, state.profile, state.lang);
     const hasData = !!(state.system || state.speed || state.dns);
 
-    // Show clean result cards only after running a test (keeps landing super simple!)
+    // Compact Hero once we have results so Score + KPIs are immediately visible on mobile!
     $('resultSummaryCard').style.display = hasData ? 'block' : 'none';
     $('accTechSummary').style.display = hasData ? 'block' : 'none';
 
@@ -340,121 +237,138 @@
 
     const catLabels = { speed: t.catSpeed, latency: t.catLatency, dns: t.catDns, wifi: t.catWifi, hygiene: t.catHygiene, future: t.catFuture };
     window.NetPulseCharts.renderRadar($('radarWrap'), analysis.categories, catLabels);
-
     $('catGrid').innerHTML = analysis.categories.map((c) => {
       const col = c.score >= 82 ? 'var(--green)' : (c.score >= 65 ? 'var(--amber)' : 'var(--red)');
-      return `
-        <div class="cat-card">
-          <div class="cat-top"><strong>${catLabels[c.id]}</strong><strong style="color:${col};">${c.score}</strong></div>
-          <div class="cat-bar"><span style="width:${c.score}%;background:${col};"></span></div>
-          <div class="cat-note">${c.note}</div>
-        </div>`;
+      return `<div class="cat-card"><div class="cat-top"><strong>${catLabels[c.id]}</strong><strong style="color:${col};">${c.score}</strong></div><div class="cat-bar"><span style="width:${c.score}%;background:${col};"></span></div><div class="cat-note">${c.note}</div></div>`;
     }).join('');
 
     const sp = state.speed;
-    $('speedProviderBadge').textContent = sp ? `${sp.providerLabel || 'Cloudflare Speed'}${sp.serverColo ? ' · ' + sp.serverColo : ''}` : '';
+    $('speedProviderBadge').textContent = sp ? `${sp.providerLabel || 'Cloudflare'}${sp.serverColo ? ' · ' + sp.serverColo : ''}` : '';
     const cmpBox = $('providerCompareBox');
     if (sp && sp.comparison && sp.comparison.length) {
-      cmpBox.style.display = 'flex';
-      cmpBox.style.gap = '8px';
-      cmpBox.style.flexWrap = 'wrap';
-      cmpBox.innerHTML = sp.comparison.map((c) =>
-        `<span class="pill info">${c.name} (${c.colo || 'Edge'}): <strong>${c.down}↓ / ${c.up}↑ Mbps</strong> · ${c.ping}ms · Bloat ${c.bloat}</span>`
-      ).join('');
-    } else {
-      cmpBox.style.display = 'none';
-    }
+      cmpBox.style.display = 'flex'; cmpBox.style.gap = '6px'; cmpBox.style.flexWrap = 'wrap';
+      cmpBox.innerHTML = sp.comparison.map((c) => `<span class="pill info">${c.name}: <strong>${c.down}↓/${c.up}↑M</strong> · ${c.ping}ms</span>`).join('');
+    } else { cmpBox.style.display = 'none'; }
+
     $('kpiDownVal').textContent = sp ? `${sp.downloadMbps}` : '--';
     $('kpiUpVal').textContent = sp ? `${sp.uploadMbps}` : '--';
-    $('kpiPingVal').textContent = sp ? `${sp.idlePingMs ?? '--'} ms` : '--';
-    $('kpiPingSub').textContent = sp ? `Jitter ${sp.jitterMs} ms` : '--';
+    $('kpiPingVal').textContent = sp ? `${sp.idlePingMs ?? '--'}` : '--';
+    $('kpiPingSub').textContent = sp ? `ms · Jitter ${sp.jitterMs}` : 'ms';
     $('kpiBloatVal').textContent = sp ? `${sp.bufferbloatGrade}` : '--';
     $('kpiBloatVal').className = 'kpi-val ' + (!sp ? '' : (sp.bufferbloatDeltaMs <= 45 ? 'c-ok' : (sp.bufferbloatDeltaMs <= 120 ? 'c-warn' : 'c-bad')));
-    $('kpiBloatSub').textContent = sp ? `+${sp.bufferbloatDeltaMs} ms` : '--';
-
+    $('kpiBloatSub').textContent = sp ? `+${sp.bufferbloatDeltaMs} ms` : 'Bloat';
     window.NetPulseCharts.renderBufferbloatChart($('bloatChart'), sp, state.lang);
 
+    // 3 Interactive Traffic-Light Drill-Down Pills
+    const wifiCat = analysis.categories.find((c) => c.id === 'wifi');
+    const dotOf = (s) => (s >= 80 ? '🟢' : (s >= 60 ? '🟡' : '🔴'));
+    const roiDot = analysis.roi.status === 'balanced' ? '🟢' : (analysis.roi.status === 'overpaying' ? '🟡' : '🔴');
+    const highFixes = analysis.dos.filter((d) => d.priority === 'high').length;
+    $('healthPills').innerHTML = `
+      <button class="health-pill" data-jump-pill="plan" type="button">${roiDot} ${es ? 'Plan ISP ›' : 'ISP Plan ›'}</button>
+      <button class="health-pill" data-jump-pill="walk" type="button">${dotOf(wifiCat ? wifiCat.score : 80)} ${es ? 'Wi-Fi / Cuartos ›' : 'Wi-Fi / Rooms ›'}</button>
+      <button class="health-pill" data-jump-pill="tips" type="button">${highFixes ? '🔴' : '🟢'} ${analysis.dos.length} ${es ? 'Consejos ›' : 'Tips ›'}</button>
+      <button class="health-pill" data-jump-pill="more" type="button">🤖 ${es ? 'Enviar a IA ›' : 'AI Report ›'}</button>
+    `;
+    $('healthPills').querySelectorAll('[data-jump-pill]').forEach((b) => {
+      b.addEventListener('click', () => switchView(b.getAttribute('data-jump-pill')));
+    });
+
     if (state.system) {
-      const sys = state.system;
-      const w = sys.wifi || {};
-      $('sysSummary').innerHTML = `
-        <strong>${sys.hostname}</strong> (${sys.os}) ·
-        ${w.connected ? `${w.generation} (${w.band} ${w.signalPct}%)` : 'Ethernet'}
-        ${sys.gateway ? ` · GW ${sys.gateway} (${sys.gatewayPing ? sys.gatewayPing.avg + ' ms' : '-'})` : ''}
-        ${sys.publicInfo && sys.publicInfo.colo ? ` · Edge ${sys.publicInfo.colo}` : ''}`;
+      const sys = state.system; const w = sys.wifi || {};
+      $('sysSummary').textContent = `${sys.hostname} · ${w.connected ? `${w.generation} (${w.band} ${w.signalPct}%)` : 'Ethernet'}${sys.gateway ? ' · GW ' + sys.gateway : ''}`;
     }
 
     // Room Walk Test
     window.NetPulseCharts.renderRoomWalkChart($('walkChart'), state.roomTests, analysis.roi.planDown, state.lang);
     $('walkTableAcc').style.display = state.roomTests.length ? 'block' : 'none';
     $('walkTableBody').innerHTML = state.roomTests.map((r) => `
-      <tr>
-        <td><strong>${r.room}</strong></td>
-        <td class="mono">${r.downloadMbps} Mbps</td>
-        <td class="mono">${r.uploadMbps} Mbps</td>
-        <td class="mono">${r.idlePingMs ?? '--'} ms</td>
-        <td><span class="pill ${r.bufferbloatDeltaMs <= 45 ? 'ok' : (r.bufferbloatDeltaMs <= 120 ? 'warn' : 'bad')}">${r.bufferbloatGrade}</span></td>
-        <td>${r.device}</td>
-      </tr>`).join('');
+      <tr><td><strong>${r.room}</strong></td><td class="mono">${r.downloadMbps}M</td><td class="mono">${r.uploadMbps}M</td><td class="mono">${r.idlePingMs ?? '-'}ms</td><td><span class="pill ${r.bufferbloatDeltaMs <= 45 ? 'ok' : (r.bufferbloatDeltaMs <= 120 ? 'warn' : 'bad')}">${r.bufferbloatGrade}</span></td></tr>`).join('');
 
-    // Plan & ROI
+    // Visual Plan ROI (3 Big Numbers + 1 Status Badge + Expandable Explanation)
     const roi = analysis.roi;
-    const roiCol = roi.status === 'balanced' ? 'var(--green)' : (roi.status === 'overpaying' ? 'var(--amber)' : 'var(--red)');
-    $('roiVerdict').innerHTML = `
-      <div style="border-left:4px solid ${roiCol};padding-left:12px;">
-        <div style="font-size:14.5px;font-weight:800;color:${roiCol};margin-bottom:3px;">${roi.headline}</div>
-        <div style="font-size:12.5px;color:var(--text-dim);">${roi.explanation}</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-          <span class="pill info">${es ? 'Pico Hogar:' : 'Peak Need:'} ~${roi.neededDown} Mbps</span>
-          <span class="pill ok">${es ? 'Ideal:' : 'Ideal:'} ${roi.idealTier}–500 Mbps</span>
-          ${roi.estMonthlySavings ? `<span class="pill warn">~$${roi.estMonthlySavings}/m (~$${roi.estMonthlySavings * 12}/yr)</span>` : ''}
-        </div>
-      </div>`;
-    window.NetPulseCharts.renderSpeedVsRoi($('roiChart'), sp, roi, state.lang);
-    renderWifiComparison(analysis);
+    $('statPaid').textContent = `${roi.planDown}M`;
+    $('statNeed').textContent = `~${roi.neededDown}M`;
+    $('statGot').textContent = roi.measuredDown !== null ? `${Math.round(roi.measuredDown)}M` : '--';
+    $('statGot').className = roi.measuredDown === null ? '' : (roi.utilDownPct >= 65 ? 'c-ok' : (roi.utilDownPct >= 40 ? 'c-warn' : 'c-bad'));
 
-    // Tips & Flowcharts
-    $('doList').innerHTML = analysis.dos.map((d) => `
-      <div class="rec-item do-${d.priority}">
-        <div class="rec-head">
-          <span class="rec-title">${d.title}</span>
-          <span class="pill ${d.priority === 'high' ? 'bad' : (d.priority === 'med' ? 'warn' : 'info')}">${d.priority.toUpperCase()}</span>
-        </div>
-        <p class="rec-desc">${d.desc}</p>
-        <div class="rec-action">→ ${d.action}</div>
+    const shortRoi = roi.status === 'overpaying'
+      ? (es ? `🟡 Plan sobrado · Ahorra ~$${roi.estMonthlySavings}/m` : `🟡 Overpaying · Save ~$${roi.estMonthlySavings}/mo`)
+      : roi.status === 'wifi_bottleneck'
+        ? (es ? `🔴 Límite Wi-Fi (${roi.utilDownPct}% del plan)` : `🔴 Wi-Fi Bottleneck (${roi.utilDownPct}% of plan)`)
+        : roi.status === 'isp_underdelivering'
+          ? (es ? `🔴 ISP bajo (${roi.utilDownPct}% contratado)` : `🔴 Low ISP Delivery (${roi.utilDownPct}%)`)
+          : roi.status === 'upload_tight'
+            ? (es ? '🟡 Subida justa' : '🟡 Tight Upload')
+            : (es ? '🟢 Plan bien equilibrado' : '🟢 Well-Balanced Plan');
+
+    const roiCol = roi.status === 'balanced' ? 'var(--green)' : (roi.status === 'overpaying' || roi.status === 'upload_tight' ? 'var(--amber)' : 'var(--red)');
+    $('roiBadge').style.borderLeft = `4px solid ${roiCol}`;
+    $('roiBadge').innerHTML = `<span style="color:${roiCol};">${shortRoi}</span><span class="pill info">${es ? 'Ideal' : 'Ideal'}: ${roi.idealTier}–500M</span>`;
+    $('roiExplainText').textContent = `${roi.headline}. ${roi.explanation}`;
+    window.NetPulseCharts.renderSpeedVsRoi($('roiChart'), sp, roi, state.lang);
+
+    // Compact Wi-Fi Verdict Badge + Collapsible Table
+    const wa = analysis.wifiAdvisor;
+    const shortWifi = wa.recommendedGen === 'wifi6'
+      ? (es ? '🟢 Wi-Fi 6 es tu punto óptimo (no gastes en Wi-Fi 7)' : '🟢 Wi-Fi 6 is your sweet spot (skip Wi-Fi 7)')
+      : wa.recommendedGen === 'wifi7'
+        ? (es ? '🚀 Wi-Fi 7 solo si tienes fibra ≥1 Gbps' : '🚀 Wi-Fi 7 fits ≥1 Gbps fiber')
+        : '🟢 Wi-Fi OK';
+    $('wifiBadge').style.borderLeft = '4px solid var(--green)';
+    $('wifiBadge').innerHTML = `<span style="color:var(--green);">${shortWifi}</span>`;
+    $('wifiExplainText').textContent = `${wa.verdictTitle}. ${wa.verdictBody}`;
+
+    const gens = [
+      { id: 'wifi5', name: 'Wi-Fi 5', s: '200–450M', w: es ? 'Media' : 'Mid' },
+      { id: 'wifi6', name: 'Wi-Fi 6', s: '500–950M', w: es ? 'Óptima hormigón' : 'Best concrete' },
+      { id: 'wifi6e', name: 'Wi-Fi 6E', s: '900–1600M', w: es ? '6GHz corto' : 'Short 6GHz' },
+      { id: 'wifi7', name: 'Wi-Fi 7', s: '1500–3500M', w: es ? 'Pide cable' : 'Needs wired' },
+    ];
+    $('wifiGrid').innerHTML = gens.map((g) => `
+      <div class="wifi-card ${wa.recommendedGen === g.id ? 'recommended' : ''}">
+        ${wa.recommendedGen === g.id ? `<span class="wifi-tag" style="background:rgba(52,211,153,0.2);color:var(--green);">★ IDEAL</span>` : ''}
+        <div style="font-weight:800;font-size:13.5px;">${g.name}</div>
+        <div style="font-size:11.5px;color:var(--text-dim);">${g.s} · ${g.w}</div>
       </div>`).join('');
+
+    // Tap-to-Expand 1-Line Tip Cards (Zero Wall of Text!)
+    $('doList').innerHTML = analysis.dos.map((d) => {
+      const ico = d.priority === 'high' ? '🔴' : (d.priority === 'med' ? '🟡' : '🔵');
+      return `
+        <details class="tip-card do-${d.priority}">
+          <summary><span>${ico} ${d.title}</span></summary>
+          <div class="tip-body">${d.desc}<div class="tip-action">→ ${d.action}</div></div>
+        </details>`;
+    }).join('');
 
     $('dontList').innerHTML = analysis.donts.map((d) => `
-      <div class="rec-item dont">
-        <div class="rec-title" style="color:var(--red);margin-bottom:3px;">⛔ ${d.title}</div>
-        <p class="rec-desc">${d.desc}</p>
-      </div>`).join('');
+      <details class="tip-card dont">
+        <summary><span>⛔ ${d.title}</span></summary>
+        <div class="tip-body">${d.desc}</div>
+      </details>`).join('');
 
     window.NetPulseCharts.renderFlowchart($('flowCanvas'), state.activeFlow, state, analysis, state.lang);
 
-    // Deep Technical inside "More"
+    // Deep Technical (collapsed in More)
     window.NetPulseCharts.renderDnsChart($('dnsChart'), state.dns, state.lang);
-    if (state.mtu) {
-      const m = state.mtu;
-      $('mtuBox').innerHTML = `
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <span class="pill ${m.mtuMismatch ? 'warn' : 'ok'}">MTU ${m.maxPassingMtu}</span>
-          <span class="pill ${m.ipv6Status === 'broken' ? 'bad' : 'ok'}">IPv6 ${m.ipv6Status.toUpperCase()}</span>
-          <span class="pill ${m.doubleNat ? 'warn' : 'ok'}">Double NAT: ${m.doubleNat ? 'YES' : 'NO'}</span>
-        </div>`;
-    } else {
-      $('mtuBox').innerHTML = `<div class="card-sub">${es ? 'Disponible con servidor local PC/Mac.' : 'Available on PC/Mac local server.'}</div>`;
-    }
+    $('mtuBox').innerHTML = state.mtu
+      ? `<div style="display:flex;gap:6px;flex-wrap:wrap;"><span class="pill ${state.mtu.mtuMismatch ? 'warn' : 'ok'}">MTU ${state.mtu.maxPassingMtu}</span><span class="pill ${state.mtu.ipv6Status === 'broken' ? 'bad' : 'ok'}">IPv6 ${state.mtu.ipv6Status}</span><span class="pill ${state.mtu.doubleNat ? 'warn' : 'ok'}">2xNAT: ${state.mtu.doubleNat ? 'YES' : 'NO'}</span></div>`
+      : `<div class="card-sub">${es ? 'Solo en modo local PC/Mac.' : 'Local PC/Mac mode only.'}</div>`;
 
     const devs = state.devices ? state.devices.devices : [];
     $('devCountBadge').textContent = devs.length;
-    $('devTableBody').innerHTML = devs.length ? devs.map((d) => `
-      <tr>
-        <td class="mono">${d.ip}</td><td class="mono">${d.mac}</td><td>${d.vendor}</td>
-        <td><span class="pill ${d.stationaryCandidate ? 'info' : ''}">${d.stationaryCandidate ? 'Bind OK' : 'Mobile'}</span></td>
-      </tr>`).join('') : `<tr><td colspan="4" class="card-sub">${es ? 'Sin escaneo LAN.' : 'No LAN scan.'}</td></tr>`;
+    $('devTableBody').innerHTML = devs.length ? devs.map((d) => `<tr><td class="mono">${d.ip}</td><td class="mono">${d.mac}</td><td>${d.vendor}</td><td><span class="pill ${d.stationaryCandidate ? 'info' : ''}">${d.stationaryCandidate ? 'Bind' : 'Mobile'}</span></td></tr>`).join('') : `<tr><td colspan="4" class="card-sub">-</td></tr>`;
 
-    renderDeltaBanner(analysis);
+    // Delta Banner
+    const b = $('deltaBanner');
+    if (state.baselineSnapshot && state.speed) {
+      const prev = state.baselineSnapshot;
+      const dScore = analysis.overall - (prev.analysis ? prev.analysis.overall : 0);
+      const dDown = prev.speed ? +(state.speed.downloadMbps - prev.speed.downloadMbps).toFixed(1) : 0;
+      b.innerHTML = `<strong>📊 Antes vs Después:</strong> Score ${dScore >= 0 ? '+' : ''}${dScore} · Down ${dDown >= 0 ? '+' : ''}${dDown} Mbps`;
+      b.classList.add('show');
+    } else { b.classList.remove('show'); }
   }
 
   function getAiMarkdown() {
@@ -467,25 +381,35 @@
     $('langEn').addEventListener('click', () => { state.lang = 'en'; applyTranslations(); });
     $('brandHome').addEventListener('click', () => switchView('home'));
 
-    // Navigation (both desktop + mobile bottom bar)
-    document.querySelectorAll('[data-view]').forEach((btn) => {
-      btn.addEventListener('click', () => switchView(btn.getAttribute('data-view')));
-    });
-    document.querySelectorAll('[data-jump]').forEach((btn) => {
-      btn.addEventListener('click', () => switchView(btn.getAttribute('data-jump')));
-    });
+    document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => switchView(b.getAttribute('data-view'))));
+    document.querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('click', () => switchView(b.getAttribute('data-jump'))));
     $('qtScan').addEventListener('click', runFullDiagnostic);
     $('btnRunFull').addEventListener('click', runFullDiagnostic);
     $('btnQuickRescan').addEventListener('click', runFullDiagnostic);
-    $('btnJumpTips').addEventListener('click', () => switchView('tips'));
-    $('btnQuickAi').addEventListener('click', () => switchView('more'));
 
-    // Guide modal
-    $('btnOpenGuide').addEventListener('click', () => $('guideModal').classList.add('open'));
+    // Compact Provider Drawer Toggle
+    $('btnToggleProvider').addEventListener('click', () => $('providerDrawer').classList.toggle('open'));
+    document.querySelectorAll('#providerDrawer .chip').forEach((ch) => {
+      const isCur = ch.getAttribute('data-provider') === state.speedProvider;
+      ch.classList.toggle('active', isCur);
+      if (isCur) $('activeProviderLabel').textContent = ch.getAttribute('data-label');
+      ch.addEventListener('click', () => {
+        state.speedProvider = ch.getAttribute('data-provider');
+        try { localStorage.setItem('np_speed_provider', state.speedProvider); } catch {}
+        $('activeProviderLabel').textContent = ch.getAttribute('data-label');
+        document.querySelectorAll('#providerDrawer .chip').forEach((c) => c.classList.toggle('active', c === ch));
+        $('providerDrawer').classList.remove('open');
+      });
+    });
+
+    // Visual Guide Modal
+    const openGuide = () => $('guideModal').classList.add('open');
+    $('btnOpenGuide').addEventListener('click', openGuide);
+    $('btnHomeGuide').addEventListener('click', openGuide);
     $('btnCloseGuide').addEventListener('click', () => $('guideModal').classList.remove('open'));
     $('guideModal').addEventListener('click', (e) => { if (e.target === $('guideModal')) $('guideModal').classList.remove('open'); });
 
-    // Tips Segmented Control
+    // Segmented Tips & Flowcharts
     document.querySelectorAll('.seg-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.activeSeg = btn.getAttribute('data-seg');
@@ -493,8 +417,6 @@
         document.querySelectorAll('.seg-panel').forEach((p) => { p.style.display = p.id === `seg-${state.activeSeg}` ? 'block' : 'none'; });
       });
     });
-
-    // Flowcharts
     document.querySelectorAll('.flow-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.activeFlow = btn.getAttribute('data-flow');
@@ -503,17 +425,7 @@
       });
     });
 
-    // 1-Tap Speedtest Provider Chips
-    document.querySelectorAll('#providerChips .chip').forEach((ch) => {
-      ch.classList.toggle('active', ch.getAttribute('data-provider') === state.speedProvider);
-      ch.addEventListener('click', () => {
-        state.speedProvider = ch.getAttribute('data-provider');
-        try { localStorage.setItem('np_speed_provider', state.speedProvider); } catch {}
-        document.querySelectorAll('#providerChips .chip').forEach((c) => c.classList.toggle('active', c === ch));
-      });
-    });
-
-    // 1-Tap Room Chips
+    // Room Chips & Walk Test
     document.querySelectorAll('#roomChips .chip').forEach((ch) => {
       ch.addEventListener('click', () => {
         document.querySelectorAll('#roomChips .chip').forEach((c) => c.classList.remove('active'));
@@ -521,100 +433,75 @@
         $('inWalkRoom').value = ch.getAttribute('data-room');
       });
     });
-
-    // Run Room Walk Test
     $('btnRunWalk').addEventListener('click', async () => {
-      const room = ($('inWalkRoom').value || 'Room').trim();
+      const room = ($('inWalkRoom').value || 'Sala').trim();
       const notes = ($('inWalkNotes').value || '').trim();
       $('btnRunWalk').disabled = true;
-      $('walkStatus').textContent = state.lang === 'es' ? `⏳ Midiendo "${room}" (~10 seg)...` : `⏳ Testing "${room}" (~10 sec)...`;
+      $('walkStatus').textContent = `⏳ ${room}...`;
       try {
         const res = await window.NetPulseBrowserProbes.runBrowserSpeedtest(true, state.speedProvider);
         const dev = window.NetPulseBrowserProbes.detectDeviceInfo();
-        state.roomTests.push({
-          room, notes, device: dev.osLabel,
-          downloadMbps: res.downloadMbps, uploadMbps: res.uploadMbps,
-          idlePingMs: res.idlePingMs, bufferbloatDeltaMs: res.bufferbloatDeltaMs,
-          bufferbloatGrade: res.bufferbloatGrade,
-        });
+        state.roomTests.push({ room, notes, device: dev.osLabel, downloadMbps: res.downloadMbps, uploadMbps: res.uploadMbps, idlePingMs: res.idlePingMs, bufferbloatDeltaMs: res.bufferbloatDeltaMs, bufferbloatGrade: res.bufferbloatGrade });
         if (!state.speed) state.speed = res;
-        $('walkStatus').textContent = `✅ ${room}: ${res.downloadMbps} ↓ / ${res.uploadMbps} ↑ Mbps (${res.bufferbloatGrade})`;
+        $('walkStatus').textContent = `✅ ${room}: ${res.downloadMbps}↓ / ${res.uploadMbps}↑ Mbps (${res.bufferbloatGrade})`;
         renderAll();
-      } catch (e) {
-        $('walkStatus').textContent = `❌ Error: ${e.message}`;
-      } finally {
-        $('btnRunWalk').disabled = false;
-      }
+      } catch (e) { $('walkStatus').textContent = `❌ ${e.message}`; }
+      finally { $('btnRunWalk').disabled = false; }
     });
     $('btnClearWalk').addEventListener('click', () => { state.roomTests = []; $('walkStatus').textContent = ''; renderAll(); });
 
-    // 1-Tap Plan & Wall Chips
-    document.querySelectorAll('#planChips .chip').forEach((ch) => {
+    // Plan & Wall Chips
+    document.querySelectorAll('#planChips [data-plan]').forEach((ch) => {
       ch.addEventListener('click', () => {
-        document.querySelectorAll('#planChips .chip').forEach((c) => c.classList.remove('active'));
+        document.querySelectorAll('#planChips [data-plan]').forEach((c) => c.classList.remove('active'));
         ch.classList.add('active');
         state.profile.planDown = Number(ch.getAttribute('data-plan'));
         state.profile.planUp = Number(ch.getAttribute('data-up'));
-        $('inPlanDown').value = state.profile.planDown;
-        $('inPlanUp').value = state.profile.planUp;
+        $('inPlanDown').value = state.profile.planDown; $('inPlanUp').value = state.profile.planUp;
         renderAll();
       });
     });
-    document.querySelectorAll('#wallChips .chip').forEach((ch) => {
+    document.querySelectorAll('#planChips [data-wall]').forEach((ch) => {
       ch.addEventListener('click', () => {
-        document.querySelectorAll('#wallChips .chip').forEach((c) => c.classList.remove('active'));
+        document.querySelectorAll('#planChips [data-wall]').forEach((c) => c.classList.remove('active'));
         ch.classList.add('active');
         state.profile.walls = ch.getAttribute('data-wall');
         renderAll();
       });
     });
 
-    // Detailed ROI Inputs
     const roiMap = { inPlanDown: 'planDown', inPlanUp: 'planUp', inIspType: 'ispType', inCost: 'monthlyCost', inPeople: 'people', inStreams: 'streams4k', inCalls: 'videoCalls', inGamers: 'gamers', inSmart: 'smartDevices' };
-    Object.entries(roiMap).forEach(([id, key]) => {
-      if ($(id)) $(id).addEventListener('input', (e) => { state.profile[key] = e.target.value; renderAll(); });
-    });
+    Object.entries(roiMap).forEach(([id, key]) => { $(id).addEventListener('input', (e) => { state.profile[key] = e.target.value; renderAll(); }); });
 
-    // Mobile Wi-Fi Context
     ['mobBand', 'mobGen', 'mobSig'].forEach((id) => {
-      if ($(id)) $(id).addEventListener('change', async () => {
-        if (!state.online && state.system) {
-          state.system = await window.NetPulseBrowserProbes.runBrowserSystem(getManualMobileWifi());
-          renderAll();
-        }
+      $(id).addEventListener('change', async () => {
+        if (!state.online && state.system) { state.system = await window.NetPulseBrowserProbes.runBrowserSystem(getManualMobileWifi()); renderAll(); }
       });
     });
 
-    // Deep Tech individual re-runs
     $('btnRerunDns').addEventListener('click', () => runModule('dns', 50, 100));
     $('btnRerunMtu').addEventListener('click', () => runModule('mtu', 50, 100));
     $('btnRerunDev').addEventListener('click', () => runModule('devices', 50, 100));
 
-    // Exports, Print, JSON Compare, Demo
     $('btnDownloadAi').addEventListener('click', () => {
       const ts = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
       window.NetPulseExporter.downloadText(`NetPulse-AI-Report-${ts}.md`, getAiMarkdown());
     });
     $('btnCopyAi').addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(getAiMarkdown());
-        $('exportStatus').textContent = state.lang === 'es' ? '✅ Copiado. Pégalo en ChatGPT, Gemini, Claude o Antigravity.' : '✅ Copied! Paste into ChatGPT, Gemini, Claude, or Antigravity.';
-      } catch {
-        $('exportStatus').textContent = 'Use Download .md';
-      }
+      try { await navigator.clipboard.writeText(getAiMarkdown()); $('exportStatus').textContent = '✅ Copied!'; }
+      catch { $('exportStatus').textContent = 'Use .md download'; }
     });
     $('btnSaveServer').addEventListener('click', async () => {
       const ts = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
       const r = await apiPost('/api/export', { filename: `NetPulse-AI-Report-${ts}.md`, content: getAiMarkdown() });
-      $('exportStatus').textContent = r.ok ? `✅ Saved: ${r.savedPath}` : `❌ ${r.error}`;
+      $('exportStatus').textContent = r.ok ? `✅ ${r.filename}` : `❌ ${r.error}`;
     });
     $('btnPrint').addEventListener('click', () => window.print());
     $('btnDemo').addEventListener('click', loadDemoData);
     $('btnExportJson').addEventListener('click', () => {
       const analysis = window.NetPulseAnalyzer.evaluate(state, state.profile, state.lang);
       const snap = { savedAt: new Date().toISOString(), profile: state.profile, system: state.system, dns: state.dns, mtu: state.mtu, speed: state.speed, devices: state.devices, roomTests: state.roomTests, analysis };
-      const ts = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
-      window.NetPulseExporter.downloadText(`NetPulse-Snapshot-${ts}.json`, JSON.stringify(snap, null, 2), 'application/json');
+      window.NetPulseExporter.downloadText(`NetPulse-${Date.now()}.json`, JSON.stringify(snap, null, 2), 'application/json');
     });
     $('btnImportJson').addEventListener('click', () => $('jsonFileInput').click());
     $('jsonFileInput').addEventListener('change', (e) => {
@@ -622,43 +509,28 @@
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const parsed = JSON.parse(reader.result);
-          if (!state.speed && parsed.speed) {
-            state.system = parsed.system; state.dns = parsed.dns; state.mtu = parsed.mtu;
-            state.speed = parsed.speed; state.devices = parsed.devices; state.roomTests = parsed.roomTests || [];
-            if (parsed.profile) state.profile = { ...state.profile, ...parsed.profile };
-          } else {
-            state.baselineSnapshot = parsed;
-          }
-          switchView('home');
-          renderAll();
-        } catch (err) { alert('Invalid JSON: ' + err.message); }
+          const p = JSON.parse(reader.result);
+          if (!state.speed && p.speed) { state.system = p.system; state.dns = p.dns; state.mtu = p.mtu; state.speed = p.speed; state.devices = p.devices; state.roomTests = p.roomTests || []; if (p.profile) state.profile = { ...state.profile, ...p.profile }; }
+          else { state.baselineSnapshot = p; }
+          switchView('home'); renderAll();
+        } catch (err) { alert(err.message); }
       };
-      reader.readAsText(f);
-      e.target.value = '';
+      reader.readAsText(f); e.target.value = '';
     });
+    $('btnCopyLan').addEventListener('click', async () => { if (state.lanUrls.length) try { await navigator.clipboard.writeText(state.lanUrls[0]); $('btnCopyLan').textContent = '✅'; } catch {} });
 
-    $('btnCopyLan').addEventListener('click', async () => {
-      if (!state.lanUrls.length) return;
-      try { await navigator.clipboard.writeText(state.lanUrls[0]); $('btnCopyLan').textContent = '✅'; } catch {}
-    });
-
-    // SSH Audit & Preset Apply
     $('btnSshAudit').addEventListener('click', async () => {
-      if (!state.online) { $('sshOutput').textContent = 'Requires local PC/Mac backend (Start-Windows.bat / Start-Mac-Linux.command).'; return; }
-      $('sshOutput').textContent = 'Running read-only SSH audit + NVRAM backup...';
+      if (!state.online) { $('sshOutput').textContent = 'Local PC/Mac backend only.'; return; }
+      $('sshOutput').textContent = 'Auditing...';
       const r = await apiPost('/api/ssh/audit', { alias: $('sshAlias').value.trim(), host: $('sshHost').value.trim(), port: $('sshPort').value.trim() || 22, user: $('sshUser').value.trim() || 'admin', keyPath: $('sshKey').value.trim() });
-      state.ssh = r;
-      $('sshOutput').textContent = r.ok ? r.rawOutput : `Error: ${r.error}`;
-      renderAll();
+      state.ssh = r; $('sshOutput').textContent = r.ok ? r.rawOutput : `Error: ${r.error}`; renderAll();
     });
     $('btnModalCancel').addEventListener('click', () => { pendingPresetId = null; $('confirmModal').classList.remove('open'); });
     $('btnModalConfirm').addEventListener('click', async () => {
       if (!pendingPresetId) return;
       const pid = pendingPresetId; pendingPresetId = null; $('confirmModal').classList.remove('open');
-      $('sshOutput').textContent = `Applying preset ${pid}...`;
       const r = await apiPost('/api/ssh/apply', { alias: $('sshAlias').value.trim(), host: $('sshHost').value.trim(), port: $('sshPort').value.trim() || 22, user: $('sshUser').value.trim() || 'admin', keyPath: $('sshKey').value.trim(), presetId: pid, confirmed: true });
-      $('sshOutput').textContent = r.ok ? `✅ Applied:\n${r.output}` : `❌ ${r.error || r.output}`;
+      $('sshOutput').textContent = r.ok ? `✅ ${r.output}` : `❌ ${r.error}`;
     });
   }
 
