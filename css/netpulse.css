@@ -363,6 +363,9 @@ svg.ico-xs { width: 13px; height: 13px; flex: 0 0 auto; }
   cursor: pointer; text-align: left; transition: all 0.15s ease;
 }
 .rail-left { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
+.rail-multi-lbl { display: flex; flex-direction: column; line-height: 1.1; }
+.rail-hint { font-size: 9.5px; font-weight: 600; color: var(--text-muted); letter-spacing: 0.01em; }
+.rail-opt.active .rail-hint { color: var(--accent); }
 .rail-ico-pill {
   width: 24px; height: 24px; border-radius: 7px; flex: 0 0 24px;
   display: grid; place-items: center;
@@ -528,6 +531,20 @@ svg.ico-xs { width: 13px; height: 13px; flex: 0 0 auto; }
   background: var(--surface-2); border: 1px solid var(--border); color: var(--text-dim);
 }
 .cmp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 12px; }
+.cmp-banner {
+  display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 13px;
+  margin-bottom: 12px; background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+}
+.cmp-banner-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  font-size: 12.5px; font-weight: 750; color: var(--text);
+}
+.cmp-banner-sub { font-size: 12px; color: var(--text-dim); line-height: 1.4; }
+.cmp-card.winner {
+  border-color: rgba(52, 211, 153, 0.48);
+  background: linear-gradient(180deg, rgba(52, 211, 153, 0.08), var(--surface-2));
+}
 .cmp-card {
   display: flex; flex-direction: column; gap: 11px; padding: 14px; border-radius: 15px;
   background: var(--surface-2); border: 1px solid var(--border); box-shadow: var(--inset-top);
@@ -1172,6 +1189,8 @@ html[data-theme="light"] .lt-phase-pill.phase-up { background: #d1fae5; border-c
 html[data-theme="light"] .lt-phase-pill.phase-ping { background: #ede9fe; border-color: #c4b5fd; color: #6d28d9; }
 html[data-theme="light"] .lt-track { stroke: rgba(15, 23, 42, 0.11); }
 html[data-theme="light"] .lt-arc { filter: none; }
+html[data-theme="light"] .cmp-banner { background: #f0f9ff; border-color: #7dd3fc; }
+html[data-theme="light"] .cmp-card.winner { background: linear-gradient(180deg, #ecfdf5, #ffffff); border-color: #6ee7b7; }
 
 @media print {
   body { background: #fff !important; color: #0f172a !important; }

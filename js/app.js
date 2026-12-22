@@ -191,6 +191,9 @@
     const colUp = isLt ? '#059669' : '#34d399';
     const colPing = isLt ? '#7c3aed' : '#a78bfa';
     const d = live || {};
+    if (d.activeServer) {
+      $('ltProviderChip').innerHTML = `${providerIconSvg(d.serverKey || 'multi')}<span>${d.activeServer}</span>`;
+    }
 
     if (d.pingMs !== undefined && d.pingMs !== null) {
       $('ltValPing').innerHTML = `${d.pingMs}<em class="mpill-unit">ms</em>`;
@@ -586,6 +589,10 @@
         };
         state.providerRuns[pKey] = entry;
         state.runHistory = [entry, ...(state.runHistory || [])].slice(0, 10);
+        // Auto-expand Network Summary when Compare mode ran so head-to-head results are immediately visible!
+        if (lockedProvider === 'multi' || (state.speed.comparison && state.speed.comparison.length >= 2)) {
+          $('resultSummaryCard').open = true;
+        }
       }
       renderAll();
       setLiveProgress(`${provNames[lockedProvider] || lockedProvider} · ${analysis.overall}/100 (${analysis.grade})`, 100, 'done');
@@ -696,13 +703,13 @@
     return ICONS.sliders;
   }
 
-  function renderRunCard(r, isCurrent, badgeText) {
+  function renderRunCard(r, isCurrent, badgeText, isWinner = false) {
     return `
-      <div class="cmp-card ${isCurrent ? 'current' : ''}">
+      <div class="cmp-card ${isWinner ? 'winner' : (isCurrent ? 'current' : '')}">
         <div class="cmp-head">
           <span class="cmp-title">${providerIconSvg(r.provider)}<span>${r.label}</span></span>
           <span class="cmp-badges">
-            ${badgeText ? `<span class="pill info">${badgeText}</span>` : ''}
+            ${badgeText ? `<span class="pill ${isWinner ? 'ok' : 'info'}">${badgeText}</span>` : ''}
             ${r.score !== undefined ? `<span class="pill pill-ico">${ICONS.award}<span>${r.score}/100</span></span>` : ''}
           </span>
         </div>
@@ -714,6 +721,47 @@
         </div>
         <div class="cmp-meta" style="display:inline-flex;align-items:center;gap:5px;">${ICONS.clock}<span>${[r.colo, r.time].filter(Boolean).join(' · ')}</span></div>
       </div>`;
+  }
+
+  function renderCompareSection(items, es, isDirectMulti) {
+    if (!items || items.length < 2) return '';
+    const sortedDown = [...items].sort((a, b) => (b.down || 0) - (a.down || 0));
+    const sortedPing = [...items].filter((x) => x.ping != null).sort((a, b) => a.ping - b.ping);
+    const best = sortedDown[0];
+    const second = sortedDown[1];
+    const bestPing = sortedPing[0];
+    const diffMbps = +(best.down - second.down).toFixed(1);
+    const diffPct = second.down > 0 ? Math.round((diffMbps / second.down) * 100) : 0;
+    const vsTitle = items.map((x) => x.label).join(' vs ');
+
+    const insight = diffPct <= 20
+      ? (es
+        ? `Ambos servidores coinciden (diferencia de ${diffPct}%): confirman la velocidad real de tu red Wi-Fi / ISP.`
+        : `Both servers agree (${diffPct}% variance): confirms your true Wi-Fi / ISP speed.`)
+      : (es
+        ? `${best.label} fue ${diffPct}% más rápido (+${diffMbps} Mbps): tu ISP tiene mejor ruta hacia ${best.label} que hacia ${second.label}.`
+        : `${best.label} was ${diffPct}% faster (+${diffMbps} Mbps): your ISP peers better with ${best.label} than ${second.label}.`);
+
+    const headerTitle = isDirectMulti
+      ? (es ? `Comparativa Directa: ${vsTitle}` : `Head-to-Head Compare: ${vsTitle}`)
+      : (es ? `Comparativa entre Servidores Probados: ${vsTitle}` : `Tested Servers Comparison: ${vsTitle}`);
+
+    return `
+      <div class="cmp-banner">
+        <div class="cmp-banner-top">
+          <span style="display:inline-flex;align-items:center;gap:6px;">${providerIconSvg('multi')}<span>${headerTitle}</span></span>
+          <span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="pill ok pill-ico">${ICONS.award}<span>${es ? 'Más rápido' : 'Fastest'}: ${best.label}</span></span>
+            ${bestPing ? `<span class="pill info pill-ico">${ICONS.ping}<span>${es ? 'Menor ping' : 'Best ping'}: ${bestPing.ping} ms</span></span>` : ''}
+          </span>
+        </div>
+        <div class="cmp-banner-sub">${insight}</div>
+      </div>
+      <div class="cmp-grid">${items.map((r) => {
+        const isWin = r.label === best.label && diffMbps > 0.5;
+        const tag = isWin ? (es ? 'Más rápido' : 'Fastest') : (r.active ? (es ? 'Actual' : 'Active') : '');
+        return renderRunCard(r, !!r.active, tag, isWin);
+      }).join('')}</div>`;
   }
 
   function renderGlossary() {
@@ -834,19 +882,21 @@
       $('summaryQuickPills').innerHTML = '';
     }
 
-    // Separate color-coded metric pills inside each provider container
+    // Head-to-Head Provider Comparison with explicit "What vs What" verdict & winner badge
     const cmpBox = $('providerCompareBox');
-    const savedRuns = Object.values(state.providerRuns || {});
-    if (sp && sp.comparison && sp.comparison.length) {
+    const savedRuns = Object.values(state.providerRuns || {}).filter((x) => x.provider !== 'multi');
+    if (sp && sp.comparison && sp.comparison.length >= 2) {
       cmpBox.style.display = 'block';
-      cmpBox.innerHTML = `<div class="cmp-grid">${sp.comparison.map((c) => renderRunCard({
-        provider: /m-lab/i.test(c.name) ? 'mlab' : 'cloudflare',
+      const items = sp.comparison.map((c) => ({
+        provider: /m-lab/i.test(c.name) ? 'mlab' : (/fastly/i.test(c.name) ? 'fastly' : 'cloudflare'),
         label: c.name, colo: c.colo, down: c.down, up: c.up, ping: c.ping, bloat: c.bloat,
-      }, false, '')).join('')}</div>`;
+      }));
+      cmpBox.innerHTML = renderCompareSection(items, es, true);
     } else if (savedRuns.length >= 2) {
       const curProv = sp ? (sp.provider || 'cloudflare') : '';
       cmpBox.style.display = 'block';
-      cmpBox.innerHTML = `<div class="cmp-grid">${savedRuns.map((r) => renderRunCard(r, r.provider === curProv, r.provider === curProv ? (es ? 'Actual' : 'Active') : '')).join('')}</div>`;
+      const items = savedRuns.map((r) => ({ ...r, active: r.provider === curProv }));
+      cmpBox.innerHTML = renderCompareSection(items, es, false);
     } else {
       cmpBox.style.display = 'none';
     }

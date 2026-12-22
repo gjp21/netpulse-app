@@ -492,9 +492,9 @@ window.NetPulseBrowserProbes = (function () {
     if (provider === 'mlab') return runMlabSpeedtest(quickMode, onProgress);
     if (provider === 'fastly') return runFastlySpeedtest(quickMode, onProgress);
     if (provider === 'multi') {
-      const cf = await runCloudflareSpeedtest(true, (s, p, live) => onProgress && onProgress(s, Math.round(40 + (p - 40) * 0.45), live));
+      const cf = await runCloudflareSpeedtest(true, (s, p, live) => onProgress && onProgress(s, Math.round(40 + (p - 40) * 0.45), { ...(live || {}), activeServer: '1/2 · Cloudflare', serverKey: 'cloudflare' }));
       let ml = null;
-      try { ml = await runMlabSpeedtest(true, (s, p, live) => onProgress && onProgress(s, Math.round(66 + (p - 40) * 0.5), live)); } catch {}
+      try { ml = await runMlabSpeedtest(true, (s, p, live) => onProgress && onProgress(s, Math.round(66 + (p - 40) * 0.5), { ...(live || {}), activeServer: '2/2 · M-Lab (Google)', serverKey: 'mlab' })); } catch {}
       if (!ml) return cf;
       const best = ml.downloadMbps > cf.downloadMbps ? { ...ml } : { ...cf };
       best.provider = 'multi';
