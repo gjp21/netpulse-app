@@ -28,6 +28,8 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+button:focus { outline: none; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 html, body {
   margin: 0; padding: 0;
   background:
@@ -471,6 +473,32 @@ th { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color
   width: 28px; height: 28px; border-radius: 9px; flex: 0 0 28px;
   background: rgba(56, 189, 248, 0.14); color: var(--accent);
   display: grid; place-items: center; font-size: 12.5px; font-weight: 750;
+}
+
+/* Touch-Safe Hover Only (prevents sticky ghost highlight on iOS/Android after tap!) */
+@media (hover: none) {
+  .btn:hover, .btn-primary:hover, .btn-accent:hover, .btn-ghost:hover,
+  .opt-tile:hover, .seg-btn:hover, .quick-tile:hover, .health-pill:hover,
+  .icon-btn:hover, .provider-trigger:hover, .guide-pill:hover, .nav-item:hover {
+    transform: none !important;
+  }
+  .opt-tile:not(.active):hover {
+    background: rgba(255, 255, 255, 0.035) !important;
+    border-color: var(--border) !important;
+    color: var(--text-dim) !important;
+  }
+  .seg-btn:not(.active):hover {
+    background: transparent !important;
+    color: var(--text-dim) !important;
+  }
+  .quick-tile:hover {
+    background: var(--surface) !important;
+    border-color: var(--border) !important;
+  }
+  .health-pill:hover {
+    background: rgba(255, 255, 255, 0.035) !important;
+    border-color: var(--border) !important;
+  }
 }
 
 /* Mobile Responsive Spacing & Symmetry */

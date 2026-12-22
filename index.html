@@ -11,7 +11,7 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon.svg" />
   <title>NetPulse</title>
-  <link rel="stylesheet" href="css/styles.css?v=12" />
+  <link rel="stylesheet" href="css/styles.css?v=13" />
 </head>
 <body>
   <!-- Slim Modern Header -->
@@ -298,7 +298,7 @@
          VIEW 4: CLEAN TAP-TO-DRILL TIPS & FLOWCHARTS
          ====================================================== -->
     <section id="view-tips" class="view">
-      <div class="seg-ctrl no-print">
+      <div class="seg-ctrl no-print" id="tipsSegBar">
         <button class="seg-btn active" data-seg="do" type="button" data-i18n="segDo">Qué Hacer</button>
         <button class="seg-btn" data-seg="dont" type="button" data-i18n="segDont">Evitar</button>
         <button class="seg-btn" data-seg="flow" type="button" data-i18n="segFlow">Diagrama</button>
@@ -308,7 +308,7 @@
       <div id="seg-dont" class="seg-panel" style="display:none;"><div id="dontList"></div></div>
       <div id="seg-flow" class="seg-panel" style="display:none;">
         <div class="card">
-          <div class="seg-ctrl" style="margin-bottom:12px;">
+          <div class="seg-ctrl" id="flowSegBar" style="margin-bottom:12px;">
             <button class="seg-btn flow-tab active" data-flow="slow" type="button">1. Lag / Lento</button>
             <button class="seg-btn flow-tab" data-flow="roi" type="button">2. Plan vs Wi-Fi</button>
             <button class="seg-btn flow-tab" data-flow="safe" type="button">3. Pasos</button>
@@ -469,11 +469,11 @@
     </div>
   </div>
 
-  <script src="js/i18n.js?v=12"></script>
-  <script src="js/browser-probes.js?v=12"></script>
-  <script src="js/analyzer.js?v=12"></script>
-  <script src="js/charts.js?v=12"></script>
-  <script src="js/exporter.js?v=12"></script>
-  <script src="js/app.js?v=12"></script>
+  <script src="js/i18n.js?v=13"></script>
+  <script src="js/browser-probes.js?v=13"></script>
+  <script src="js/analyzer.js?v=13"></script>
+  <script src="js/charts.js?v=13"></script>
+  <script src="js/exporter.js?v=13"></script>
+  <script src="js/app.js?v=13"></script>
 </body>
 </html>

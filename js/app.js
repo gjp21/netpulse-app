@@ -504,27 +504,35 @@
       applyViewDOM(targetView);
       if (st && st.seg && targetView === 'tips') {
         state.activeSeg = st.seg;
-        document.querySelectorAll('#view-tips .seg-ctrl:first-of-type .seg-btn').forEach((b) => b.classList.toggle('active', b.getAttribute('data-seg') === st.seg));
+        document.querySelectorAll('#tipsSegBar .seg-btn').forEach((b) => b.classList.toggle('active', b.getAttribute('data-seg') === st.seg));
         document.querySelectorAll('.seg-panel').forEach((p) => { p.style.display = p.id === `seg-${st.seg}` ? 'block' : 'none'; });
       }
     });
 
-    // Segmented Tips & Flowcharts (also tracked in history for Back consistency)
-    document.querySelectorAll('#view-tips .seg-ctrl:first-of-type .seg-btn').forEach((btn) => {
+    // Clear sticky touch focus cleanly on any button tap
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (btn && window.matchMedia('(hover: none)').matches) {
+        try { btn.blur(); } catch {}
+      }
+    });
+
+    // Segmented Tips & Flowcharts (strictly scoped by explicit IDs!)
+    document.querySelectorAll('#tipsSegBar .seg-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const nextSeg = btn.getAttribute('data-seg');
         if (nextSeg !== state.activeSeg) {
           state.activeSeg = nextSeg;
           try { history.pushState({ view: 'tips', seg: nextSeg }, '', `#tips-${nextSeg}`); } catch {}
         }
-        document.querySelectorAll('#view-tips .seg-ctrl:first-of-type .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('#tipsSegBar .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
         document.querySelectorAll('.seg-panel').forEach((p) => { p.style.display = p.id === `seg-${state.activeSeg}` ? 'block' : 'none'; });
       });
     });
-    document.querySelectorAll('.flow-tab').forEach((btn) => {
+    document.querySelectorAll('#flowSegBar .flow-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.activeFlow = btn.getAttribute('data-flow');
-        document.querySelectorAll('.flow-tab').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('#flowSegBar .flow-tab').forEach((b) => b.classList.toggle('active', b === btn));
         renderAll();
       });
     });
@@ -575,7 +583,13 @@
     });
 
     const roiMap = { inPlanDown: 'planDown', inPlanUp: 'planUp', inIspType: 'ispType', inCost: 'monthlyCost', inPeople: 'people', inStreams: 'streams4k', inCalls: 'videoCalls', inGamers: 'gamers', inSmart: 'smartDevices' };
-    Object.entries(roiMap).forEach(([id, key]) => { $(id).addEventListener('input', (e) => { state.profile[key] = e.target.value; renderAll(); }); });
+    Object.entries(roiMap).forEach(([id, key]) => {
+      $(id).addEventListener('input', (e) => {
+        state.profile[key] = e.target.value;
+        syncProfileInputs();
+        renderAll();
+      });
+    });
 
     ['mobBand', 'mobGen', 'mobSig'].forEach((id) => {
       $(id).addEventListener('change', async () => {
@@ -644,7 +658,7 @@
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (!reloaded) { reloaded = true; location.reload(); }
       });
-      navigator.serviceWorker.register('./sw.js?v=12', { updateViaCache: 'none' })
+      navigator.serviceWorker.register('./sw.js?v=13', { updateViaCache: 'none' })
         .then((reg) => { try { reg.update(); } catch {} })
         .catch(() => {});
     }

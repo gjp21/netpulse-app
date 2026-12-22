@@ -1,5 +1,5 @@
 /* NetPulse Studio Service Worker v8 - Always Network-First (Zero Stale UI) */
-const CACHE_NAME = 'netpulse-studio-v12';
+const CACHE_NAME = 'netpulse-studio-v13';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
