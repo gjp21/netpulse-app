@@ -455,24 +455,38 @@ svg.ico-xs { width: 13px; height: 13px; flex: 0 0 auto; }
   padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 650;
   background: var(--surface-2); border: 1px solid var(--border); color: var(--text-dim);
 }
-.cmp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.cmp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 12px; }
 .cmp-card {
-  display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 15px;
+  display: flex; flex-direction: column; gap: 11px; padding: 14px; border-radius: 15px;
   background: var(--surface-2); border: 1px solid var(--border); box-shadow: var(--inset-top);
 }
 .cmp-card.current { border-color: rgba(56, 189, 248, 0.45); background: linear-gradient(180deg, rgba(56, 189, 248, 0.07), var(--surface-2)); }
-.cmp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 700; color: var(--text); }
+.cmp-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 24px; font-size: 12.5px; font-weight: 700; color: var(--text);
+}
+.cmp-title { display: inline-flex; align-items: center; gap: 7px; min-width: 0; overflow: hidden; }
+.cmp-title > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmp-badges { display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; }
 .cmp-meta { font-size: 11px; color: var(--text-muted); font-weight: 500; }
 
-/* Distinct Color-Coded Metric Pills inside Provider & History Containers */
+/* Symmetrical 2-Line Color-Coded Metric Tiles (always proportional, zero text wrapping) */
 .metric-pills { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .mpill {
-  display: flex; align-items: center; justify-content: space-between; gap: 6px;
-  padding: 6px 9px; border-radius: 10px; font-size: 11.5px; font-weight: 700;
-  border: 1px solid var(--border); font-variant-numeric: tabular-nums; white-space: nowrap;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px;
+  min-height: 56px; padding: 8px 11px; border-radius: 11px;
+  border: 1px solid var(--border); font-variant-numeric: tabular-nums;
 }
-.mpill > span { white-space: nowrap; }
-.mpill small { font-size: 10px; font-weight: 650; opacity: 0.92; text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; }
+.mpill small {
+  font-size: 10px; font-weight: 700; opacity: 0.88;
+  text-transform: uppercase; letter-spacing: 0.05em; line-height: 1; white-space: nowrap;
+}
+.mpill-val {
+  font-size: 14.5px; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; white-space: nowrap;
+}
+.mpill-unit {
+  font-style: normal; font-size: 11px; font-weight: 600; opacity: 0.78; margin-left: 3px;
+}
 .mpill-lbl { display: inline-flex; align-items: center; gap: 5px; }
 .pill-ico { display: inline-flex; align-items: center; gap: 5px; }
 .stat-lbl { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }

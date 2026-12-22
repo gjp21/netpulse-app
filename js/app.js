@@ -541,17 +541,17 @@
     return `
       <div class="cmp-card ${isCurrent ? 'current' : ''}">
         <div class="cmp-head">
-          <span style="display:inline-flex;align-items:center;gap:6px;">${providerIconSvg(r.provider)}<span>${r.label}</span></span>
-          <span style="display:inline-flex;align-items:center;gap:6px;">
+          <span class="cmp-title">${providerIconSvg(r.provider)}<span>${r.label}</span></span>
+          <span class="cmp-badges">
             ${badgeText ? `<span class="pill info">${badgeText}</span>` : ''}
             ${r.score !== undefined ? `<span class="pill pill-ico">${ICONS.award}<span>${r.score}/100</span></span>` : ''}
           </span>
         </div>
         <div class="metric-pills">
-          <span class="mpill mpill-down"><small class="mpill-lbl">${ICONS.down}<span>Down</span></small><span>${r.down} Mbps</span></span>
-          <span class="mpill mpill-up"><small class="mpill-lbl">${ICONS.up}<span>Up</span></small><span>${r.up} Mbps</span></span>
-          <span class="mpill mpill-ping"><small class="mpill-lbl">${ICONS.ping}<span>Ping</span></small><span>${r.ping ?? '-'} ms</span></span>
-          <span class="mpill ${bloatPillClass(r.bloat)}"><small class="mpill-lbl">${ICONS.bloat}<span>Bloat</span></small><span>${r.bloat || '-'}</span></span>
+          <span class="mpill mpill-down"><small class="mpill-lbl">${ICONS.down}<span>Down</span></small><span class="mpill-val">${r.down}<em class="mpill-unit">Mbps</em></span></span>
+          <span class="mpill mpill-up"><small class="mpill-lbl">${ICONS.up}<span>Up</span></small><span class="mpill-val">${r.up}<em class="mpill-unit">Mbps</em></span></span>
+          <span class="mpill mpill-ping"><small class="mpill-lbl">${ICONS.ping}<span>Ping</span></small><span class="mpill-val">${r.ping ?? '-'}<em class="mpill-unit">ms</em></span></span>
+          <span class="mpill ${bloatPillClass(r.bloat)}"><small class="mpill-lbl">${ICONS.bloat}<span>Bloat</span></small><span class="mpill-val">${r.bloat || '-'}</span></span>
         </div>
         <div class="cmp-meta" style="display:inline-flex;align-items:center;gap:5px;">${ICONS.clock}<span>${[r.colo, r.time].filter(Boolean).join(' · ')}</span></div>
       </div>`;
@@ -645,10 +645,10 @@
       const ts = sp.timestamp ? new Date(sp.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
       $('speedProviderBadge').innerHTML = `${providerIconSvg(pKey)}<span>${sp.providerLabel || 'Cloudflare Speed'}${sp.serverColo ? ' · ' + sp.serverColo : ''}${ts ? ' · ' + ts : ''}</span>`;
       $('summaryQuickPills').innerHTML = `
-        <span class="mpill mpill-down"><small class="mpill-lbl">${ICONS.down}<span>Down</span></small><span>${sp.downloadMbps} Mbps</span></span>
-        <span class="mpill mpill-up"><small class="mpill-lbl">${ICONS.up}<span>Up</span></small><span>${sp.uploadMbps} Mbps</span></span>
-        <span class="mpill mpill-ping"><small class="mpill-lbl">${ICONS.ping}<span>Ping</span></small><span>${sp.idlePingMs ?? '-'} ms</span></span>
-        <span class="mpill ${bloatPillClass(sp.bufferbloatGrade)}"><small class="mpill-lbl">${ICONS.bloat}<span>Bloat</span></small><span>${sp.bufferbloatGrade || '-'}</span></span>
+        <span class="mpill mpill-down"><small class="mpill-lbl">${ICONS.down}<span>Down</span></small><span class="mpill-val">${sp.downloadMbps}<em class="mpill-unit">Mbps</em></span></span>
+        <span class="mpill mpill-up"><small class="mpill-lbl">${ICONS.up}<span>Up</span></small><span class="mpill-val">${sp.uploadMbps}<em class="mpill-unit">Mbps</em></span></span>
+        <span class="mpill mpill-ping"><small class="mpill-lbl">${ICONS.ping}<span>Ping</span></small><span class="mpill-val">${sp.idlePingMs ?? '-'}<em class="mpill-unit">ms</em></span></span>
+        <span class="mpill ${bloatPillClass(sp.bufferbloatGrade)}"><small class="mpill-lbl">${ICONS.bloat}<span>Bloat</span></small><span class="mpill-val">${sp.bufferbloatGrade || '-'}</span></span>
       `;
     } else {
       $('speedProviderBadge').innerHTML = '';
