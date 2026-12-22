@@ -231,17 +231,18 @@ svg.ico-xs { width: 13px; height: 13px; flex: 0 0 auto; }
 
 /* Adaptive Home Bento: Equal-Height Top 2-Col Row (Start + Live/Summary) + Full-Width Extras (Drill-Down -> History) */
 .home-bento { display: flex; flex-direction: column; margin-bottom: 18px; }
-.home-bento .hero-stage { max-width: 680px; width: 100%; margin-left: auto; margin-right: auto; }
-.home-results-col { min-width: 0; display: flex; flex-direction: column; }
+.home-bento .hero-stage { max-width: 640px; width: 100%; margin-left: auto; margin-right: auto; }
+#view-home.has-results .home-bento .hero-stage { max-width: none; }
+.home-results-col { min-width: 0; width: 100%; display: flex; flex-direction: column; }
 .home-extras { margin-bottom: 18px; }
 .cmp-card.hist-clickable { cursor: pointer; transition: border-color 0.16s ease, transform 0.14s ease; }
 .cmp-card.hist-clickable:hover { border-color: rgba(56, 189, 248, 0.5); transform: translateY(-1px); }
 
 .desk-split, .desk-grid-2 { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
 .desk-col { min-width: 0; }
-@media (min-width: 1020px) {
+@media (min-width: 920px) {
   #view-home.has-results .home-bento {
-    display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 20px; align-items: stretch;
+    display: grid; grid-template-columns: 365px minmax(0, 1fr); gap: 18px; align-items: stretch;
     margin-bottom: 18px;
   }
   #view-home.has-results .home-bento .hero-stage {
@@ -249,7 +250,7 @@ svg.ico-xs { width: 13px; height: 13px; flex: 0 0 auto; }
   }
   #view-home.has-results .home-results-col > .live-telemetry-card,
   #view-home.has-results .home-results-col > details.card-acc {
-    margin-bottom: 0; flex: 1; display: flex; flex-direction: column;
+    margin-bottom: 0; flex: 1; display: flex; flex-direction: column; width: 100%;
   }
   #view-home.has-results .home-results-col > .live-telemetry-card { justify-content: space-between; }
   #view-home.has-results .home-results-col > details.card-acc:not([open]) > summary.card-acc-sum {
@@ -263,6 +264,11 @@ svg.ico-xs { width: 13px; height: 13px; flex: 0 0 auto; }
   }
   #doList details.tip-card, #dontList details.tip-card, #glossaryList details.tip-card { margin-bottom: 0; }
   #view-plan .grid-4 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1120px) {
+  #view-home.has-results .home-bento {
+    grid-template-columns: 400px minmax(0, 1fr); gap: 20px;
+  }
 }
 
 /* Modern Dark-Glass Hero Stage: Side-by-Side Orb + Symmetrical Vertical Server Rail */
@@ -626,12 +632,13 @@ svg.ico-xs { width: 13px; height: 13px; flex-shrink: 0; }
 details.card-acc {
   background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--radius-xl); box-shadow: var(--shadow), var(--inset-top);
-  margin-bottom: 18px; overflow: hidden;
+  margin-bottom: 18px; overflow: hidden; width: 100%;
+  flex-direction: column;
   transition: border-color 0.2s ease;
 }
 details.card-acc[open] { border-color: rgba(56, 189, 248, 0.3); }
 details.card-acc > summary.card-acc-sum {
-  list-style: none; cursor: pointer; padding: 18px 20px;
+  list-style: none; cursor: pointer; padding: 18px 20px; width: 100%;
   display: flex; flex-direction: column; gap: 12px;
 }
 details.card-acc > summary.card-acc-sum::-webkit-details-marker { display: none; }
