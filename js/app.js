@@ -546,6 +546,7 @@
     $('resultSummaryCard').style.display = 'none';
     $('accRunHistory').style.display = 'none';
     $('accTechSummary').style.display = 'none';
+    $('connSnapshotCard').style.display = 'none';
     resetLiveTelemetry(lockedProvider);
     $('btnRunFull').classList.add('scanning');
     $('orbIco').innerHTML = STOP_SVG;
@@ -586,6 +587,7 @@
           score: analysis.overall,
           grade: analysis.grade,
           time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+          speedSnap: JSON.parse(JSON.stringify(state.speed)),
         };
         state.providerRuns[pKey] = entry;
         state.runHistory = [entry, ...(state.runHistory || [])].slice(0, 10);
@@ -703,9 +705,10 @@
     return ICONS.sliders;
   }
 
-  function renderRunCard(r, isCurrent, badgeText, isWinner = false) {
+  function renderRunCard(r, isCurrent, badgeText, isWinner = false, histIdx = -1) {
+    const metaText = [r.colo, r.time].filter(Boolean).join(' · ');
     return `
-      <div class="cmp-card ${isWinner ? 'winner' : (isCurrent ? 'current' : '')}">
+      <div class="cmp-card ${isWinner ? 'winner' : (isCurrent ? 'current' : '')} ${histIdx >= 0 ? 'hist-clickable' : ''}" ${histIdx >= 0 ? `data-hist-idx="${histIdx}" role="button" tabindex="0"` : ''}>
         <div class="cmp-head">
           <span class="cmp-title">${providerIconSvg(r.provider)}<span>${r.label}</span></span>
           <span class="cmp-badges">
@@ -719,7 +722,7 @@
           <span class="mpill mpill-ping"><small class="mpill-lbl">${ICONS.ping}<span>Ping</span></small><span class="mpill-val">${r.ping ?? '-'}<em class="mpill-unit">ms</em></span></span>
           <span class="mpill ${bloatPillClass(r.bloat)}"><small class="mpill-lbl">${ICONS.bloat}<span>Bloat</span></small><span class="mpill-val">${r.bloat || '-'}</span></span>
         </div>
-        <div class="cmp-meta" style="display:inline-flex;align-items:center;gap:5px;">${ICONS.clock}<span>${[r.colo, r.time].filter(Boolean).join(' · ')}</span></div>
+        ${metaText ? `<div class="cmp-meta" style="display:inline-flex;align-items:center;gap:5px;">${ICONS.clock}<span>${metaText}</span></div>` : ''}
       </div>`;
   }
 
@@ -870,7 +873,9 @@
     if (sp) {
       const pKey = sp.provider || 'cloudflare';
       const ts = sp.timestamp ? new Date(sp.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
-      $('speedProviderBadge').innerHTML = `${providerIconSvg(pKey)}<span>${sp.providerLabel || 'Cloudflare Speed'}${sp.serverColo ? ' · ' + sp.serverColo : ''}${ts ? ' · ' + ts : ''}</span>`;
+      const runLbl = `${sp.providerLabel || 'Cloudflare Speed'}${sp.serverColo ? ' · ' + sp.serverColo : ''}${ts ? ' · ' + ts : ''}`;
+      $('speedProviderBadge').innerHTML = `${providerIconSvg(pKey)}<span>${runLbl}</span>`;
+      $('techRunBadge').innerHTML = `${providerIconSvg(pKey)}<span>${sp.providerLabel || 'Cloudflare'}${ts ? ' · ' + ts : ''}</span>`;
       $('summaryQuickPills').innerHTML = `
         <span class="mpill mpill-down"><small class="mpill-lbl">${ICONS.down}<span>${t.kpiDown}</span></small><span class="mpill-val">${sp.downloadMbps}<em class="mpill-unit">Mbps</em></span></span>
         <span class="mpill mpill-up"><small class="mpill-lbl">${ICONS.up}<span>${t.kpiUp}</span></small><span class="mpill-val">${sp.uploadMbps}<em class="mpill-unit">Mbps</em></span></span>
@@ -879,7 +884,27 @@
       `;
     } else {
       $('speedProviderBadge').innerHTML = '';
+      $('techRunBadge').innerHTML = '';
       $('summaryQuickPills').innerHTML = '';
+    }
+
+    // Active Connection Snapshot Card (fills Left Desktop Sidebar cleanly with real link facts!)
+    const snapCard = $('connSnapshotCard');
+    if (hasCompleteResult && state.system) {
+      snapCard.style.display = 'block';
+      $('connSnapTitle').textContent = es ? 'Tu Conexión Actual' : 'Current Connection';
+      const w = state.system.wifi || {};
+      const bestDns = state.dns && state.dns.fastestRecommended ? state.dns.fastestRecommended : null;
+      const edge = (sp && sp.serverColo) || (state.system.publicInfo && state.system.publicInfo.colo) || '-';
+      const wallTxt = state.profile.walls === 'concrete' ? (es ? 'Hormigón' : 'Concrete') : 'Drywall';
+      $('connSnapGrid').innerHTML = `
+        <div class="cs-item"><small>Wi-Fi / Link</small><strong>${w.connected ? `${w.band || '5 GHz'} · ${w.signalPct || 75}%` : 'Ethernet'}</strong></div>
+        <div class="cs-item"><small>${es ? 'Plan ISP' : 'ISP Plan'}</small><strong>${state.profile.planDown}M · ${wallTxt}</strong></div>
+        <div class="cs-item"><small>${es ? 'Mejor DNS' : 'Best DNS'}</small><strong>${bestDns ? `${bestDns.ip} (${bestDns.queryAvgMs}ms)` : 'Auto'}</strong></div>
+        <div class="cs-item"><small>${es ? 'Servidor / Edge' : 'Server / Edge'}</small><strong>${edge}</strong></div>
+      `;
+    } else {
+      snapCard.style.display = 'none';
     }
 
     // Head-to-Head Provider Comparison with explicit "What vs What" verdict & winner badge
@@ -887,9 +912,10 @@
     const savedRuns = Object.values(state.providerRuns || {}).filter((x) => x.provider !== 'multi');
     if (sp && sp.comparison && sp.comparison.length >= 2) {
       cmpBox.style.display = 'block';
+      const tsCmp = sp.timestamp ? new Date(sp.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
       const items = sp.comparison.map((c) => ({
         provider: /m-lab/i.test(c.name) ? 'mlab' : (/fastly/i.test(c.name) ? 'fastly' : 'cloudflare'),
-        label: c.name, colo: c.colo, down: c.down, up: c.up, ping: c.ping, bloat: c.bloat,
+        label: c.name, colo: c.colo || 'Edge', time: tsCmp, down: c.down, up: c.up, ping: c.ping, bloat: c.bloat,
       }));
       cmpBox.innerHTML = renderCompareSection(items, es, true);
     } else if (savedRuns.length >= 2) {
@@ -901,11 +927,44 @@
       cmpBox.style.display = 'none';
     }
 
-    // Collapsible Recent Run History (chronological comparison across all recent tests)
+    // Collapsible Recent Run History (AFTER Technical Drill-Down; click any run to inspect its Summary & Drill-Down!)
     const hist = state.runHistory || [];
     $('accRunHistory').style.display = (!state.running && hist.length > 0) ? 'block' : 'none';
     $('runHistorySummary').textContent = es ? `Historial de pruebas recientes (${hist.length})` : `Recent test history (${hist.length})`;
-    $('runHistoryList').innerHTML = hist.map((r, idx) => renderRunCard(r, idx === 0, idx === 0 ? (es ? 'Más reciente' : 'Latest') : `#${hist.length - idx}`)).join('');
+    if ($('histHintText')) {
+      $('histHintText').textContent = es
+        ? 'Toca cualquier prueba para cargar su resumen y detalle técnico.'
+        : 'Click any past run to view its summary and technical drill-down.';
+    }
+    const activeTs = sp && sp.timestamp ? sp.timestamp : '';
+    $('runHistoryList').innerHTML = hist.map((r, idx) => {
+      const isViewing = r.speedSnap && r.speedSnap.timestamp && r.speedSnap.timestamp === activeTs;
+      const badge = isViewing ? (es ? 'Viendo' : 'Viewing') : (idx === 0 ? (es ? 'Más reciente' : 'Latest') : `#${hist.length - idx}`);
+      return renderRunCard(r, isViewing, badge, false, idx);
+    }).join('');
+    $('runHistoryList').querySelectorAll('[data-hist-idx]').forEach((card) => {
+      card.addEventListener('click', () => {
+        const idx = Number(card.getAttribute('data-hist-idx'));
+        const entry = state.runHistory[idx];
+        if (!entry) return;
+        state.speed = entry.speedSnap ? JSON.parse(JSON.stringify(entry.speedSnap)) : {
+          timestamp: new Date().toISOString(),
+          provider: entry.provider,
+          providerLabel: entry.label,
+          downloadMbps: entry.down,
+          uploadMbps: entry.up,
+          idlePingMs: entry.ping,
+          jitterMs: 0,
+          loadedDownPingMs: (entry.ping || 0) + (entry.bloatDelta || 0),
+          loadedUpPingMs: (entry.ping || 0) + (entry.bloatDelta || 0),
+          bufferbloatDeltaMs: entry.bloatDelta || 0,
+          bufferbloatGrade: entry.bloat || 'B',
+          serverColo: entry.colo || '',
+        };
+        renderAll();
+        $('resultSummaryCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    });
 
     window.NetPulseCharts.renderBufferbloatChart($('bloatChart'), sp, state.lang);
 

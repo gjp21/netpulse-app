@@ -200,19 +200,31 @@ window.NetPulseAnalyzer = (function () {
       const cur = dns.results.find((r) => r.id === 'current');
       const best = dns.fastestRecommended;
       let s = 100;
-      if (!cur || cur.queryAvgMs === null) {
-        s = 50;
+      if (dns.source === 'browser-doh') {
+        // Browser cannot see the router's real DNS: judge ONLY the public resolvers' reachability (never compare against itself)
+        const b = best && best.queryAvgMs !== null ? best.queryAvgMs : null;
+        if (b === null) s = 55;
+        else if (b > 160) s -= 25;
+        else if (b > 90) s -= 10;
+        dnsScore = clamp(s, 20, 100);
+        dnsNote = b !== null
+          ? (es ? `DNS públicos responden en ${b} ms (tu DNS del router no es visible desde el navegador)` : `Public DNS answer in ${b} ms (your router DNS is not visible from a browser)`)
+          : (es ? 'DNS públicos no respondieron' : 'Public DNS did not respond');
       } else {
-        if (cur.queryAvgMs > 120) s -= 35;
-        else if (cur.queryAvgMs > 70) s -= 20;
-        else if (cur.queryAvgMs > 40) s -= 8;
-        if (best && cur.queryAvgMs - best.queryAvgMs > 25) s -= 15;
-        if (cur.pingLoss > 0) s -= 15;
+        if (!cur || cur.queryAvgMs === null) {
+          s = 50;
+        } else {
+          if (cur.queryAvgMs > 120) s -= 35;
+          else if (cur.queryAvgMs > 70) s -= 20;
+          else if (cur.queryAvgMs > 40) s -= 8;
+          if (best && cur.queryAvgMs - best.queryAvgMs > 25) s -= 15;
+          if (cur.pingLoss > 0) s -= 15;
+        }
+        dnsScore = clamp(s, 20, 100);
+        dnsNote = cur && cur.queryAvgMs !== null
+          ? `${cur.queryAvgMs} ms${cur.cdnPop ? ' (CDN: ' + cur.cdnPop + ')' : ''}${best ? ' | Best: ' + best.ip : ''}`
+          : (es ? 'DNS actual no respondió' : 'Current DNS failed');
       }
-      dnsScore = clamp(s, 20, 100);
-      dnsNote = cur && cur.queryAvgMs !== null
-        ? `${cur.queryAvgMs} ms${cur.cdnPop ? ' (CDN: ' + cur.cdnPop + ')' : ''}${best ? ' | Best: ' + best.ip : ''}`
-        : (es ? 'DNS actual no respondió' : 'Current DNS failed');
     }
 
     // 4. Wi-Fi & Signal Quality (0-100)
@@ -313,15 +325,19 @@ window.NetPulseAnalyzer = (function () {
       }
     }
 
-    // DNS rule
-    if (dns.results && dns.fastestRecommended) {
+    // DNS rule (ONLY when a REAL router/ISP DNS was measured by the local PC/Mac server — never from browser-only baseline!)
+    if (dns.results && dns.fastestRecommended && dns.source !== 'browser-doh') {
       const cur = dns.results.find((r) => r.id === 'current');
-      if (cur && cur.queryAvgMs !== null && (cur.queryAvgMs > 55 || (cur.queryAvgMs - dns.fastestRecommended.queryAvgMs) > 20)) {
+      if (cur && cur.queryAvgMs !== null && (cur.queryAvgMs - dns.fastestRecommended.queryAvgMs) > 20) {
         dos.push({
           priority: 'med',
-          title: es ? `Configura DNS rápido en tu router: ${dns.fastestRecommended.ip}` : `Switch Router WAN DNS to ${dns.fastestRecommended.ip}`,
-          desc: es ? `Tu DNS actual promedió ${cur.queryAvgMs} ms vs ${dns.fastestRecommended.queryAvgMs} ms en ${dns.fastestRecommended.label}.` : `Current DNS averaged ${cur.queryAvgMs} ms vs ${dns.fastestRecommended.queryAvgMs} ms on ${dns.fastestRecommended.label}.`,
-          action: es ? `Configura Primario ${dns.fastestRecommended.ip} y Secundario 8.8.8.8 (o 1.1.1.1) en WAN DNS del router.` : `Set Primary ${dns.fastestRecommended.ip} and Secondary 8.8.8.8 (or 1.1.1.1) in router WAN DNS.`,
+          title: es ? 'Tu DNS es lento: cámbialo a uno más rápido' : 'Your DNS is slow: switch to a faster one',
+          desc: es
+            ? `El DNS es la "guía telefónica" de Internet: traduce nombres (youtube.com) a direcciones. El tuyo tarda ${cur.queryAvgMs} ms y ${dns.fastestRecommended.label} tarda ${dns.fastestRecommended.queryAvgMs} ms. Cada página nueva espera ese tiempo.`
+            : `DNS is the internet "phonebook": it turns names (youtube.com) into addresses. Yours takes ${cur.queryAvgMs} ms vs ${dns.fastestRecommended.queryAvgMs} ms on ${dns.fastestRecommended.label}. Every new page waits for it.`,
+          action: es
+            ? `Paso a paso: entra al panel de tu router → WAN / Internet → DNS → pon Primario ${dns.fastestRecommended.ip} y Secundario 8.8.8.8 → Aplicar. Mejora: páginas y apps abren más rápido (no cambia tu velocidad de descarga).`
+            : `Steps: open your router admin → WAN / Internet → DNS → set Primary ${dns.fastestRecommended.ip} and Secondary 8.8.8.8 → Apply. Benefit: pages and apps open faster (does not change download speed).`,
         });
       }
     }
@@ -344,15 +360,22 @@ window.NetPulseAnalyzer = (function () {
       });
     }
 
-    // Bufferbloat rule
+    // Bufferbloat rule (plain-language: what it is, why it matters, exact steps per connection type)
     if (state.speed && (spd.bufferbloatDeltaMs || 0) > 100) {
+      const loadedMs = Math.max(spd.loadedDownPingMs || 0, spd.loadedUpPingMs || 0);
       dos.push({
         priority: 'high',
-        title: es ? `Reduce el Bufferbloat (+${spd.bufferbloatDeltaMs} ms bajo carga)` : `Reduce Bufferbloat (+${spd.bufferbloatDeltaMs} ms under load)`,
-        desc: es ? `El ping sube de ${spd.idlePingMs} ms en reposo a ${Math.max(spd.loadedDownPingMs || 0, spd.loadedUpPingMs || 0)} ms al usar la red. Esto afecta Zoom, Teams y juegos.` : `Latency jumps from ${spd.idlePingMs} ms idle to ${Math.max(spd.loadedDownPingMs || 0, spd.loadedUpPingMs || 0)} ms under load, hurting Zoom/Teams and gaming.`,
+        title: es ? 'Tu internet se "traba" cuando alguien descarga o sube algo' : 'Your internet "lags" whenever someone downloads or uploads',
+        desc: es
+          ? `Con la red en reposo tu ping es ${spd.idlePingMs} ms, pero al usarla sube a ${loadedMs} ms (+${spd.bufferbloatDeltaMs} ms). A esto se le llama Bufferbloat: el router acumula datos en cola y todo lo demás espera. Se nota en videollamadas que se congelan, juegos con lag y páginas que tardan cuando hay una descarga corriendo.`
+          : `Idle ping is ${spd.idlePingMs} ms, but under use it jumps to ${loadedMs} ms (+${spd.bufferbloatDeltaMs} ms). This is called Bufferbloat: the router queues data and everything else waits. You feel it as freezing video calls, game lag, and slow pages while a download runs.`,
         action: roi.ispType === '5g'
-          ? (es ? 'En 5G/celular (velocidad variable): desactiva Adaptive QoS automático del router y evita backups pesados durante videollamadas.' : 'On variable-rate 5G FWA: keep automatic Adaptive QoS OFF and schedule heavy cloud backups outside call hours.')
-          : (es ? 'En Fibra/Cable estable: activa SQM / Cake o QoS manual fijado al 85–90% de tu velocidad real medida.' : 'On steady Fiber/Cable: enable SQM/Cake or manual QoS capped at 85–90% of measured speed.'),
+          ? (es
+            ? 'Tu plan está marcado como 5G/Celular: no actives QoS automático (la velocidad 5G cambia y lo confunde). Lo más efectivo: evita subir backups/fotos pesadas durante videollamadas y, si tu router lo permite, limita la velocidad de subida a ~70% de lo medido.'
+            : 'Your plan is set to 5G/Cellular: do NOT use automatic QoS (5G speed fluctuates and confuses it). Most effective: avoid heavy uploads/backups during calls and, if your router allows, cap upload at ~70% of measured.')
+          : (es
+            ? `Paso a paso (Fibra/Cable): en tu router busca "QoS" o "SQM" → actívalo → pon límite de descarga ${Math.round((spd.downloadMbps || 100) * 0.9)} Mbps y subida ${Math.round((spd.uploadMbps || 20) * 0.9)} Mbps (90% de lo medido) → Aplicar y vuelve a correr la prueba. ¿Tienes internet 5G/celular en casa? Cámbialo en Plan → Personalizar → ISP para recibir el consejo correcto.`
+            : `Steps (Fiber/Cable): in your router find "QoS" or "SQM" → enable it → set download limit ${Math.round((spd.downloadMbps || 100) * 0.9)} Mbps and upload ${Math.round((spd.uploadMbps || 20) * 0.9)} Mbps (90% of measured) → Apply and re-run the test. On 5G/cellular home internet? Change it in Plan → Customize → ISP to get the right advice.`),
       });
     }
 
