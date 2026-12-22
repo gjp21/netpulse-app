@@ -167,7 +167,7 @@
     const provNames = { cloudflare: 'Cloudflare', mlab: 'M-Lab (Google)', fastly: 'Fastly CDN', multi: 'Cloudflare + M-Lab' };
     liveWaveSamples = [];
     liveWavePhase = 'ping';
-    $('liveTelemetryCard').style.display = 'block';
+    $('liveTelemetryCard').style.display = 'flex';
     $('view-home').classList.add('has-results');
     $('ltProviderChip').innerHTML = `${providerIconSvg(providerKey)}<span>${provNames[providerKey] || providerKey}</span>`;
     $('ltPhasePill').className = 'lt-phase-pill phase-ping';
@@ -546,7 +546,6 @@
     $('resultSummaryCard').style.display = 'none';
     $('accRunHistory').style.display = 'none';
     $('accTechSummary').style.display = 'none';
-    $('connSnapshotCard').style.display = 'none';
     resetLiveTelemetry(lockedProvider);
     $('btnRunFull').classList.add('scanning');
     $('orbIco').innerHTML = STOP_SVG;
@@ -833,7 +832,7 @@
     $('view-home').classList.toggle('has-results', hasCompleteResult || state.running);
     if (!state.running) $('liveTelemetryCard').style.display = 'none';
 
-    $('resultSummaryCard').style.display = hasCompleteResult ? 'block' : 'none';
+    $('resultSummaryCard').style.display = hasCompleteResult ? 'flex' : 'none';
     $('accTechSummary').style.display = hasCompleteResult ? 'block' : 'none';
 
     const gradeDesc = analysis.overall >= 86 ? t.gradeExcellent : (analysis.overall >= 72 ? t.gradeGood : (analysis.overall >= 58 ? t.gradeFair : t.gradePoor));
@@ -886,25 +885,6 @@
       $('speedProviderBadge').innerHTML = '';
       $('techRunBadge').innerHTML = '';
       $('summaryQuickPills').innerHTML = '';
-    }
-
-    // Active Connection Snapshot Card (fills Left Desktop Sidebar cleanly with real link facts!)
-    const snapCard = $('connSnapshotCard');
-    if (hasCompleteResult && state.system) {
-      snapCard.style.display = 'block';
-      $('connSnapTitle').textContent = es ? 'Tu Conexión Actual' : 'Current Connection';
-      const w = state.system.wifi || {};
-      const bestDns = state.dns && state.dns.fastestRecommended ? state.dns.fastestRecommended : null;
-      const edge = (sp && sp.serverColo) || (state.system.publicInfo && state.system.publicInfo.colo) || '-';
-      const wallTxt = state.profile.walls === 'concrete' ? (es ? 'Hormigón' : 'Concrete') : 'Drywall';
-      $('connSnapGrid').innerHTML = `
-        <div class="cs-item"><small>Wi-Fi / Link</small><strong>${w.connected ? `${w.band || '5 GHz'} · ${w.signalPct || 75}%` : 'Ethernet'}</strong></div>
-        <div class="cs-item"><small>${es ? 'Plan ISP' : 'ISP Plan'}</small><strong>${state.profile.planDown}M · ${wallTxt}</strong></div>
-        <div class="cs-item"><small>${es ? 'Mejor DNS' : 'Best DNS'}</small><strong>${bestDns ? `${bestDns.ip} (${bestDns.queryAvgMs}ms)` : 'Auto'}</strong></div>
-        <div class="cs-item"><small>${es ? 'Servidor / Edge' : 'Server / Edge'}</small><strong>${edge}</strong></div>
-      `;
-    } else {
-      snapCard.style.display = 'none';
     }
 
     // Head-to-Head Provider Comparison with explicit "What vs What" verdict & winner badge
