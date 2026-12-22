@@ -17,7 +17,7 @@
     activeFlow: 'slow',
     glossaryCat: 'all',
     glossaryQuery: '',
-    speedProvider: (localStorage.getItem('np_speed_provider') || 'cloudflare'),
+    speedProvider: (['cloudflare', 'mlab', 'fastly'].includes(localStorage.getItem('np_speed_provider')) ? localStorage.getItem('np_speed_provider') : 'cloudflare'),
     running: false,
     system: null,
     dns: null,
@@ -63,7 +63,7 @@
       const saved = JSON.parse(raw);
       if (!saved) return;
       if (saved.lang === 'es' || saved.lang === 'en') state.lang = saved.lang;
-      if (saved.speedProvider) state.speedProvider = saved.speedProvider;
+      if (['cloudflare', 'mlab', 'fastly'].includes(saved.speedProvider)) state.speedProvider = saved.speedProvider;
       if (saved.profile) state.profile = { ...state.profile, ...saved.profile };
     } catch {}
   }
@@ -966,25 +966,8 @@
     if (mnavBadge) { mnavBadge.textContent = nTips; mnavBadge.style.display = nTips > 0 ? 'inline-block' : 'none'; }
     document.querySelectorAll('.nav-tips').forEach((el) => el.classList.toggle('has-tips', nTips > 0));
 
-    // Head-to-Head Provider Comparison with explicit "What vs What" verdict & winner badge
     const cmpBox = $('providerCompareBox');
-    const savedRuns = Object.values(state.providerRuns || {}).filter((x) => x.provider !== 'multi');
-    if (sp && sp.comparison && sp.comparison.length >= 2) {
-      cmpBox.style.display = 'block';
-      const tsCmp = sp.timestamp ? new Date(sp.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
-      const items = sp.comparison.map((c) => ({
-        provider: /m-lab/i.test(c.name) ? 'mlab' : (/fastly/i.test(c.name) ? 'fastly' : 'cloudflare'),
-        label: c.name, colo: c.colo || 'Edge', time: tsCmp, down: c.down, up: c.up, ping: c.ping, bloat: c.bloat,
-      }));
-      cmpBox.innerHTML = renderCompareSection(items, es, true);
-    } else if (savedRuns.length >= 2) {
-      const curProv = sp ? (sp.provider || 'cloudflare') : '';
-      cmpBox.style.display = 'block';
-      const items = savedRuns.map((r) => ({ ...r, active: r.provider === curProv }));
-      cmpBox.innerHTML = renderCompareSection(items, es, false);
-    } else {
-      cmpBox.style.display = 'none';
-    }
+    if (cmpBox) cmpBox.style.display = 'none';
 
     // Collapsible Recent Run History (AFTER Technical Drill-Down; click any run to inspect its Summary & Drill-Down!)
     const hist = state.runHistory || [];
