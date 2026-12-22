@@ -763,55 +763,84 @@
     const lang = state.lang === 'en' ? 'en' : 'es';
     const q = (state.glossaryQuery || '').trim().toLowerCase();
     const cat = state.glossaryCat || 'all';
+    const allTerms = window.NETPULSE_GLOSSARY;
+    const catOrder = ['speed', 'wifi', 'mesh', 'isp'];
     const catMeta = {
-      speed: { cls: 'g-badge-speed', lbl: lang === 'es' ? 'Velocidad' : 'Speed', ico: ICONS.down },
-      wifi: { cls: 'g-badge-wifi', lbl: 'Wi-Fi / RF', ico: ICONS.wifi },
-      mesh: { cls: 'g-badge-mesh', lbl: 'Router / Mesh', ico: ICONS.lock },
-      isp: { cls: 'g-badge-isp', lbl: lang === 'es' ? 'ISP / Red' : 'ISP / Net', ico: ICONS.globe },
+      speed: { cls: 'g-badge-speed', lbl: lang === 'es' ? 'Velocidad y Latencia' : 'Speed & Latency', short: lang === 'es' ? 'Velocidad' : 'Speed', ico: ICONS.down },
+      wifi: { cls: 'g-badge-wifi', lbl: lang === 'es' ? 'Wi-Fi y Señal (RF)' : 'Wi-Fi & Signal (RF)', short: 'Wi-Fi / RF', ico: ICONS.wifi },
+      mesh: { cls: 'g-badge-mesh', lbl: 'Router & Mesh', short: 'Router / Mesh', ico: ICONS.lock },
+      isp: { cls: 'g-badge-isp', lbl: lang === 'es' ? 'ISP, DNS y Red' : 'ISP, DNS & Network', short: lang === 'es' ? 'ISP / Red' : 'ISP / Net', ico: ICONS.globe },
     };
-    const items = window.NETPULSE_GLOSSARY.filter((it) => {
-      if (cat !== 'all' && it.cat !== cat) return false;
-      if (!q) return true;
-      const hay = `${it.term[lang]} ${it.short[lang]} ${it.desc[lang]} ${it.tip[lang]} ${it.term.en} ${it.term.es}`.toLowerCase();
-      return hay.includes(q);
-    });
+    const counts = { all: allTerms.length, speed: 0, wifi: 0, mesh: 0, isp: 0 };
+    allTerms.forEach((it) => { if (counts[it.cat] !== undefined) counts[it.cat] += 1; });
+
     if ($('glossarySearch')) {
       $('glossarySearch').placeholder = lang === 'es'
         ? 'Buscar término (ej. Bufferbloat, dBm, MTU, Mesh, OFDMA...)'
         : 'Search term (e.g. Bufferbloat, dBm, MTU, Mesh, OFDMA...)';
     }
     const catLabels = {
-      all: lang === 'es' ? 'Todos' : 'All',
-      speed: lang === 'es' ? 'Velocidad' : 'Speed',
-      wifi: 'Wi-Fi / RF',
-      mesh: 'Router / Mesh',
-      isp: lang === 'es' ? 'ISP / Red' : 'ISP / Net',
+      all: `${lang === 'es' ? 'Todos' : 'All'} (${counts.all})`,
+      speed: `${catMeta.speed.short} (${counts.speed})`,
+      wifi: `${catMeta.wifi.short} (${counts.wifi})`,
+      mesh: `${catMeta.mesh.short} (${counts.mesh})`,
+      isp: `${catMeta.isp.short} (${counts.isp})`,
     };
     document.querySelectorAll('#glossaryCats .gcat-btn').forEach((b) => {
       const k = b.getAttribute('data-gcat');
       const sp = b.querySelector('span');
       if (sp && catLabels[k]) sp.textContent = catLabels[k];
     });
-    if (!items.length) {
-      listEl.innerHTML = `<div class="card-sub" style="text-align:center;padding:24px;">${lang === 'es' ? 'No se encontraron términos para esa búsqueda.' : 'No matching terms found.'}</div>`;
-      return;
-    }
-    listEl.innerHTML = items.map((it) => {
+
+    const renderTermCard = (it) => {
       const m = catMeta[it.cat] || catMeta.isp;
       return `
         <details class="tip-card">
           <summary>
             <span class="tip-title-wrap" style="align-items:flex-start;">
-              <span class="pill pill-ico ${m.cls}" style="margin-top:2px;">${m.ico}<span>${m.lbl}</span></span>
+              <span class="pill pill-ico ${m.cls}" style="margin-top:2px;">${m.ico}<span>${m.short}</span></span>
               <span><strong>${it.term[lang]}</strong><span class="g-short">${it.short[lang]}</span></span>
             </span>
           </summary>
           <div class="tip-body">
-            <div>${it.desc[lang]}</div>
-            <div class="tip-action">${it.tip[lang]}</div>
+            <div class="tip-desc">${it.desc[lang]}</div>
+            <div class="tip-action-box"><div class="tip-step-single">${it.tip[lang]}</div></div>
           </div>
         </details>`;
-    }).join('');
+    };
+
+    // Grouped collapsible categories when viewing "All" without a search query (prevents 24-card wall!)
+    if (cat === 'all' && !q) {
+      listEl.classList.add('is-grouped');
+      listEl.innerHTML = catOrder.map((cKey, idx) => {
+        const m = catMeta[cKey];
+        const groupItems = allTerms.filter((it) => it.cat === cKey);
+        return `
+          <details class="acc acc-top g-group" ${idx === 0 ? 'open' : ''}>
+            <summary>
+              <span class="sum-left">
+                <span class="pill pill-ico ${m.cls}">${m.ico}<span>${m.lbl}</span></span>
+                <span class="pill" style="font-size:10.5px;">${groupItems.length} ${lang === 'es' ? 'términos' : 'terms'}</span>
+              </span>
+            </summary>
+            <div class="acc-body g-group-grid">${groupItems.map(renderTermCard).join('')}</div>
+          </details>`;
+      }).join('');
+      return;
+    }
+
+    listEl.classList.remove('is-grouped');
+    const items = allTerms.filter((it) => {
+      if (cat !== 'all' && it.cat !== cat) return false;
+      if (!q) return true;
+      const hay = `${it.term[lang]} ${it.short[lang]} ${it.desc[lang]} ${it.tip[lang]} ${it.term.en} ${it.term.es}`.toLowerCase();
+      return hay.includes(q);
+    });
+    if (!items.length) {
+      listEl.innerHTML = `<div class="card-sub" style="text-align:center;padding:24px;">${lang === 'es' ? 'No se encontraron términos para esa búsqueda.' : 'No matching terms found.'}</div>`;
+      return;
+    }
+    listEl.innerHTML = items.map(renderTermCard).join('');
   }
 
   function renderAll() {

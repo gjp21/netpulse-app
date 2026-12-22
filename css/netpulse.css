@@ -274,15 +274,16 @@ svg.ico-xs { width: 13px; height: 13px; flex: 0 0 auto; }
   .desk-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
   .desk-grid-2 > .card { margin-bottom: 0; }
   /* Independent 2-column masonry flow so collapsing one card never leaves orphan empty voids beneath it */
-  #doList, #dontList, #glossaryList, #proPlaybookList {
+  #doList, #dontList, #glossaryList:not(.is-grouped), #proPlaybookList, .g-group-grid {
     display: block; column-count: 2; column-gap: 12px;
   }
+  #glossaryList.is-grouped { display: block; column-count: 1; }
   #doList:has(> details.tip-card:only-child),
   #dontList:has(> details.tip-card:only-child),
   #glossaryList:has(> details.tip-card:only-child) {
     column-count: 1;
   }
-  #doList details.tip-card, #dontList details.tip-card, #glossaryList details.tip-card, #proPlaybookList details.tip-card {
+  #doList details.tip-card, #dontList details.tip-card, #glossaryList details.tip-card, #proPlaybookList details.tip-card, .g-group-grid details.tip-card {
     break-inside: avoid; -webkit-column-break-inside: avoid;
     margin-bottom: 12px; display: block; width: 100%;
   }
