@@ -33,11 +33,79 @@
   const $ = (id) => document.getElementById(id);
   const T = () => window.NETPULSE_I18N[state.lang];
 
-  function switchView(viewId) {
-    state.activeView = viewId;
-    document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${viewId}`));
-    document.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-view') === viewId));
+  const SESSION_KEY = 'np_session_v1';
+
+  function saveSession() {
+    try {
+      const payload = {
+        savedAt: Date.now(),
+        lang: state.lang,
+        speedProvider: state.speedProvider,
+        profile: state.profile,
+        system: state.system,
+        dns: state.dns,
+        mtu: state.mtu,
+        speed: state.speed,
+        devices: state.devices,
+        roomTests: state.roomTests,
+        baselineSnapshot: state.baselineSnapshot,
+      };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(payload));
+    } catch {}
+  }
+
+  function restoreSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      // Keep session fresh for 24 hours
+      if (!saved || (Date.now() - (saved.savedAt || 0)) > 24 * 60 * 60 * 1000) return;
+      if (saved.lang === 'es' || saved.lang === 'en') state.lang = saved.lang;
+      if (saved.speedProvider) state.speedProvider = saved.speedProvider;
+      if (saved.profile) state.profile = { ...state.profile, ...saved.profile };
+      if (saved.system) state.system = saved.system;
+      if (saved.dns) state.dns = saved.dns;
+      if (saved.mtu) state.mtu = saved.mtu;
+      if (saved.speed) state.speed = saved.speed;
+      if (saved.devices) state.devices = saved.devices;
+      if (Array.isArray(saved.roomTests)) state.roomTests = saved.roomTests;
+      if (saved.baselineSnapshot) state.baselineSnapshot = saved.baselineSnapshot;
+    } catch {}
+  }
+
+  function applyViewDOM(viewId) {
+    const valid = ['home', 'walk', 'plan', 'tips', 'more'].includes(viewId) ? viewId : 'home';
+    state.activeView = valid;
+    document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${valid}`));
+    document.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-view') === valid));
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function switchView(viewId, pushHist = true) {
+    const valid = ['home', 'walk', 'plan', 'tips', 'more'].includes(viewId) ? viewId : 'home';
+    if (pushHist && valid !== state.activeView) {
+      try {
+        history.pushState({ view: valid, seg: state.activeSeg }, '', `#${valid}`);
+      } catch {}
+    }
+    applyViewDOM(valid);
+  }
+
+  function syncProviderUI() {
+    document.querySelectorAll('#providerDrawer .opt-tile').forEach((ch) => {
+      const isCur = ch.getAttribute('data-provider') === state.speedProvider;
+      ch.classList.toggle('active', isCur);
+      if (isCur) $('activeProviderLabel').textContent = ch.getAttribute('data-label');
+    });
+  }
+
+  function syncProfileInputs() {
+    const p = state.profile;
+    const map = { inPlanDown: p.planDown, inPlanUp: p.planUp, inIspType: p.ispType, inCost: p.monthlyCost, inPeople: p.people, inStreams: p.streams4k, inCalls: p.videoCalls, inGamers: p.gamers, inSmart: p.smartDevices };
+    Object.entries(map).forEach(([id, val]) => { if ($(id)) $(id).value = val; });
+    document.querySelectorAll('#planTierBar .seg-btn').forEach((c) => c.classList.toggle('active', Number(c.getAttribute('data-plan')) === Number(p.planDown)));
+    document.querySelectorAll('#wallTypeBar .seg-btn').forEach((c) => c.classList.toggle('active', c.getAttribute('data-wall') === p.walls));
   }
 
   function setLiveProgress(doing, pct) {
@@ -369,6 +437,8 @@
       b.innerHTML = `<strong>Antes vs Después:</strong> Score ${dScore >= 0 ? '+' : ''}${dScore} · Down ${dDown >= 0 ? '+' : ''}${dDown} Mbps`;
       b.classList.add('show');
     } else { b.classList.remove('show'); }
+
+    saveSession();
   }
 
   function getAiMarkdown() {
@@ -402,17 +472,48 @@
       });
     });
 
-    // Guide Modal
-    const openGuide = () => $('guideModal').classList.add('open');
+    // Guide Modal (integrated with Browser/Mobile Back button)
+    const openGuide = () => {
+      $('guideModal').classList.add('open');
+      try { history.pushState({ view: state.activeView, modal: 'guide' }, '', `#${state.activeView}-guide`); } catch {}
+    };
+    const closeGuide = () => {
+      if (!$('guideModal').classList.contains('open')) return;
+      $('guideModal').classList.remove('open');
+      if (history.state && history.state.modal === 'guide') { try { history.back(); } catch {} }
+    };
     $('btnOpenGuide').addEventListener('click', openGuide);
     $('btnHomeGuide').addEventListener('click', openGuide);
-    $('btnCloseGuide').addEventListener('click', () => $('guideModal').classList.remove('open'));
-    $('guideModal').addEventListener('click', (e) => { if (e.target === $('guideModal')) $('guideModal').classList.remove('open'); });
+    $('btnCloseGuide').addEventListener('click', closeGuide);
+    $('guideModal').addEventListener('click', (e) => { if (e.target === $('guideModal')) closeGuide(); });
 
-    // Segmented Tips & Flowcharts
+    // Handle Browser / Android / iOS Back & Forward smoothly inside the app!
+    window.addEventListener('popstate', (ev) => {
+      const st = ev.state;
+      // Close modals first if Back navigated away from a modal state
+      if (!st || st.modal !== 'guide') $('guideModal').classList.remove('open');
+      if ($('confirmModal').classList.contains('open')) {
+        pendingPresetId = null;
+        $('confirmModal').classList.remove('open');
+      }
+      const hashView = (location.hash || '').replace(/^#/, '').split('-')[0];
+      const targetView = (st && st.view) || (['home', 'walk', 'plan', 'tips', 'more'].includes(hashView) ? hashView : 'home');
+      applyViewDOM(targetView);
+      if (st && st.seg && targetView === 'tips') {
+        state.activeSeg = st.seg;
+        document.querySelectorAll('#view-tips .seg-ctrl:first-of-type .seg-btn').forEach((b) => b.classList.toggle('active', b.getAttribute('data-seg') === st.seg));
+        document.querySelectorAll('.seg-panel').forEach((p) => { p.style.display = p.id === `seg-${st.seg}` ? 'block' : 'none'; });
+      }
+    });
+
+    // Segmented Tips & Flowcharts (also tracked in history for Back consistency)
     document.querySelectorAll('#view-tips .seg-ctrl:first-of-type .seg-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        state.activeSeg = btn.getAttribute('data-seg');
+        const nextSeg = btn.getAttribute('data-seg');
+        if (nextSeg !== state.activeSeg) {
+          state.activeSeg = nextSeg;
+          try { history.pushState({ view: 'tips', seg: nextSeg }, '', `#tips-${nextSeg}`); } catch {}
+        }
         document.querySelectorAll('#view-tips .seg-ctrl:first-of-type .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
         document.querySelectorAll('.seg-panel').forEach((p) => { p.style.display = p.id === `seg-${state.activeSeg}` ? 'block' : 'none'; });
       });
@@ -540,11 +641,20 @@
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (!reloaded) { reloaded = true; location.reload(); }
       });
-      navigator.serviceWorker.register('./sw.js?v=8', { updateViaCache: 'none' })
+      navigator.serviceWorker.register('./sw.js?v=9', { updateViaCache: 'none' })
         .then((reg) => { try { reg.update(); } catch {} })
         .catch(() => {});
     }
+    restoreSession();
     wireEvents();
+    syncProviderUI();
+    syncProfileInputs();
+    // Seed initial History entry so Back stays inside NetPulse
+    const initHash = (location.hash || '').replace(/^#/, '').split('-')[0];
+    const startView = ['home', 'walk', 'plan', 'tips', 'more'].includes(initHash) ? initHash : 'home';
+    try { history.replaceState({ view: startView, seg: state.activeSeg }, '', `#${startView}`); } catch {}
+    applyViewDOM(startView);
+
     await detectBackend();
     applyTranslations();
   });
