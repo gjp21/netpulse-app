@@ -871,10 +871,12 @@
     window.NetPulseCharts.renderRadar($('radarWrap'), analysis.categories, catLabels);
     const catWeights = { speed: '24%', latency: '24%', wifi: '18%', dns: '14%', hygiene: '12%', future: '8%' };
     const catIcons = { speed: ICONS.down, latency: ICONS.ping, dns: ICONS.globe, wifi: ICONS.wifi, hygiene: ICONS.layers, future: ICONS.sliders };
-    const tealCol = state.theme === 'light' ? '#0d9488' : '#2dd4bf';
+    const isLtCat = state.theme === 'light';
+    const catColHex = (s) => s >= 86 ? (isLtCat ? '#059669' : '#34d399') : (s >= 70 ? (isLtCat ? '#0d9488' : '#2dd4bf') : (s >= 60 ? (isLtCat ? '#d97706' : '#fbbf24') : (s >= 48 ? (isLtCat ? '#ea580c' : '#fb923c') : (isLtCat ? '#dc2626' : '#f87171'))));
     $('catGrid').innerHTML = analysis.categories.map((c) => {
-      const col = c.score >= 86 ? 'var(--green)' : (c.score >= 70 ? tealCol : (c.score >= 60 ? 'var(--amber)' : (c.score >= 48 ? '#fb923c' : 'var(--red)')));
-      return `<div class="cat-card"><div class="cat-top"><strong class="cat-name">${catIcons[c.id] || ''}<span>${catLabels[c.id]}</span><span class="cat-wt">${catWeights[c.id] || ''}</span></strong><span class="cat-score-wrap"><strong class="cat-score-num" style="color:${col};">${c.score}</strong><span class="cat-score-den">/100</span></span></div><div class="cat-bar"><span style="width:${c.score}%;background:${col};"></span></div><div class="cat-note">${c.note}</div></div>`;
+      const col = catColHex(c.score);
+      const pillBg = isLtCat ? `${col}1c` : `${col}22`;
+      return `<div class="cat-card"><div class="cat-top"><strong class="cat-name">${catIcons[c.id] || ''}<span>${catLabels[c.id]}</span><span class="cat-wt">${catWeights[c.id] || ''}</span></strong><span class="cat-score-pill" style="background:${pillBg};border-color:${col}66;color:${col};"><strong>${c.score}</strong><span class="cat-score-den">/100</span></span></div><div class="cat-bar"><span style="width:${c.score}%;background:${col};"></span></div><div class="cat-note">${c.note}</div></div>`;
     }).join('');
 
     const sp = state.speed;
