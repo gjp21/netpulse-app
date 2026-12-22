@@ -24,7 +24,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="css/netpulse.css?v=31" />
+  <link rel="stylesheet" href="css/netpulse.css?v=32" />
 </head>
 <body>
   <!-- Slim Modern Header -->
@@ -84,173 +84,140 @@
     <section id="deltaBanner" class="delta-banner"></section>
 
     <!-- ======================================================
-         VIEW 1: CLEAN MODERN LANDING (HOME)
+         VIEW 1: CLEAN MODERN LANDING (HOME — WIDESCREEN BENTO ON DESKTOP)
          ====================================================== -->
     <section id="view-home" class="view active">
-      <div class="hero-stage">
-        <div class="hero-row">
-          <div class="orb-ring" id="orbRing">
-            <svg class="orb-progress-svg" width="158" height="158" viewBox="0 0 160 160" aria-hidden="true">
-              <circle class="orb-track-circle" cx="80" cy="80" r="76" fill="none" stroke="rgba(56, 189, 248, 0.16)" stroke-width="3.5" />
-              <circle id="orbProgressArc" class="orb-arc-circle" cx="80" cy="80" r="76" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-dasharray="477.52" stroke-dashoffset="477.52" />
-            </svg>
-            <button id="btnRunFull" class="orb-btn" type="button">
-              <span class="orb-ico-wrap" id="orbIco">
-                <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="margin-left:2px;"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-              </span>
-              <span class="orb-label" id="orbLabel" data-i18n="orbStart">INICIAR</span>
-              <span class="orb-sub" id="orbSub" style="display:none;">DETENER</span>
-            </button>
+      <div class="home-bento">
+        <div class="hero-stage">
+          <div class="hero-row">
+            <div class="orb-ring" id="orbRing">
+              <svg class="orb-progress-svg" width="158" height="158" viewBox="0 0 160 160" aria-hidden="true">
+                <circle class="orb-track-circle" cx="80" cy="80" r="76" fill="none" stroke="rgba(56, 189, 248, 0.16)" stroke-width="3.5" />
+                <circle id="orbProgressArc" class="orb-arc-circle" cx="80" cy="80" r="76" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-dasharray="477.52" stroke-dashoffset="477.52" />
+              </svg>
+              <button id="btnRunFull" class="orb-btn" type="button">
+                <span class="orb-ico-wrap" id="orbIco">
+                  <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="margin-left:2px;"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                </span>
+                <span class="orb-label" id="orbLabel" data-i18n="orbStart">INICIAR</span>
+                <span class="orb-sub" id="orbSub" style="display:none;">DETENER</span>
+              </button>
+            </div>
+
+            <!-- Symmetrical Vertical Server Rail beside Start Orb with Vibrant Duotone Badges -->
+            <div id="providerDrawer" class="server-rail" role="radiogroup" aria-label="Speedtest Server">
+              <button class="rail-opt active" data-provider="cloudflare" type="button">
+                <span class="rail-left">
+                  <span class="rail-ico-pill rail-ico-cf"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="rgba(249,115,22,0.28)" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></span>
+                  <span>Cloudflare</span>
+                </span>
+                <span class="rail-dot"></span>
+              </button>
+              <button class="rail-opt" data-provider="mlab" type="button">
+                <span class="rail-left">
+                  <span class="rail-ico-pill rail-ico-mlab"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="rgba(96,165,250,0.24)" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" fill="none"/></svg></span>
+                  <span>M-Lab</span>
+                </span>
+                <span class="rail-dot"></span>
+              </button>
+              <button class="rail-opt" data-provider="fastly" type="button">
+                <span class="rail-left">
+                  <span class="rail-ico-pill rail-ico-fastly"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="rgba(251,113,133,0.3)" stroke="#fb7185" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+                  <span>Fastly</span>
+                </span>
+                <span class="rail-dot"></span>
+              </button>
+              <button class="rail-opt" data-provider="multi" type="button">
+                <span class="rail-left">
+                  <span class="rail-ico-pill rail-ico-multi"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg></span>
+                  <span>Comparar</span>
+                </span>
+                <span class="rail-dot"></span>
+              </button>
+            </div>
           </div>
 
-          <!-- Symmetrical Vertical Server Rail beside Start Orb with Vibrant Duotone Badges -->
-          <div id="providerDrawer" class="server-rail" role="radiogroup" aria-label="Speedtest Server">
-            <button class="rail-opt active" data-provider="cloudflare" type="button">
-              <span class="rail-left">
-                <span class="rail-ico-pill rail-ico-cf"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="rgba(249,115,22,0.28)" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></span>
-                <span>Cloudflare</span>
+          <div id="liveBar" class="live-bar">
+            <div class="live-head">
+              <span id="liveStateBadge" class="live-badge running">
+                <span class="live-pulse"></span>
+                <span id="liveStateText">Analizando</span>
               </span>
-              <span class="rail-dot"></span>
-            </button>
-            <button class="rail-opt" data-provider="mlab" type="button">
-              <span class="rail-left">
-                <span class="rail-ico-pill rail-ico-mlab"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="rgba(96,165,250,0.24)" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" fill="none"/></svg></span>
-                <span>M-Lab</span>
+              <span id="livePct" class="live-pct-pill mono">0%</span>
+            </div>
+            <div id="liveDoing" class="live-doing">...</div>
+            <div class="progress-track">
+              <div id="progressFill" class="progress-fill"></div>
+            </div>
+            <div class="live-steps" id="liveSteps">
+              <span class="lstep" data-lstep="wifi">
+                <svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+                <span>Wi-Fi</span>
               </span>
-              <span class="rail-dot"></span>
-            </button>
-            <button class="rail-opt" data-provider="fastly" type="button">
-              <span class="rail-left">
-                <span class="rail-ico-pill rail-ico-fastly"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="rgba(251,113,133,0.3)" stroke="#fb7185" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
-                <span>Fastly</span>
+              <span class="lstep" data-lstep="dns">
+                <svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                <span>DNS</span>
               </span>
-              <span class="rail-dot"></span>
-            </button>
-            <button class="rail-opt" data-provider="multi" type="button">
-              <span class="rail-left">
-                <span class="rail-ico-pill rail-ico-multi"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg></span>
-                <span>Comparar</span>
+              <span class="lstep" data-lstep="down">
+                <svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><polyline points="19 12 12 19 5 12"/></svg>
+                <span>Down</span>
               </span>
-              <span class="rail-dot"></span>
-            </button>
+              <span class="lstep" data-lstep="up">
+                <svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/></svg>
+                <span>Up</span>
+              </span>
+            </div>
           </div>
         </div>
 
-        <div id="liveBar" class="live-bar">
-          <div class="live-head">
-            <span id="liveStateBadge" class="live-badge running">
-              <span class="live-pulse"></span>
-              <span id="liveStateText">Analizando</span>
-            </span>
-            <span id="livePct" class="live-pct-pill mono">0%</span>
-          </div>
-          <div id="liveDoing" class="live-doing">...</div>
-          <div class="progress-track">
-            <div id="progressFill" class="progress-fill"></div>
-          </div>
-          <div class="live-steps" id="liveSteps">
-            <span class="lstep" data-lstep="wifi">
-              <svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
-              <span>Wi-Fi</span>
-            </span>
-            <span class="lstep" data-lstep="dns">
-              <svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-              <span>DNS</span>
-            </span>
-            <span class="lstep" data-lstep="down">
-              <svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><polyline points="19 12 12 19 5 12"/></svg>
-              <span>Down</span>
-            </span>
-            <span class="lstep" data-lstep="up">
-              <svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/></svg>
-              <span>Up</span>
-            </span>
-          </div>
+        <div class="home-results-col">
+          <!-- Collapsible Executive Result Summary Card (Prominent Grade Hero + 4 Symmetrical Metric Tiles always visible) -->
+          <details id="resultSummaryCard" class="card-acc" style="display:none;">
+            <summary class="card-acc-sum">
+              <div class="sum-top-row">
+                <div class="sum-title-col">
+                  <h2 data-i18n="resHeading">Resumen de Red</h2>
+                  <div id="speedProviderBadge" class="provider-result-pill"></div>
+                </div>
+                <span class="card-acc-chev" aria-hidden="true">
+                  <svg class="ico ico-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+              </div>
+              <div class="sum-exec-grid">
+                <div id="summaryScoreHero" class="score-hero-tile"></div>
+                <div id="summaryQuickPills" class="metric-pills"></div>
+              </div>
+            </summary>
+            <div class="card-acc-body">
+              <div id="providerCompareBox" style="display:none;margin-bottom:16px;"></div>
+              <div id="catGrid" class="grid-3" style="margin-bottom:16px;"></div>
+              <div id="healthPills" class="health-pills no-print"></div>
+            </div>
+          </details>
+
+          <!-- Recent Run History (collapsed by default, compare recent tests across providers or time) -->
+          <details id="accRunHistory" class="acc" style="display:none;">
+            <summary><span class="sum-left"><svg class="ico ico-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span id="runHistorySummary">Historial reciente (0)</span></span></summary>
+            <div class="acc-body">
+              <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+                <button id="btnClearHistory" class="btn btn-ghost btn-sm" type="button">Limpiar historial</button>
+              </div>
+              <div id="runHistoryList" class="hist-stack"></div>
+            </div>
+          </details>
+
+          <details id="accTechSummary" class="acc" style="display:none;">
+            <summary><span class="sum-left"><svg class="ico ico-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span data-i18n="accTech">Profundizar datos técnicos</span></span></summary>
+            <div class="acc-body">
+              <div class="grid-2" style="margin-bottom:12px;">
+                <div id="radarWrap"></div>
+                <div id="bloatChart"></div>
+              </div>
+              <div id="sysSummary" style="padding-top:10px;border-top:1px solid var(--border);font-size:12px;color:var(--text-dim);"></div>
+            </div>
+          </details>
         </div>
       </div>
-
-      <!-- Collapsible Executive Result Summary Card (key score + 4 metric pills always visible; tap to expand full details) -->
-      <details id="resultSummaryCard" class="card-acc" style="display:none;">
-        <summary class="card-acc-sum">
-          <div class="sum-top-row">
-            <div class="sum-title-col">
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <h2 data-i18n="resHeading">Resumen de Red</h2>
-                <span id="summaryScorePill" class="pill pill-ico"></span>
-              </div>
-              <div id="speedProviderBadge" class="provider-result-pill"></div>
-            </div>
-            <span class="card-acc-chev" aria-hidden="true">
-              <svg class="ico ico-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-            </span>
-          </div>
-          <div id="summaryQuickPills" class="metric-pills sum-quick-pills"></div>
-        </summary>
-        <div class="card-acc-body">
-          <div id="providerCompareBox" style="display:none;margin-bottom:14px;"></div>
-          <div class="summary-hero">
-            <div id="gaugeWrap"></div>
-            <div class="kpi-grid">
-              <div class="kpi kpi-down">
-                <div class="kpi-label c-cyan">
-                  <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="8 12 12 16 16 12"/><line x1="12" y1="8" x2="12" y2="16"/></svg>
-                  <span data-i18n="kpiDown">Descarga</span>
-                </div>
-                <div id="kpiDownVal" class="kpi-val c-cyan">--</div>
-                <div class="kpi-sub">Mbps</div>
-              </div>
-              <div class="kpi kpi-up">
-                <div class="kpi-label c-ok">
-                  <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg>
-                  <span data-i18n="kpiUp">Subida</span>
-                </div>
-                <div id="kpiUpVal" class="kpi-val c-ok">--</div>
-                <div class="kpi-sub">Mbps</div>
-              </div>
-              <div class="kpi kpi-ping">
-                <div class="kpi-label c-violet">
-                  <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                  <span data-i18n="kpiPing">Latencia</span>
-                </div>
-                <div id="kpiPingVal" class="kpi-val c-violet">--</div>
-                <div id="kpiPingSub" class="kpi-sub">ms</div>
-              </div>
-              <div class="kpi kpi-bloat">
-                <div class="kpi-label c-warn">
-                  <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-                  <span data-i18n="kpiBloat">Estabilidad</span>
-                </div>
-                <div id="kpiBloatVal" class="kpi-val">--</div>
-                <div id="kpiBloatSub" class="kpi-sub">Bloat</div>
-              </div>
-            </div>
-          </div>
-          <div id="healthPills" class="health-pills no-print"></div>
-        </div>
-      </details>
-
-      <!-- Recent Run History (collapsed by default, compare recent tests across providers or time) -->
-      <details id="accRunHistory" class="acc" style="display:none;">
-        <summary><span class="sum-left"><svg class="ico ico-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span id="runHistorySummary">Historial reciente (0)</span></span></summary>
-        <div class="acc-body">
-          <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
-            <button id="btnClearHistory" class="btn btn-ghost btn-sm" type="button">Limpiar historial</button>
-          </div>
-          <div id="runHistoryList" class="hist-stack"></div>
-        </div>
-      </details>
-
-      <details id="accTechSummary" class="acc" style="display:none;">
-        <summary><span class="sum-left"><svg class="ico ico-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span data-i18n="accTech">Profundizar datos técnicos</span></span></summary>
-        <div class="acc-body">
-          <div class="grid-2" style="margin-bottom:12px;">
-            <div id="radarWrap"></div>
-            <div id="bloatChart"></div>
-          </div>
-          <div id="catGrid" class="grid-3" style="margin-bottom:12px;"></div>
-          <div id="sysSummary" style="padding-top:10px;border-top:1px solid var(--border);font-size:12px;color:var(--text-dim);"></div>
-        </div>
-      </details>
 
       <!-- Symmetrical 4-Tile Quick Navigation (Zero duplicate Run button — 1-tap to all 4 sections) -->
       <div class="quick-grid no-print">
@@ -279,73 +246,79 @@
     <section id="view-walk" class="view">
       <div class="card">
         <h2 data-i18n="walkTitle" style="margin-bottom:16px;">Prueba Wi-Fi por Cuartos</h2>
+        <div class="desk-split">
+          <div class="desk-col">
+            <div class="room-grid" id="roomChips">
+              <button class="opt-tile active" data-room="Sala" type="button">
+                <span class="room-ico-pill ri-cyan"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="rgba(56,189,248,0.24)" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="12" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="19" x2="12" y2="21"/></svg></span>
+                <span>Sala</span>
+              </button>
+              <button class="opt-tile" data-room="Cuarto Principal" type="button">
+                <span class="room-ico-pill ri-violet"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="rgba(167,139,250,0.26)" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+                <span>Cuarto</span>
+              </button>
+              <button class="opt-tile" data-room="Cocina" type="button">
+                <span class="room-ico-pill ri-amber"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="rgba(251,191,36,0.24)" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1" fill="none"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/></svg></span>
+                <span>Cocina</span>
+              </button>
+              <button class="opt-tile" data-room="Oficina" type="button">
+                <span class="room-ico-pill ri-green"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="rgba(52,211,153,0.24)" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg></span>
+                <span>Oficina</span>
+              </button>
+              <button class="opt-tile" data-room="Cuarto 2" type="button">
+                <span class="room-ico-pill ri-pink"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="rgba(244,114,182,0.24)" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22" fill="none"/></svg></span>
+                <span>Cuarto 2</span>
+              </button>
+              <button class="opt-tile" data-room="Patio" type="button">
+                <span class="room-ico-pill ri-orange"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="rgba(251,146,60,0.28)" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg></span>
+                <span>Patio</span>
+              </button>
+            </div>
 
-        <div class="room-grid" id="roomChips">
-          <button class="opt-tile active" data-room="Sala" type="button">
-            <span class="room-ico-pill ri-cyan"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="rgba(56,189,248,0.24)" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="12" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="19" x2="12" y2="21"/></svg></span>
-            <span>Sala</span>
-          </button>
-          <button class="opt-tile" data-room="Cuarto Principal" type="button">
-            <span class="room-ico-pill ri-violet"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="rgba(167,139,250,0.26)" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
-            <span>Cuarto</span>
-          </button>
-          <button class="opt-tile" data-room="Cocina" type="button">
-            <span class="room-ico-pill ri-amber"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="rgba(251,191,36,0.24)" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1" fill="none"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/></svg></span>
-            <span>Cocina</span>
-          </button>
-          <button class="opt-tile" data-room="Oficina" type="button">
-            <span class="room-ico-pill ri-green"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="rgba(52,211,153,0.24)" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg></span>
-            <span>Oficina</span>
-          </button>
-          <button class="opt-tile" data-room="Cuarto 2" type="button">
-            <span class="room-ico-pill ri-pink"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="rgba(244,114,182,0.24)" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22" fill="none"/></svg></span>
-            <span>Cuarto 2</span>
-          </button>
-          <button class="opt-tile" data-room="Patio" type="button">
-            <span class="room-ico-pill ri-orange"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="rgba(251,146,60,0.28)" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg></span>
-            <span>Patio</span>
-          </button>
-        </div>
+            <div class="btn-row-action" style="margin-bottom:14px;">
+              <button id="btnRunWalk" class="btn btn-primary" type="button">
+                <svg class="ico ico-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span data-i18n="walkBtn">Medir Habitación</span>
+              </button>
+              <button id="btnClearWalk" class="btn btn-ghost" type="button">
+                <svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                <span data-i18n="walkClear">Limpiar</span>
+              </button>
+            </div>
 
-        <div class="btn-row-action" style="margin-bottom:14px;">
-          <button id="btnRunWalk" class="btn btn-primary" type="button">
-            <svg class="ico ico-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            <span data-i18n="walkBtn">Medir Habitación</span>
-          </button>
-          <button id="btnClearWalk" class="btn btn-ghost" type="button">
-            <svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
-            <span data-i18n="walkClear">Limpiar</span>
-          </button>
-        </div>
+            <div id="walkStatus" class="card-sub" style="margin-bottom:12px;"></div>
 
-        <div id="walkStatus" class="card-sub" style="margin-bottom:12px;"></div>
-        <div id="walkChart" style="margin-bottom:14px;"></div>
-
-        <details class="acc">
-          <summary><span class="sum-left"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Nombre personalizado / nota</span></span></summary>
-          <div class="acc-body form-grid">
-            <div class="field"><label>Cuarto</label><input id="inWalkRoom" value="Sala" /></div>
-            <div class="field"><label>Nota</label><input id="inWalkNotes" placeholder="Opcional..." /></div>
+            <details class="acc" style="margin-bottom:0;">
+              <summary><span class="sum-left"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Nombre personalizado / nota</span></span></summary>
+              <div class="acc-body form-grid">
+                <div class="field"><label>Cuarto</label><input id="inWalkRoom" value="Sala" /></div>
+                <div class="field"><label>Nota</label><input id="inWalkNotes" placeholder="Opcional..." /></div>
+              </div>
+            </details>
           </div>
-        </details>
 
-        <details class="acc" id="walkTableAcc" style="display:none;margin-bottom:0;">
-          <summary><span class="sum-left"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg><span>Ver tabla técnica</span></span></summary>
-          <div class="acc-body table-wrap">
-            <table>
-              <thead><tr><th>Cuarto</th><th>Down</th><th>Up</th><th>Ping</th><th>Bloat</th></tr></thead>
-              <tbody id="walkTableBody"></tbody>
-            </table>
+          <div class="desk-col">
+            <div id="walkChart" style="margin-bottom:14px;"></div>
+            <details class="acc" id="walkTableAcc" style="display:none;margin-bottom:0;">
+              <summary><span class="sum-left"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg><span>Ver tabla técnica</span></span></summary>
+              <div class="acc-body table-wrap">
+                <table>
+                  <thead><tr><th>Cuarto</th><th>Down</th><th>Up</th><th>Ping</th><th>Bloat</th></tr></thead>
+                  <tbody id="walkTableBody"></tbody>
+                </table>
+              </div>
+            </details>
           </div>
-        </details>
+        </div>
       </div>
     </section>
 
     <!-- ======================================================
-         VIEW 3: SMART-DEFAULT PLAN ROI & WI-FI ADVISOR
+         VIEW 3: SMART-DEFAULT PLAN ROI & WI-FI ADVISOR (2-COL DESKTOP)
          ====================================================== -->
     <section id="view-plan" class="view">
-      <div class="card">
+      <div class="desk-grid-2">
+        <div class="card">
         <h2 data-i18n="planTitle" style="margin-bottom:16px;">Eficiencia de tu Plan</h2>
 
         <div class="stat-strip">
@@ -430,6 +403,7 @@
           </div>
         </details>
       </div>
+      </div>
     </section>
 
     <!-- ======================================================
@@ -508,10 +482,11 @@
     </section>
 
     <!-- ======================================================
-         VIEW 5: DEDICATED ADVANCED & EXPORT HUB
+         VIEW 5: DEDICATED ADVANCED & EXPORT HUB (2-COL DESKTOP)
          ====================================================== -->
     <section id="view-more" class="view">
-      <div class="card">
+      <div class="desk-grid-2">
+        <div class="card">
         <h2 style="margin-bottom:4px;" data-i18n="advExportTitle">Exportar, PDF e Inteligencia Artificial</h2>
         <div class="card-sub" style="margin-bottom:16px;" data-i18n="advExportSub">Guarda reportes, imprime PDF o analiza tu red con ChatGPT, Gemini, Claude o PC.</div>
 
@@ -630,6 +605,7 @@
           </div>
         </details>
       </div>
+      </div>
     </section>
   </main>
 
@@ -688,12 +664,12 @@
     </div>
   </div>
 
-  <script src="js/i18n.js?v=31"></script>
-  <script src="js/glossary.js?v=31"></script>
-  <script src="js/browser-probes.js?v=31"></script>
-  <script src="js/analyzer.js?v=31"></script>
-  <script src="js/charts.js?v=31"></script>
-  <script src="js/exporter.js?v=31"></script>
-  <script src="js/main.js?v=31"></script>
+  <script src="js/i18n.js?v=32"></script>
+  <script src="js/glossary.js?v=32"></script>
+  <script src="js/browser-probes.js?v=32"></script>
+  <script src="js/analyzer.js?v=32"></script>
+  <script src="js/charts.js?v=32"></script>
+  <script src="js/exporter.js?v=32"></script>
+  <script src="js/main.js?v=32"></script>
 </body>
 </html>

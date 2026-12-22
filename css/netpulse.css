@@ -178,11 +178,35 @@ svg.ico-xs { width: 13px; height: 13px; flex: 0 0 auto; }
 .mnav-btn.active.nav-more { color: #f9a8d4; background: rgba(244, 114, 182, 0.16); box-shadow: inset 0 0 0 1px rgba(244, 114, 182, 0.34); }
 .mnav-btn.active .mnav-ico { background: transparent; filter: drop-shadow(0 0 6px currentColor); }
 
-/* Generous Container Rhythm */
-.container { max-width: 780px; margin: 0 auto; padding: 22px 22px 56px; }
+/* Generous Responsive Container Rhythm (scales up cleanly to widescreen Desktop!) */
+.container { max-width: 1180px; margin: 0 auto; padding: 24px 28px 60px; }
 .view { display: none; animation: fadeIn 0.18s ease; }
 .view.active { display: block; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Adaptive Home Bento: Centered before first scan -> Widescreen 2-Column Command Center once results exist */
+.home-bento { display: block; }
+.home-bento .hero-stage { max-width: 680px; margin-left: auto; margin-right: auto; }
+.home-results-col { min-width: 0; }
+.desk-split, .desk-grid-2 { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+.desk-col { min-width: 0; }
+@media (min-width: 1020px) {
+  #view-home.has-results .home-bento {
+    display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 22px; align-items: start;
+    margin-bottom: 20px;
+  }
+  #view-home.has-results .home-bento .hero-stage {
+    max-width: none; margin: 0; position: sticky; top: calc(134px + env(safe-area-inset-top));
+  }
+  .desk-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 26px; }
+  .desk-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+  .desk-grid-2 > .card { margin-bottom: 0; }
+  #doList, #dontList, #glossaryList {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start;
+  }
+  #doList details.tip-card, #dontList details.tip-card, #glossaryList details.tip-card { margin-bottom: 0; }
+  #view-plan .grid-4 { grid-template-columns: repeat(2, 1fr); }
+}
 
 /* Modern Dark-Glass Hero Stage: Side-by-Side Orb + Symmetrical Vertical Server Rail */
 .hero-stage {
@@ -547,8 +571,26 @@ details.card-acc > summary.card-acc-sum::-webkit-details-marker { display: none;
 details.card-acc[open] .card-acc-chev {
   transform: rotate(180deg); color: var(--accent); border-color: rgba(56, 189, 248, 0.38);
 }
-.sum-quick-pills { margin-top: 2px; }
-details.card-acc[open] .sum-quick-pills { display: none; }
+.sum-exec-grid {
+  display: grid; grid-template-columns: 138px minmax(0, 1fr); gap: 12px; align-items: stretch;
+  margin-top: 2px;
+}
+.score-hero-tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  padding: 12px 10px; border-radius: 14px; text-align: center;
+  border: 1px solid var(--border); background: var(--surface-2);
+  box-shadow: var(--inset-top);
+}
+.score-hero-tile.sh-ok { border-color: rgba(52, 211, 153, 0.42); background: linear-gradient(180deg, rgba(52, 211, 153, 0.13), var(--surface-2)); }
+.score-hero-tile.sh-cyan { border-color: rgba(56, 189, 248, 0.42); background: linear-gradient(180deg, rgba(56, 189, 248, 0.13), var(--surface-2)); }
+.score-hero-tile.sh-warn { border-color: rgba(251, 191, 36, 0.44); background: linear-gradient(180deg, rgba(251, 191, 36, 0.13), var(--surface-2)); }
+.score-hero-tile.sh-bad { border-color: rgba(248, 113, 113, 0.44); background: linear-gradient(180deg, rgba(248, 113, 113, 0.13), var(--surface-2)); }
+.sh-ring-wrap { position: relative; width: 66px; height: 66px; display: grid; place-items: center; }
+.sh-ring-svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.sh-num { font-size: 21px; font-weight: 850; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1; }
+.sh-grade { font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.1; margin-top: 2px; }
+.sh-desc { font-size: 10.5px; color: var(--text-dim); font-weight: 600; line-height: 1.1; }
+.mpill-sub { font-size: 10px; font-weight: 600; opacity: 0.72; margin-left: 4px; }
 .card-acc-body {
   padding: 0 20px 20px; border-top: 1px solid rgba(148, 163, 184, 0.09); padding-top: 18px;
 }
@@ -875,6 +917,9 @@ th { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color
   .health-pills { grid-template-columns: 1fr; gap: 10px; }
   .btn-row-3 { grid-template-columns: 1fr; gap: 10px; }
   .seg-ctrl-4 .seg-btn { font-size: 11px; gap: 4px; padding: 0 3px; }
+  .sum-exec-grid { grid-template-columns: 1fr; }
+  .score-hero-tile { flex-direction: row; justify-content: space-between; padding: 11px 16px; text-align: left; }
+  .sh-meta { flex: 1; margin-left: 12px; }
 }
 
 @media print {

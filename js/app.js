@@ -620,13 +620,12 @@
     const analysis = window.NetPulseAnalyzer.evaluate(state, state.profile, state.lang);
     // Only reveal final Score Card once Speedtest actually completed AND we are not mid-scan!
     const hasCompleteResult = !state.running && !!state.speed;
+    $('view-home').classList.toggle('has-results', hasCompleteResult);
 
     $('resultSummaryCard').style.display = hasCompleteResult ? 'block' : 'none';
     $('accTechSummary').style.display = hasCompleteResult ? 'block' : 'none';
 
     const gradeDesc = analysis.overall >= 86 ? t.gradeExcellent : (analysis.overall >= 72 ? t.gradeGood : (analysis.overall >= 58 ? t.gradeFair : t.gradePoor));
-    window.NetPulseCharts.renderGauge($('gaugeWrap'), analysis.overall, analysis.grade, gradeDesc);
-
     const catLabels = { speed: t.catSpeed, latency: t.catLatency, dns: t.catDns, wifi: t.catWifi, hygiene: t.catHygiene, future: t.catFuture };
     window.NetPulseCharts.renderRadar($('radarWrap'), analysis.categories, catLabels);
     $('catGrid').innerHTML = analysis.categories.map((c) => {
@@ -635,20 +634,35 @@
     }).join('');
 
     const sp = state.speed;
-    const scorePill = $('summaryScorePill');
-    const scoreCls = analysis.overall >= 80 ? 'ok' : (analysis.overall >= 60 ? 'warn' : 'bad');
-    scorePill.className = `pill pill-ico ${scoreCls}`;
-    scorePill.innerHTML = `${ICONS.award}<span>${analysis.overall}/100 · ${analysis.grade}</span>`;
+    // Prominent Visual Score Ring + Grade Hero right inside Summary!
+    const shTile = $('summaryScoreHero');
+    const shColor = analysis.overall >= 82 ? '#34d399' : (analysis.overall >= 70 ? '#38bdf8' : (analysis.overall >= 55 ? '#fbbf24' : '#f87171'));
+    const shCls = analysis.overall >= 82 ? 'sh-ok' : (analysis.overall >= 70 ? 'sh-cyan' : (analysis.overall >= 55 ? 'sh-warn' : 'sh-bad'));
+    const shCirc = 169.65; // 2 * PI * 27
+    const shOff = (shCirc * (1 - Math.max(0, Math.min(100, analysis.overall)) / 100)).toFixed(2);
+    shTile.className = `score-hero-tile ${shCls}`;
+    shTile.innerHTML = `
+      <div class="sh-ring-wrap">
+        <svg class="sh-ring-svg" width="66" height="66" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="27" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="5.5" />
+          <circle cx="32" cy="32" r="27" fill="none" stroke="${shColor}" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="${shCirc}" stroke-dashoffset="${shOff}" style="filter:drop-shadow(0 0 5px ${shColor}66);" />
+        </svg>
+        <span class="sh-num" style="color:${shColor};">${analysis.overall}</span>
+      </div>
+      <div class="sh-meta">
+        <div class="sh-grade" style="color:${shColor};">${es ? 'Grado' : 'Grade'} ${analysis.grade}</div>
+        <div class="sh-desc">${gradeDesc}</div>
+      </div>`;
 
     if (sp) {
       const pKey = sp.provider || 'cloudflare';
       const ts = sp.timestamp ? new Date(sp.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
       $('speedProviderBadge').innerHTML = `${providerIconSvg(pKey)}<span>${sp.providerLabel || 'Cloudflare Speed'}${sp.serverColo ? ' · ' + sp.serverColo : ''}${ts ? ' · ' + ts : ''}</span>`;
       $('summaryQuickPills').innerHTML = `
-        <span class="mpill mpill-down"><small class="mpill-lbl">${ICONS.down}<span>Down</span></small><span class="mpill-val">${sp.downloadMbps}<em class="mpill-unit">Mbps</em></span></span>
-        <span class="mpill mpill-up"><small class="mpill-lbl">${ICONS.up}<span>Up</span></small><span class="mpill-val">${sp.uploadMbps}<em class="mpill-unit">Mbps</em></span></span>
-        <span class="mpill mpill-ping"><small class="mpill-lbl">${ICONS.ping}<span>Ping</span></small><span class="mpill-val">${sp.idlePingMs ?? '-'}<em class="mpill-unit">ms</em></span></span>
-        <span class="mpill ${bloatPillClass(sp.bufferbloatGrade)}"><small class="mpill-lbl">${ICONS.bloat}<span>Bloat</span></small><span class="mpill-val">${sp.bufferbloatGrade || '-'}</span></span>
+        <span class="mpill mpill-down"><small class="mpill-lbl">${ICONS.down}<span>${t.kpiDown}</span></small><span class="mpill-val">${sp.downloadMbps}<em class="mpill-unit">Mbps</em></span></span>
+        <span class="mpill mpill-up"><small class="mpill-lbl">${ICONS.up}<span>${t.kpiUp}</span></small><span class="mpill-val">${sp.uploadMbps}<em class="mpill-unit">Mbps</em></span></span>
+        <span class="mpill mpill-ping"><small class="mpill-lbl">${ICONS.ping}<span>${t.kpiPing}</span></small><span class="mpill-val">${sp.idlePingMs ?? '-'}<em class="mpill-unit">ms</em>${sp.jitterMs !== undefined ? `<em class="mpill-sub">±${sp.jitterMs}</em>` : ''}</span></span>
+        <span class="mpill ${bloatPillClass(sp.bufferbloatGrade)}"><small class="mpill-lbl">${ICONS.bloat}<span>${t.kpiBloat}</span></small><span class="mpill-val">${sp.bufferbloatGrade || '-'}${sp.bufferbloatDeltaMs !== undefined ? `<em class="mpill-sub">+${sp.bufferbloatDeltaMs}ms</em>` : ''}</span></span>
       `;
     } else {
       $('speedProviderBadge').innerHTML = '';
@@ -678,13 +692,6 @@
     $('runHistorySummary').textContent = es ? `Historial de pruebas recientes (${hist.length})` : `Recent test history (${hist.length})`;
     $('runHistoryList').innerHTML = hist.map((r, idx) => renderRunCard(r, idx === 0, idx === 0 ? (es ? 'Más reciente' : 'Latest') : `#${hist.length - idx}`)).join('');
 
-    $('kpiDownVal').textContent = sp ? `${sp.downloadMbps}` : '--';
-    $('kpiUpVal').textContent = sp ? `${sp.uploadMbps}` : '--';
-    $('kpiPingVal').textContent = sp ? `${sp.idlePingMs ?? '--'}` : '--';
-    $('kpiPingSub').textContent = sp ? `ms · Jitter ${sp.jitterMs}` : 'ms';
-    $('kpiBloatVal').textContent = sp ? `${sp.bufferbloatGrade}` : '--';
-    $('kpiBloatVal').className = 'kpi-val ' + (!sp ? '' : (sp.bufferbloatDeltaMs <= 45 ? 'c-ok' : (sp.bufferbloatDeltaMs <= 120 ? 'c-warn' : 'c-bad')));
-    $('kpiBloatSub').textContent = sp ? `+${sp.bufferbloatDeltaMs} ms` : 'Bloat';
     window.NetPulseCharts.renderBufferbloatChart($('bloatChart'), sp, state.lang);
 
     // Symmetrical 3-Column Health Drill-Down Pills with Icons + Status Dots
