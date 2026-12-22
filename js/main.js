@@ -329,7 +329,7 @@
   function updateStatusHeader() {
     const t = T();
     $('statusDot').className = state.online ? 'status-dot ok' : 'status-dot info';
-    $('statusText').textContent = state.online ? `${t.statusLocal} · ${APP_VERSION}` : APP_VERSION;
+    $('statusText').textContent = state.online ? `${t.statusLocal} · ${APP_VERSION}` : `Web · ${APP_VERSION}`;
     if ($('appVersionBadge')) $('appVersionBadge').textContent = APP_VERSION;
   }
 
