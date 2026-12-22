@@ -1104,19 +1104,30 @@
       </div>`).join('');
 
     // Visual Action Cards (Priority Pill + Concise Diagnosis + Structured Step-by-Step Box)
+    const capFirst = (str) => str ? str.charAt(0).toUpperCase() + str.slice(1) : '';
     const formatActionSteps = (raw) => {
       if (!raw) return '';
-      const cleaned = raw.replace(/^(Paso a paso:|Steps\s*\([^)]*\):|Steps:|Acción:)\s*/i, '');
-      // Split on numbered steps "1) ... 2) ..." or arrow chains "→" if >= 2 steps
-      let parts = cleaned.split(/\s*(?:\d+\)|\d+\.)\s+/).map((s) => s.trim()).filter(Boolean);
-      if (parts.length < 2 && cleaned.includes('→')) {
-        parts = cleaned.split(/\s*→\s*/).map((s) => s.trim()).filter(Boolean);
-      }
+      const cleaned = raw.replace(/^(Paso a paso:|Steps\s*\([^)]*\):|Steps:|Acción:)\s*/i, '').trim();
+      // Split ONLY on explicit numbered steps "1) ... 2) ..." — NEVER split menu paths containing "→"!
+      const parts = cleaned.split(/\s*\d+\)\s+/).map((s) => capFirst(s.trim())).filter(Boolean);
       if (parts.length >= 2) {
         return `<ol class="tip-steps">${parts.map((s) => `<li>${s}</li>`).join('')}</ol>`;
       }
-      return `<div class="tip-step-single">${cleaned}</div>`;
+      return `<div class="tip-step-single">${capFirst(cleaned)}</div>`;
     };
+
+    // Update live counts on Tips sub-tabs
+    const segCounts = {
+      do: `${t.segDo} (${analysis.dos.length})`,
+      dont: `${t.segDont} (${analysis.donts.length})`,
+      flow: t.segFlow,
+      glossary: `${t.segGlossary} (${(window.NETPULSE_GLOSSARY || []).length})`,
+    };
+    document.querySelectorAll('#tipsSegBar .seg-btn').forEach((btn) => {
+      const k = btn.getAttribute('data-seg');
+      const sp = btn.querySelector('span');
+      if (sp && segCounts[k]) sp.textContent = segCounts[k];
+    });
 
     $('doList').innerHTML = analysis.dos.map((d, idx) => {
       const pCls = d.priority === 'high' ? 'bad' : (d.priority === 'med' ? 'warn' : 'ok');

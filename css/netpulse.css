@@ -283,6 +283,11 @@ svg.ico-xs { width: 13px; height: 13px; flex: 0 0 auto; }
   #glossaryList:has(> details.tip-card:only-child) {
     column-count: 1;
   }
+  #doList > details.tip-card:only-child .tip-body {
+    display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.15fr); gap: 20px; align-items: start;
+  }
+  #doList > details.tip-card:only-child .tip-desc { margin-bottom: 0; font-size: 13.5px; line-height: 1.6; }
+  #doList > details.tip-card:only-child .tip-action-box { margin-top: 0; }
   #doList details.tip-card, #dontList details.tip-card, #glossaryList details.tip-card, #proPlaybookList details.tip-card, .g-group-grid details.tip-card {
     break-inside: avoid; -webkit-column-break-inside: avoid;
     margin-bottom: 12px; display: block; width: 100%;

@@ -394,11 +394,11 @@ window.NetPulseAnalyzer = (function () {
           : `Idle ping is ${spd.idlePingMs} ms, but under use it jumps to ${loadedMs} ms (+${spd.bufferbloatDeltaMs} ms). This is called Bufferbloat: the router queues data and everything else waits. You feel it as freezing video calls, game lag, and slow pages while a download runs.`,
         action: roi.ispType === '5g'
           ? (es
-            ? 'Tu plan está marcado como 5G/Celular: no actives QoS automático (la velocidad 5G cambia y lo confunde). Lo más efectivo: evita subir backups/fotos pesadas durante videollamadas y, si tu router lo permite, limita la velocidad de subida a ~70% de lo medido.'
-            : 'Your plan is set to 5G/Cellular: do NOT use automatic QoS (5G speed fluctuates and confuses it). Most effective: avoid heavy uploads/backups during calls and, if your router allows, cap upload at ~70% of measured.')
+            ? '1) No actives QoS automático (la velocidad 5G varía y lo confunde). 2) Evita subir backups o fotos pesadas (OneDrive/iCloud) durante videollamadas o ponles límite de subida. 3) Si tu router lo permite, limita la subida manual a ~70% de lo medido.'
+            : '1) Do NOT enable automatic QoS (5G speed fluctuates and confuses it). 2) Pause or cap heavy cloud uploads (OneDrive/iCloud) during calls. 3) If your router allows, cap manual upload at ~70% of measured speed.')
           : (es
-            ? `Paso a paso (Fibra/Cable): en tu router busca "QoS" o "SQM" → actívalo → pon límite de descarga ${Math.round((spd.downloadMbps || 100) * 0.9)} Mbps y subida ${Math.round((spd.uploadMbps || 20) * 0.9)} Mbps (90% de lo medido) → Aplicar y vuelve a correr la prueba. ¿Tienes internet 5G/celular en casa? Cámbialo en Plan → Personalizar → ISP para recibir el consejo correcto.`
-            : `Steps (Fiber/Cable): in your router find "QoS" or "SQM" → enable it → set download limit ${Math.round((spd.downloadMbps || 100) * 0.9)} Mbps and upload ${Math.round((spd.uploadMbps || 20) * 0.9)} Mbps (90% of measured) → Apply and re-run the test. On 5G/cellular home internet? Change it in Plan → Customize → ISP to get the right advice.`),
+            ? `1) Abre el panel de tu router y busca "QoS" o "SQM". 2) Actívalo y fija límites en ${Math.round((spd.downloadMbps || 100) * 0.9)} Mbps bajada / ${Math.round((spd.uploadMbps || 20) * 0.9)} Mbps subida (90% de lo medido). 3) Aplica los cambios y vuelve a correr el test. 4) ¿Usas internet 5G/celular? Cámbialo en Plan → Personalizar → ISP para ver el ajuste específico de 5G.`
+            : `1) Open your router admin and find "QoS" or "SQM". 2) Enable it and cap speed at ${Math.round((spd.downloadMbps || 100) * 0.9)} Mbps down / ${Math.round((spd.uploadMbps || 20) * 0.9)} Mbps up (90% of measured). 3) Apply and re-run the test. 4) On 5G/cellular home internet? Switch it under Plan → Customize → ISP for 5G-specific advice.`),
       });
     }
 
