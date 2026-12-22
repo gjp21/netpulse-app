@@ -452,6 +452,30 @@ window.NetPulseAnalyzer = (function () {
             : '1) Move any 2.4 GHz USB receiver to a black USB 2.0 port or front/extension cable away from rear antennas. 2) In Windows Settings → Bluetooth → remove disconnected duplicate copies of the same mouse/keyboard.',
         });
       }
+      if (bt.vpnFilters && bt.vpnFilters.length) {
+        dos.push({
+          priority: 'low',
+          title: es ? `VPN / Filtro de red activo en segundo plano (${bt.vpnFilters.slice(0, 2).join(', ')})` : `Background VPN / traffic filter active (${bt.vpnFilters.slice(0, 2).join(', ')})`,
+          desc: es
+            ? `Detectamos procesos de VPN o Threat Protection (${bt.vpnFilters.join(', ')}). Incluso cuando el VPN está desconectado, los filtros de inspección de tráfico/DNS en segundo plano pueden añadir latencia y bajar la velocidad en las pruebas.`
+            : `Detected active VPN or Threat Protection background services (${bt.vpnFilters.join(', ')}). Even when disconnected, background DNS/HTTP inspection filters can add latency and reduce speed test accuracy.`,
+          action: es
+            ? '1) Si no usas Threat Protection activamente, desactívalo dentro de tu app de VPN (o ciérrala temporalmente al correr pruebas). 2) Vuelve a correr el test para medir la velocidad real sin filtros.'
+            : '1) If you are not actively using Threat Protection, disable it inside your VPN app (or quit the app briefly during tests). 2) Re-run the test to measure true unfiltered speed.',
+        });
+      }
+      if (bt.cloudSync && bt.cloudSync.length && state.speed && ((spd.bufferbloatDeltaMs || 0) > 80 || (spd.downloadMbps || 999) < 80)) {
+        dos.push({
+          priority: 'med',
+          title: es ? `Sincronización en la nube activa (${bt.cloudSync.join(', ')})` : `Cloud sync running in background (${bt.cloudSync.join(', ')})`,
+          desc: es
+            ? `Detectamos ${bt.cloudSync.join(', ')} corriendo mientras tu prueba mostró latencia bajo carga o velocidad reducida. Las ráfagas de subida/bajada en la nube saturan la subida y disparan el ping (Bufferbloat).`
+            : `Detected ${bt.cloudSync.join(', ')} active while your test showed elevated bufferbloat or lower speed. Background cloud sync bursts saturate upload bandwidth and spike ping.`,
+          action: es
+            ? '1) Pausa la sincronización temporalmente (o limita su velocidad de subida en configuración) antes de videollamadas o pruebas de velocidad. 2) Vuelve a correr NetPulse para confirmar la mejora.'
+            : '1) Pause cloud sync temporarily (or cap its upload rate in settings) during video calls or speed tests. 2) Re-run NetPulse to confirm the improvement.',
+        });
+      }
     }
 
     // Stationary devices rule
