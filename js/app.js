@@ -93,11 +93,8 @@
   }
 
   function syncProviderUI() {
-    const prefix = state.lang === 'es' ? 'Servidor: ' : 'Server: ';
-    document.querySelectorAll('#providerDrawer .opt-tile').forEach((ch) => {
-      const isCur = ch.getAttribute('data-provider') === state.speedProvider;
-      ch.classList.toggle('active', isCur);
-      if (isCur) $('activeProviderLabel').textContent = prefix + ch.getAttribute('data-label');
+    document.querySelectorAll('#providerDrawer .rail-opt').forEach((ch) => {
+      ch.classList.toggle('active', ch.getAttribute('data-provider') === state.speedProvider);
     });
   }
 
@@ -222,7 +219,6 @@
     $('btnRunFull').classList.add('scanning');
     $('orbIco').innerHTML = SPIN_SVG;
     $('orbLabel').textContent = T().orbScanning;
-    $('providerDrawer').classList.remove('open');
 
     try {
       await runModule('system', 15, 28);
@@ -461,17 +457,12 @@
     $('btnRunFull').addEventListener('click', runFullDiagnostic);
     $('btnQuickRescan').addEventListener('click', runFullDiagnostic);
 
-    // Provider Selector Drawer
-    $('btnToggleProvider').addEventListener('click', () => $('providerDrawer').classList.toggle('open'));
-    document.querySelectorAll('#providerDrawer .opt-tile').forEach((ch) => {
-      const isCur = ch.getAttribute('data-provider') === state.speedProvider;
-      ch.classList.toggle('active', isCur);
-      if (isCur) $('activeProviderLabel').textContent = ch.getAttribute('data-label');
+    // Side-by-Side Vertical Server Rail (zero duplication, 1 tap)
+    document.querySelectorAll('#providerDrawer .rail-opt').forEach((ch) => {
       ch.addEventListener('click', () => {
         state.speedProvider = ch.getAttribute('data-provider');
         try { localStorage.setItem('np_speed_provider', state.speedProvider); } catch {}
         syncProviderUI();
-        $('providerDrawer').classList.remove('open');
       });
     });
 
@@ -654,13 +645,10 @@
 
   document.addEventListener('DOMContentLoaded', async () => {
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-      let reloaded = false;
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!reloaded) { reloaded = true; location.reload(); }
-      });
-      navigator.serviceWorker.register('./sw.js?v=13', { updateViaCache: 'none' })
-        .then((reg) => { try { reg.update(); } catch {} })
-        .catch(() => {});
+      navigator.serviceWorker.getRegistrations().then((regs) => {
+        regs.forEach((r) => r.update().catch(() => {}));
+      }).catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=14', { updateViaCache: 'none' }).catch(() => {});
     }
     restoreSession();
     wireEvents();
