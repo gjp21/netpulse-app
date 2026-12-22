@@ -15,6 +15,7 @@ window.NetPulseCharts = (function () {
       accent: lt ? '#0284c7' : '#38bdf8',
       green: lt ? '#059669' : '#34d399',
       amber: lt ? '#d97706' : '#fbbf24',
+      orange: lt ? '#ea580c' : '#fb923c',
       red: lt ? '#dc2626' : '#f87171',
     };
   }
@@ -23,6 +24,7 @@ window.NetPulseCharts = (function () {
     if (s >= 86) return p.green;
     if (s >= 70) return p.accent;
     if (s >= 60) return p.amber;
+    if (s >= 48) return p.orange;
     return p.red;
   }
 

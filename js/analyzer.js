@@ -167,28 +167,35 @@ window.NetPulseAnalyzer = (function () {
     const ssh = state.ssh || null;
     const roi = computeIspRoi(state, profile, lang);
 
-    // 1. Speed & ISP Efficiency (0-100)
+    // 1. Speed & ISP Efficiency (0-100) — prioritize real household capability so good 100+ Mbps connections aren't over-penalized by default 500 Mbps plan
     let speedScore = 75;
     let speedNote = es ? 'Sin prueba de velocidad aún' : 'Speedtest not run yet';
     if (state.speed) {
       const ratioDown = Math.min(1, (spd.downloadMbps || 0) / Math.max(10, roi.planDown));
       const ratioNeed = Math.min(1, (spd.downloadMbps || 0) / Math.max(25, roi.neededDown));
       const ratioUp = Math.min(1, (spd.uploadMbps || 0) / Math.max(5, roi.neededUp));
-      speedScore = clamp(ratioDown * 45 + ratioNeed * 35 + ratioUp * 20, 15, 100);
+      speedScore = clamp(ratioNeed * 50 + ratioDown * 30 + ratioUp * 20, 15, 100);
       speedNote = `${spd.downloadMbps} ↓ / ${spd.uploadMbps} ↑ Mbps (${roi.utilDownPct || 0}% ${es ? 'del plan' : 'of plan'})`;
     }
 
-    // 2. Latency & Bufferbloat (0-100)
+    // 2. Latency & Bufferbloat (0-100) — wireless 5G/Starlink get realistic RF thresholds
     let latScore = 75;
     let latNote = es ? 'Sin medición de latencia aún' : 'Latency not measured yet';
     if (state.speed) {
       const idle = spd.idlePingMs || 40;
       const bloat = spd.bufferbloatDeltaMs || 0;
       const jitter = spd.jitterMs || 0;
+      const wirelessIsp = roi.ispType === '5g' || roi.ispType === 'starlink';
       let s = 100;
-      if (idle > 80) s -= 25; else if (idle > 50) s -= 12; else if (idle > 30) s -= 5;
-      if (bloat > 300) s -= 45; else if (bloat > 180) s -= 32; else if (bloat > 100) s -= 20; else if (bloat > 45) s -= 10;
-      if (jitter > 25) s -= 15; else if (jitter > 10) s -= 7;
+      if (wirelessIsp) {
+        if (idle > 120) s -= 22; else if (idle > 80) s -= 12; else if (idle > 50) s -= 5;
+        if (bloat > 360) s -= 38; else if (bloat > 240) s -= 24; else if (bloat > 140) s -= 14; else if (bloat > 70) s -= 6;
+        if (jitter > 40) s -= 12; else if (jitter > 18) s -= 5;
+      } else {
+        if (idle > 80) s -= 25; else if (idle > 50) s -= 12; else if (idle > 30) s -= 5;
+        if (bloat > 300) s -= 45; else if (bloat > 180) s -= 32; else if (bloat > 100) s -= 20; else if (bloat > 45) s -= 10;
+        if (jitter > 25) s -= 15; else if (jitter > 10) s -= 7;
+      }
       latScore = clamp(s, 10, 100);
       latNote = `${idle} ms ${es ? 'reposo' : 'idle'} | +${bloat} ms bloat (${spd.bufferbloatGrade || '?'})`;
     }

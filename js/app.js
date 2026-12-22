@@ -671,8 +671,11 @@
   function dotClass(score) { return score >= 80 ? 'dot-ok' : (score >= 60 ? 'dot-warn' : 'dot-bad'); }
 
   function bloatPillClass(grade) {
-    if (grade === 'A+' || grade === 'A' || grade === 'B') return 'mpill-bloat-ok';
-    if (grade === 'C') return 'mpill-bloat-warn';
+    const g = (grade || '').charAt(0);
+    if (g === 'A') return 'mpill-bloat-ok';
+    if (g === 'B') return 'mpill-bloat-cyan';
+    if (g === 'C') return 'mpill-bloat-warn';
+    if (g === 'D') return 'mpill-bloat-orange';
     return 'mpill-bloat-bad';
   }
 
@@ -842,20 +845,22 @@
     const catLabels = { speed: t.catSpeed, latency: t.catLatency, dns: t.catDns, wifi: t.catWifi, hygiene: t.catHygiene, future: t.catFuture };
     window.NetPulseCharts.renderRadar($('radarWrap'), analysis.categories, catLabels);
     $('catGrid').innerHTML = analysis.categories.map((c) => {
-      const col = c.score >= 86 ? 'var(--green)' : (c.score >= 70 ? 'var(--accent)' : (c.score >= 60 ? 'var(--amber)' : 'var(--red)'));
+      const col = c.score >= 86 ? 'var(--green)' : (c.score >= 70 ? 'var(--accent)' : (c.score >= 60 ? 'var(--amber)' : (c.score >= 48 ? '#fb923c' : 'var(--red)')));
       return `<div class="cat-card"><div class="cat-top"><strong>${catLabels[c.id]}</strong><strong class="num" style="color:${col};">${c.score}</strong></div><div class="cat-bar"><span style="width:${c.score}%;background:${col};"></span></div><div class="cat-note">${c.note}</div></div>`;
     }).join('');
 
     const sp = state.speed;
-    // Prominent Visual Score Ring + Grade Hero right inside Summary (1:1 aligned with letter grade!)
+    // Prominent Visual Score Ring + Grade Hero right inside Summary (5 distinct colors: A=Green, B=Cyan, C=Amber, D=Orange, F=Red)
     const shTile = $('summaryScoreHero');
     const isLt = state.theme === 'light';
     const shColor = gradeLetter === 'A'
       ? (isLt ? '#059669' : '#34d399')
       : (gradeLetter === 'B'
         ? (isLt ? '#0284c7' : '#38bdf8')
-        : (gradeLetter === 'C' ? (isLt ? '#d97706' : '#fbbf24') : (isLt ? '#dc2626' : '#f87171')));
-    const shCls = gradeLetter === 'A' ? 'sh-ok' : (gradeLetter === 'B' ? 'sh-cyan' : (gradeLetter === 'C' ? 'sh-warn' : 'sh-bad'));
+        : (gradeLetter === 'C'
+          ? (isLt ? '#d97706' : '#fbbf24')
+          : (gradeLetter === 'D' ? (isLt ? '#ea580c' : '#fb923c') : (isLt ? '#dc2626' : '#f87171'))));
+    const shCls = gradeLetter === 'A' ? 'sh-ok' : (gradeLetter === 'B' ? 'sh-cyan' : (gradeLetter === 'C' ? 'sh-warn' : (gradeLetter === 'D' ? 'sh-orange' : 'sh-bad')));
     const shCirc = 169.65; // 2 * PI * 27
     const shOff = (shCirc * (1 - Math.max(0, Math.min(100, analysis.overall)) / 100)).toFixed(2);
     shTile.className = `score-hero-tile ${shCls}`;
