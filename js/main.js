@@ -581,6 +581,9 @@
       // Hide progress bar & return orb ring to clean idle once Network Summary takes over
       $('liveBar').classList.remove('show', 'state-running', 'state-done', 'state-stopped');
       setOrbProgress(0, 'idle');
+      if (analysis.dos && analysis.dos.length > 0) {
+        showTipsToast(analysis.dos.length);
+      }
     } finally {
       if (myToken === activeRunToken) {
         stopSmoothTicker();
@@ -926,15 +929,13 @@
       $('summaryQuickPills').innerHTML = '';
     }
 
-    if ($('btnGoTipsLabel')) {
-      const nTips = (analysis.dos || []).length;
-      $('btnGoTipsLabel').textContent = es
-        ? `Consejos${nTips ? ` (${nTips})` : ''}`
-        : `Tips${nTips ? ` (${nTips})` : ''}`;
-    }
-    if ($('btnQuickExportAiLabel')) {
-      $('btnQuickExportAiLabel').textContent = es ? 'IA .md' : 'AI .md';
-    }
+    // Highlight Tips nav tab with live count badge whenever tips are ready
+    const nTips = hasCompleteResult ? (analysis.dos || []).length : 0;
+    const navBadge = $('navTipsBadge');
+    const mnavBadge = $('mnavTipsBadge');
+    if (navBadge) { navBadge.textContent = nTips; navBadge.style.display = nTips > 0 ? 'inline-flex' : 'none'; }
+    if (mnavBadge) { mnavBadge.textContent = nTips; mnavBadge.style.display = nTips > 0 ? 'inline-block' : 'none'; }
+    document.querySelectorAll('.nav-tips').forEach((el) => el.classList.toggle('has-tips', nTips > 0));
 
     // Head-to-Head Provider Comparison with explicit "What vs What" verdict & winner badge
     const cmpBox = $('providerCompareBox');
@@ -1324,20 +1325,27 @@
     $('btnRerunMtu').addEventListener('click', () => runModule('mtu', 50, 100));
     $('btnRerunDev').addEventListener('click', () => runModule('devices', 50, 100));
 
-    if ($('btnGoTips')) {
-      $('btnGoTips').addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
+    let toastTimer = null;
+    window.showTipsToast = function (count) {
+      const toast = $('npToast');
+      if (!toast) return;
+      const es = state.lang === 'es';
+      $('npToastText').textContent = es
+        ? `${count} ${count === 1 ? 'recomendación lista' : 'recomendaciones listas'} en Consejos`
+        : `${count} ${count === 1 ? 'recommendation ready' : 'recommendations ready'} in Tips`;
+      $('npToastAction').textContent = es ? 'Ver →' : 'View →';
+      toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 7500);
+    };
+    if ($('npToastAction')) {
+      $('npToastAction').addEventListener('click', () => {
+        $('npToast').classList.remove('show');
         switchView('tips');
       });
     }
-    if ($('btnQuickExportAi')) {
-      $('btnQuickExportAi').addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const ts = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
-        window.NetPulseExporter.downloadText(`NetPulse-AI-Report-${ts}.md`, getAiMarkdown());
-      });
+    if ($('npToastClose')) {
+      $('npToastClose').addEventListener('click', () => $('npToast').classList.remove('show'));
     }
 
     $('btnDownloadAi').addEventListener('click', () => {
