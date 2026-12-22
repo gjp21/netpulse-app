@@ -826,7 +826,12 @@ html[data-theme="light"] .np-toast-btn:hover { background: #ddd6fe; }
   border-radius: 15px; padding: 14px 16px; box-shadow: var(--inset-top);
 }
 .pb-radar-panel {
-  flex: 1; display: grid; place-items: center; padding: 14px 12px;
+  flex: 1; display: flex; flex-direction: column; padding: 14px 16px;
+}
+.pb-panel-head {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 12px; font-weight: 700; color: var(--text); letter-spacing: -0.01em;
+  margin-bottom: 10px;
 }
 .pb-cat-grid { flex: 1; align-content: stretch; }
 @media (min-width: 920px) {
