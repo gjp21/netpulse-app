@@ -402,6 +402,58 @@ window.NetPulseAnalyzer = (function () {
       });
     }
 
+    // Bluetooth & 2.4 GHz Peripherals Coexistence rules (Local PC telemetry)
+    const bt = sys.bluetoothAudit;
+    if (bt) {
+      if (bt.usbSuspend || (bt.btPowerSaveCount || 0) > 0) {
+        dos.push({
+          priority: 'med',
+          title: es ? 'Windows está suspendiendo tu Bluetooth (causa lag y teclas pegadas)' : 'Windows is suspending your Bluetooth (causes lag & stuck keys)',
+          desc: es
+            ? `Detectamos ahorro de energía activo en tu radio Bluetooth / HID${bt.usbSuspend ? ' y USB Selective Suspend encendido' : ''}. Cuando Windows suspende el bus USB interno del Bluetooth por milisegundos, los teclados y mouses inalámbricos sufren micro-cortes o repiten teclas.`
+            : `Detected active power saving on your Bluetooth radio / HID devices${bt.usbSuspend ? ' plus USB Selective Suspend enabled' : ''}. Micro-suspends drop key-up packets, causing lag or repeating/stuck keys on Bluetooth keyboards.`,
+          action: es
+            ? '1) Abre Administrador de Dispositivos (Device Manager) → Bluetooth → Intel/Wireless Bluetooth → Propiedades → Administración de energía → desmarca "Permitir que el equipo apague este dispositivo". 2) Repite en Dispositivos de interfaz humana (HID) para tu teclado Bluetooth. 3) En Opciones de energía → Configuración USB → desactiva "Suspensión selectiva de USB".'
+            : '1) Open Device Manager → Bluetooth → Wireless Bluetooth adapter → Properties → Power Management → uncheck "Allow the computer to turn off this device". 2) Repeat under Human Interface Devices for your Bluetooth keyboard. 3) In Windows Power Options → USB settings → disable "USB selective suspend".',
+        });
+      }
+      if (bt.driverDriftDays && bt.driverDriftDays > 180 && bt.wifiDriver && bt.btDriver) {
+        dos.push({
+          priority: 'med',
+          title: es ? `Driver Bluetooth desfasado vs Wi-Fi (${Math.round(bt.driverDriftDays / 30)} meses de diferencia)` : `Bluetooth driver out of sync with Wi-Fi (${Math.round(bt.driverDriftDays / 30)} months apart)`,
+          desc: es
+            ? `Tu chip combo tiene Wi-Fi (${bt.wifiDriver.version}, ${bt.wifiDriver.date}) y Bluetooth (${bt.btDriver.version}, ${bt.btDriver.date}). Ambos comparten el mismo chip y antenas (PTA); un desfase grande provoca cortes en teclados y audio Bluetooth.`
+            : `Your combo card runs Wi-Fi (${bt.wifiDriver.version}, ${bt.wifiDriver.date}) alongside Bluetooth (${bt.btDriver.version}, ${bt.btDriver.date}). Both share the same silicon and antennas (PTA); a large version gap causes Bluetooth HID drops and stutter.`,
+          action: es
+            ? '1) Descarga el driver más reciente de "Intel Wireless Bluetooth" desde intel.com (o ejecuta Intel Driver & Support Assistant). 2) Instala y reinicia la PC para alinear ambos drivers.'
+            : '1) Download the latest "Intel Wireless Bluetooth" driver from intel.com (or run Intel Driver & Support Assistant). 2) Install and reboot to align both combo drivers.',
+        });
+      }
+      if ((bt.rfDongles && bt.rfDongles.length) || (bt.duplicateBt && bt.duplicateBt.length)) {
+        const partsEs = [];
+        const partsEn = [];
+        if (bt.rfDongles && bt.rfDongles.length) {
+          partsEs.push(`receptor 2.4 GHz (${bt.rfDongles.join(', ')})`);
+          partsEn.push(`2.4 GHz dongle (${bt.rfDongles.join(', ')})`);
+        }
+        if (bt.duplicateBt && bt.duplicateBt.length) {
+          const dupStr = bt.duplicateBt.map((d) => `${d.count}x ${d.name}`).join(', ');
+          partsEs.push(`perfiles Bluetooth duplicados (${dupStr})`);
+          partsEn.push(`duplicate Bluetooth pairings (${dupStr})`);
+        }
+        dos.push({
+          priority: 'low',
+          title: es ? 'Optimiza interferencia 2.4 GHz y perfiles Bluetooth duplicados' : 'Clean up 2.4 GHz dongle interference & duplicate Bluetooth profiles',
+          desc: es
+            ? `Detectamos ${partsEs.join(' y ')}. Los receptores 2.4 GHz (como LIGHTSPEED/Unifying) conectados en puertos USB 3.0 junto a las antenas traseras generan ruido directo sobre Bluetooth, y los perfiles duplicados compiten por el mismo controlador.`
+            : `Detected ${partsEn.join(' and ')}. 2.4 GHz dongles (LIGHTSPEED/Unifying) plugged into USB 3.0 ports near rear Wi-Fi/BT antennas cause direct 2.4 GHz interference, and duplicate pairings add unnecessary BLE polling.`,
+          action: es
+            ? '1) Mueve el receptor USB 2.4 GHz a un puerto USB 2.0 (negro) o al frente del gabinete/extensor lejos de las antenas traseras. 2) En Configuración de Windows → Bluetooth → elimina las copias desconectadas del mismo mouse/teclado.'
+            : '1) Move any 2.4 GHz USB receiver to a black USB 2.0 port or front/extension cable away from rear antennas. 2) In Windows Settings → Bluetooth → remove disconnected duplicate copies of the same mouse/keyboard.',
+        });
+      }
+    }
+
     // Stationary devices rule
     const stationaryCount = dev.devices ? dev.devices.filter((d) => d.stationaryCandidate).length : 0;
     if (stationaryCount >= 3) {
