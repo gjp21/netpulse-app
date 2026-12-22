@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070d19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NetPulse" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>NetPulse Studio — Portable Network Diagnostic &amp; Optimization Suite</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">NP</div>
+      <div>
+        <h1>NetPulse Studio</h1>
+        <small data-i18n="subtitle">Suite Portátil de Diagnóstico, Optimización y Educación de Redes</small>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="runtimePill" class="pill"><span class="dot"></span> Checking...</span>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button id="langEs" class="active" type="button">ES</button>
+        <button id="langEn" type="button">EN</button>
+      </div>
+      <button id="btnImportJson" class="btn btn-sm" type="button" data-i18n="importJson">📊 Comparar Antes / Después</button>
+      <input id="jsonFileInput" type="file" accept=".json" style="display:none;" />
+      <button id="btnExportJson" class="btn btn-sm" type="button" data-i18n="exportJson">💾 Guardar Snapshot JSON</button>
+      <button id="btnPrint" class="btn btn-sm" type="button" data-i18n="printPdf">🖨️ Imprimir / PDF Cliente</button>
+      <button id="btnExportAiTop" class="btn btn-emerald btn-sm" type="button" data-i18n="exportAi">🤖 Exportar Reporte para IA (.md)</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- LAN Mobile Companion Share Banner (auto-shown when --lan is enabled) -->
+    <section id="lanBanner" class="lan-banner no-print">
+      <div>
+        <strong data-i18n="lanShareTitle">📱 Modo Móvil LAN Activo — Abre en iPhone / iPad / Android:</strong>
+        <span id="lanUrlList" class="mono" style="margin-left:8px;color:var(--green);font-weight:700;"></span>
+      </div>
+      <button id="btnCopyLan" class="btn btn-sm" type="button">📋 Copy URL</button>
+    </section>
+
+    <!-- Optional Mobile / Browser PWA Wi-Fi Helper -->
+    <section id="mobileHelper" class="mobile-helper no-print">
+      <div style="font-weight:700;font-size:13.5px;margin-bottom:3px;" data-i18n="mobileHelperTitle">📱 Modo Móvil / Safari / Chrome (Sin Servidor Local)</div>
+      <div class="card-sub" data-i18n="mobileHelperSub" style="margin-bottom:10px;"></div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Wi-Fi Band</label>
+          <select id="mobBand">
+            <option value="5 GHz">5 GHz (Standard)</option>
+            <option value="6 GHz">6 GHz (Wi-Fi 6E / 7)</option>
+            <option value="2.4 GHz">2.4 GHz</option>
+            <option value="Ethernet">Ethernet / Wired</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Wi-Fi Generation</label>
+          <select id="mobGen">
+            <option value="Wi-Fi 6 (802.11ax)">Wi-Fi 6 (802.11ax)</option>
+            <option value="Wi-Fi 6E (802.11ax 6GHz)">Wi-Fi 6E (6 GHz)</option>
+            <option value="Wi-Fi 7 (802.11be)">Wi-Fi 7 (802.11be)</option>
+            <option value="Wi-Fi 5 (802.11ac)">Wi-Fi 5 (802.11ac)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Signal Bars / Strength</label>
+          <select id="mobSig">
+            <option value="90">Full Bars (~ -55 dBm)</option>
+            <option value="74" selected>2-3 Bars (~ -63 dBm)</option>
+            <option value="52">1-2 Bars Weak (~ -74 dBm)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Client Walkthrough Narrator -->
+    <section class="narrator">
+      <div class="narrator-top">
+        <div class="narrator-title">
+          <span id="pulseDot" class="pulse-dot"></span>
+          <span data-i18n="narratorTitle">Guía en Vivo para Explicar al Cliente</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btnRunFull" class="btn btn-primary" type="button" data-i18n="runFull">▶ Ejecutar Diagnóstico Completo + Speedtest</button>
+          <button id="btnDemo" class="btn" type="button" data-i18n="runDemo">✨ Cargar Ejemplo Demo</button>
+        </div>
+      </div>
+
+      <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+
+      <div class="step-pills">
+        <button class="step-pill" data-step="system" type="button" data-i18n="stepSystem">1. Sistema y Wi-Fi</button>
+        <button class="step-pill" data-step="dns" type="button" data-i18n="stepDns">2. DNS y Rutas CDN</button>
+        <button class="step-pill" data-step="mtu" type="button" data-i18n="stepMtu">3. MTU, IPv6 y NAT</button>
+        <button class="step-pill" data-step="speed" type="button" data-i18n="stepSpeed">4. Speedtest y Bufferbloat</button>
+        <button class="step-pill" data-step="devices" type="button" data-i18n="stepDevices">5. Dispositivos LAN</button>
+      </div>
+
+      <div class="narrator-grid">
+        <div class="narrator-box">
+          <label data-i18n="lblChecks">Qué analiza esta prueba</label>
+          <p id="narChecks"></p>
+        </div>
+        <div class="narrator-box">
+          <label data-i18n="lblDoing">Qué está haciendo ahora</label>
+          <p id="narDoing"></p>
+        </div>
+        <div class="narrator-box">
+          <label data-i18n="lblTakeaway">Qué significa para el usuario</label>
+          <p id="narTakeaway"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Before / After Delta Comparison Banner -->
+    <section id="deltaBanner" class="delta-banner"></section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs no-print">
+      <button class="tab-btn active" data-tab="overview" type="button" data-i18n="tabOverview">📊 Resumen y Speedtest</button>
+      <button class="tab-btn" data-tab="walktest" type="button" data-i18n="tabWalk">📍 Walk Test por Cuartos</button>
+      <button class="tab-btn" data-tab="roi" type="button" data-i18n="tabRoi">💰 Eficiencia ISP y ROI</button>
+      <button class="tab-btn" data-tab="flows" type="button" data-i18n="tabFlows">🔀 Flowcharts y Pruebas</button>
+      <button class="tab-btn" data-tab="wifi" type="button" data-i18n="tabWifi">📡 Wi-Fi 5 vs 6 vs 6E vs 7</button>
+      <button class="tab-btn" data-tab="actions" type="button" data-i18n="tabActions">✅ Qué Hacer / ❌ Qué NO Hacer</button>
+      <button class="tab-btn" data-tab="ssh" type="button" data-i18n="tabSsh">🔧 Router SSH y Prompt IA</button>
+    </nav>
+
+    <!-- TAB 1: OVERVIEW & SPEEDTEST -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="grid-hero">
+        <div class="card">
+          <h2 data-i18n="overallScore" style="text-align:center;margin-bottom:8px;">Puntuación Global de Red</h2>
+          <div id="gaugeWrap"></div>
+          <div id="radarWrap" style="margin-top:8px;"></div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="speedTitle">Speedtest Real + Bufferbloat (Cloudflare)</h2>
+              <button id="btnRerunSpeed" class="btn btn-sm" type="button" data-i18n="rerunSpeed">↻ Correr Speedtest</button>
+            </div>
+            <div class="grid-4" style="margin-bottom:14px;">
+              <div class="kpi">
+                <div class="kpi-label" data-i18n="kpiDown">Descarga</div>
+                <div id="kpiDownVal" class="kpi-val c-cyan">--</div>
+                <div class="kpi-sub">Multi-stream HTTPS</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label" data-i18n="kpiUp">Subida</div>
+                <div id="kpiUpVal" class="kpi-val c-ok">--</div>
+                <div class="kpi-sub">Multi-stream HTTPS</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label" data-i18n="kpiIdlePing">Ping en Reposo</div>
+                <div id="kpiPingVal" class="kpi-val">--</div>
+                <div id="kpiPingSub" class="kpi-sub">--</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label" data-i18n="kpiBloat">Bufferbloat (Bajo Carga)</div>
+                <div id="kpiBloatVal" class="kpi-val">--</div>
+                <div id="kpiBloatSub" class="kpi-sub">--</div>
+              </div>
+            </div>
+            <div id="bloatChart"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>6 Category Scorecards</h2>
+              <button id="btnRerunSys" class="btn btn-sm" type="button" data-i18n="rerunSystem">↻ Re-escanear Wi-Fi</button>
+            </div>
+            <div id="catGrid" class="grid-3" style="margin-bottom:14px;"></div>
+            <div id="sysSummary" style="padding-top:10px;border-top:1px solid var(--border);"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1b: ROOM-BY-ROOM WI-FI WALK TEST (MOBILE / TABLET / LAPTOP) -->
+    <section id="tab-walktest" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="walkTitle">Prueba Wi-Fi Habitación por Habitación</h2>
+        <div class="card-sub" data-i18n="walkSub" style="margin-bottom:14px;"></div>
+
+        <div class="form-grid" style="margin-bottom:12px;">
+          <div class="field">
+            <label>Room / Location Name</label>
+            <input id="inWalkRoom" list="walkRoomPresets" value="Living Room / Sala" />
+            <datalist id="walkRoomPresets">
+              <option value="Main Router / Sala"></option>
+              <option value="Master Bedroom / Cuarto Principal"></option>
+              <option value="Office / Oficina"></option>
+              <option value="Kitchen / Cocina"></option>
+              <option value="Guest Room / Cuarto 2"></option>
+              <option value="Patio / Terrace"></option>
+            </datalist>
+          </div>
+          <div class="field">
+            <label>Notes (e.g. near node, concrete wall, 5 GHz)</label>
+            <input id="inWalkNotes" placeholder="Optional note..." />
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+          <button id="btnRunWalk" class="btn btn-primary" type="button" data-i18n="walkRunBtn">📍 Probar esta Habitación Ahora</button>
+          <button id="btnClearWalk" class="btn btn-sm" type="button" data-i18n="walkClearBtn">🗑️ Limpiar Cuartos</button>
+        </div>
+        <div id="walkStatus" class="card-sub" style="margin-bottom:12px;"></div>
+        <div id="walkChart" style="margin-bottom:14px;"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Room</th><th>Device</th><th>Download</th><th>Upload</th><th>Idle Ping</th><th>Bufferbloat</th><th>Notes</th></tr>
+            </thead>
+            <tbody id="walkTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ISP PLAN EFFICIENCY & ROI -->
+    <section id="tab-roi" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="roiTitle">Calculadora de Eficiencia de Plan de Internet (ROI)</h2>
+        <div class="card-sub" data-i18n="roiSub" style="margin-bottom:16px;"></div>
+
+        <div class="form-grid" style="margin-bottom:18px;">
+          <div class="field"><label data-i18n="lblPlanDown">Plan Contratado Bajada (Mbps)</label><input id="inPlanDown" type="number" value="500" min="10" max="10000" /></div>
+          <div class="field"><label data-i18n="lblPlanUp">Plan Contratado Subida (Mbps)</label><input id="inPlanUp" type="number" value="50" min="5" max="10000" /></div>
+          <div class="field">
+            <label data-i18n="lblIspType">Tipo de Proveedor (ISP)</label>
+            <select id="inIspType">
+              <option value="fiber">Fiber (FTTH)</option>
+              <option value="cable">Cable / Coax (DOCSIS)</option>
+              <option value="5g">5G / LTE Home Internet (FWA)</option>
+              <option value="starlink">Starlink / Satellite</option>
+              <option value="dsl">DSL / Copper</option>
+            </select>
+          </div>
+          <div class="field"><label data-i18n="lblMonthlyCost">Costo Mensual ($)</label><input id="inCost" type="number" value="75" min="0" max="500" /></div>
+          <div class="field"><label data-i18n="lblPeople">Personas en el Hogar</label><input id="inPeople" type="number" value="3" min="1" max="20" /></div>
+          <div class="field"><label data-i18n="lblStreams4k">TVs 4K Simultáneas</label><input id="inStreams" type="number" value="2" min="0" max="10" /></div>
+          <div class="field"><label data-i18n="lblVideoCalls">Videollamadas Simultáneas</label><input id="inCalls" type="number" value="1" min="0" max="10" /></div>
+          <div class="field"><label data-i18n="lblGamers">Gamers / Cloud Gaming</label><input id="inGamers" type="number" value="1" min="0" max="10" /></div>
+          <div class="field"><label data-i18n="lblSmartDevs">Dispositivos Smart Home / IoT</label><input id="inSmart" type="number" value="18" min="0" max="150" /></div>
+          <div class="field">
+            <label data-i18n="lblWalls">Material de Paredes</label>
+            <select id="inWalls">
+              <option value="concrete" data-i18n="wallConcrete">Hormigón / Bloque / Ladrillo</option>
+              <option value="drywall" data-i18n="wallDrywall">Madera / Drywall (Liviano)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="roiVerdict" class="rec-item" style="margin-bottom:16px;"></div>
+        <div id="roiChart"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FLOWCHARTS & DEEP DIAGNOSTICS -->
+    <section id="tab-flows" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 data-i18n="flowTitle">Flowcharts Interactivos de Diagnóstico</h2>
+            <div class="card-sub" data-i18n="flowSub"></div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm flow-tab active" data-flow="slow" type="button" data-i18n="flowTab1">1. ¿Por qué está lento?</button>
+            <button class="btn btn-sm flow-tab" data-flow="roi" type="button" data-i18n="flowTab2">2. Plan ISP vs Wi-Fi</button>
+            <button class="btn btn-sm flow-tab" data-flow="safe" type="button" data-i18n="flowTab3">3. Flujo Seguro</button>
+          </div>
+        </div>
+        <div id="flowCanvas" class="flow-wrap"></div>
+        <div class="flow-legend">
+          <span><strong style="color:var(--green);">■</strong> OK / Healthy</span>
+          <span><strong style="color:var(--amber);">■</strong> Warning / Tunable</span>
+          <span><strong style="color:var(--red);">■</strong> Bottleneck / Action Required</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3>DNS &amp; CDN Benchmark</h3>
+            <button id="btnRerunDns" class="btn btn-sm" type="button" data-i18n="rerunDns">↻ Re-probar DNS</button>
+          </div>
+          <div id="dnsChart"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Path MTU, IPv6 &amp; NAT Hygiene</h3>
+            <button id="btnRerunMtu" class="btn btn-sm" type="button" data-i18n="rerunMtu">↻ Re-probar MTU/IPv6</button>
+          </div>
+          <div id="mtuBox"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <h3>LAN Devices &amp; Stationary Binding Candidates</h3>
+            <span id="devCountBadge" class="pill info">0 devices</span>
+          </div>
+          <button id="btnRerunDev" class="btn btn-sm" type="button" data-i18n="rerunDevices">↻ Re-escanear LAN</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>IP</th><th>MAC</th><th>Vendor (OUI)</th><th>Mesh Recommendation</th></tr>
+            </thead>
+            <tbody id="devTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: WI-FI 5 vs 6 vs 6E vs 7 -->
+    <section id="tab-wifi" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="wifiTitle">Comparativa Wi-Fi 5 vs Wi-Fi 6 vs Wi-Fi 6E vs Wi-Fi 7</h2>
+        <div class="card-sub" data-i18n="wifiSub" style="margin-bottom:14px;"></div>
+        <div id="wifiVerdictBox" class="rec-item" style="border-left:4px solid var(--green);margin-bottom:16px;"></div>
+        <div id="wifiGrid" class="grid-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: DO'S & DON'TS -->
+    <section id="tab-actions" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2 data-i18n="doTitle" style="color:var(--green);margin-bottom:12px;">✅ Qué SÍ Debes Hacer</h2>
+          <div id="doList" class="rec-list"></div>
+        </div>
+        <div class="card">
+          <h2 data-i18n="dontTitle" style="color:var(--red);margin-bottom:12px;">❌ Qué NO Debes Hacer</h2>
+          <div id="dontList" class="rec-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: ROUTER SSH & AI EXPORT -->
+    <section id="tab-ssh" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="aiKitTitle">Exportación Lista para Cualquier IA</h2>
+        <div class="card-sub" data-i18n="aiKitSub" style="margin-bottom:14px;"></div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:12px;cursor:pointer;">
+          <input id="chkSanitize" type="checkbox" checked />
+          <span data-i18n="sanitizeToggle">Modo Privado (ocultar IP pública y últimos octetos MAC)</span>
+        </label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+          <button id="btnCopyAi" class="btn btn-primary" type="button" data-i18n="copyAiBtn">📋 Copiar Reporte IA al Portapapeles</button>
+          <button id="btnDownloadAi" class="btn btn-emerald" type="button" data-i18n="downloadAiBtn">⬇️ Descargar Archivo .md para IA</button>
+          <button id="btnSaveServer" class="btn" type="button" data-i18n="saveServerBtn">💾 Guardar en carpeta exports/</button>
+        </div>
+        <div id="exportStatus" class="card-sub"></div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="sshTitle">Auditoría Profunda de Router por SSH (Opcional)</h2>
+        <div class="card-sub" data-i18n="sshSub" style="margin-bottom:14px;"></div>
+        <div class="form-grid" style="margin-bottom:12px;">
+          <div class="field"><label>SSH Config Alias (optional)</label><input id="sshAlias" placeholder="e.g. home-router" /></div>
+          <div class="field"><label>Router IP / Host</label><input id="sshHost" placeholder="192.168.1.1" /></div>
+          <div class="field"><label>Port</label><input id="sshPort" type="number" value="22" /></div>
+          <div class="field"><label>Username</label><input id="sshUser" placeholder="admin" /></div>
+          <div class="field"><label>SSH Key Path (optional)</label><input id="sshKey" placeholder="~/.ssh/router_key" /></div>
+        </div>
+        <button id="btnSshAudit" class="btn btn-primary" type="button" data-i18n="sshAuditBtn" style="margin-bottom:14px;">🔍 Auditar Router (Solo Lectura)</button>
+        <pre id="sshOutput" class="raw-box">Ready for optional read-only SSH audit...</pre>
+
+        <h3 style="margin:16px 0 8px;">Safe Guided ASUSWRT Presets (Auto NVRAM Backup + Confirmation)</h3>
+        <div id="sshPresetsBox" class="rec-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Confirmation Modal for Safe SSH Presets -->
+  <div id="confirmModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="modalTitle" style="margin-top:0;">Confirm</h3>
+      <p id="modalBody" style="white-space:pre-line;color:var(--text-dim);font-size:13.5px;"></p>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;">
+        <button id="btnModalCancel" class="btn" type="button">Cancel</button>
+        <button id="btnModalConfirm" class="btn btn-primary" type="button">Confirm &amp; Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/browser-probes.js"></script>
+  <script src="js/analyzer.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/exporter.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
