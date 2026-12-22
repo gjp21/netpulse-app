@@ -13,6 +13,8 @@
     activeView: 'home',
     activeSeg: 'do',
     activeFlow: 'slow',
+    glossaryCat: 'all',
+    glossaryQuery: '',
     speedProvider: (localStorage.getItem('np_speed_provider') || 'cloudflare'),
     running: false,
     system: null,
@@ -555,6 +557,63 @@
       </div>`;
   }
 
+  function renderGlossary() {
+    const listEl = $('glossaryList');
+    if (!listEl || !window.NETPULSE_GLOSSARY) return;
+    const lang = state.lang === 'en' ? 'en' : 'es';
+    const q = (state.glossaryQuery || '').trim().toLowerCase();
+    const cat = state.glossaryCat || 'all';
+    const catMeta = {
+      speed: { cls: 'g-badge-speed', lbl: lang === 'es' ? 'Velocidad' : 'Speed', ico: ICONS.down },
+      wifi: { cls: 'g-badge-wifi', lbl: 'Wi-Fi / RF', ico: ICONS.wifi },
+      mesh: { cls: 'g-badge-mesh', lbl: 'Router / Mesh', ico: ICONS.lock },
+      isp: { cls: 'g-badge-isp', lbl: lang === 'es' ? 'ISP / Red' : 'ISP / Net', ico: ICONS.globe },
+    };
+    const items = window.NETPULSE_GLOSSARY.filter((it) => {
+      if (cat !== 'all' && it.cat !== cat) return false;
+      if (!q) return true;
+      const hay = `${it.term[lang]} ${it.short[lang]} ${it.desc[lang]} ${it.tip[lang]} ${it.term.en} ${it.term.es}`.toLowerCase();
+      return hay.includes(q);
+    });
+    if ($('glossarySearch')) {
+      $('glossarySearch').placeholder = lang === 'es'
+        ? 'Buscar término (ej. Bufferbloat, dBm, MTU, Mesh, OFDMA...)'
+        : 'Search term (e.g. Bufferbloat, dBm, MTU, Mesh, OFDMA...)';
+    }
+    const catLabels = {
+      all: lang === 'es' ? 'Todos' : 'All',
+      speed: lang === 'es' ? 'Velocidad' : 'Speed',
+      wifi: 'Wi-Fi / RF',
+      mesh: 'Router / Mesh',
+      isp: lang === 'es' ? 'ISP / Red' : 'ISP / Net',
+    };
+    document.querySelectorAll('#glossaryCats .gcat-btn').forEach((b) => {
+      const k = b.getAttribute('data-gcat');
+      const sp = b.querySelector('span');
+      if (sp && catLabels[k]) sp.textContent = catLabels[k];
+    });
+    if (!items.length) {
+      listEl.innerHTML = `<div class="card-sub" style="text-align:center;padding:24px;">${lang === 'es' ? 'No se encontraron términos para esa búsqueda.' : 'No matching terms found.'}</div>`;
+      return;
+    }
+    listEl.innerHTML = items.map((it) => {
+      const m = catMeta[it.cat] || catMeta.isp;
+      return `
+        <details class="tip-card">
+          <summary>
+            <span class="tip-title-wrap" style="align-items:flex-start;">
+              <span class="pill pill-ico ${m.cls}" style="margin-top:2px;">${m.ico}<span>${m.lbl}</span></span>
+              <span><strong>${it.term[lang]}</strong><span class="g-short">${it.short[lang]}</span></span>
+            </span>
+          </summary>
+          <div class="tip-body">
+            <div>${it.desc[lang]}</div>
+            <div class="tip-action">${it.tip[lang]}</div>
+          </div>
+        </details>`;
+    }).join('');
+  }
+
   function renderAll() {
     const t = T();
     const es = state.lang === 'es';
@@ -723,6 +782,7 @@
       </details>`).join('');
 
     window.NetPulseCharts.renderFlowchart($('flowCanvas'), state.activeFlow, state, analysis, state.lang);
+    renderGlossary();
 
     // Deep Technical
     window.NetPulseCharts.renderDnsChart($('dnsChart'), state.dns, state.lang);
@@ -836,6 +896,19 @@
         state.activeFlow = btn.getAttribute('data-flow');
         document.querySelectorAll('#flowSegBar .flow-tab').forEach((b) => b.classList.toggle('active', b === btn));
         renderAll();
+      });
+    });
+
+    // Glossary Search & Category Filter
+    $('glossarySearch').addEventListener('input', (e) => {
+      state.glossaryQuery = e.target.value || '';
+      renderGlossary();
+    });
+    document.querySelectorAll('#glossaryCats .gcat-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.glossaryCat = btn.getAttribute('data-gcat') || 'all';
+        document.querySelectorAll('#glossaryCats .gcat-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderGlossary();
       });
     });
 
