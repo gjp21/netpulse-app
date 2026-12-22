@@ -215,8 +215,8 @@ window.NetPulseAnalyzer = (function () {
         else if (b > 90) s -= 10;
         dnsScore = clamp(s, 20, 100);
         dnsNote = b !== null
-          ? (es ? `DNS públicos responden en ${b} ms (tu DNS del router no es visible desde el navegador)` : `Public DNS answer in ${b} ms (your router DNS is not visible from a browser)`)
-          : (es ? 'DNS públicos no respondieron' : 'Public DNS did not respond');
+          ? (es ? `DNS públicos: ${b} ms (DoH navegador)` : `Public DNS: ${b} ms (browser DoH)`)
+          : (es ? 'DNS públicos no respondieron' : 'Public DNS failed');
       } else {
         if (!cur || cur.queryAvgMs === null) {
           s = 50;

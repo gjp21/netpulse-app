@@ -828,9 +828,11 @@
     const catLabels = { speed: t.catSpeed, latency: t.catLatency, dns: t.catDns, wifi: t.catWifi, hygiene: t.catHygiene, future: t.catFuture };
     window.NetPulseCharts.renderRadar($('radarWrap'), analysis.categories, catLabels);
     const catWeights = { speed: '24%', latency: '24%', wifi: '18%', dns: '14%', hygiene: '12%', future: '8%' };
+    const catIcons = { speed: ICONS.down, latency: ICONS.ping, dns: ICONS.globe, wifi: ICONS.wifi, hygiene: ICONS.layers, future: ICONS.sliders };
+    const tealCol = state.theme === 'light' ? '#0d9488' : '#2dd4bf';
     $('catGrid').innerHTML = analysis.categories.map((c) => {
-      const col = c.score >= 86 ? 'var(--green)' : (c.score >= 70 ? 'var(--accent)' : (c.score >= 60 ? 'var(--amber)' : (c.score >= 48 ? '#fb923c' : 'var(--red)')));
-      return `<div class="cat-card"><div class="cat-top"><strong>${catLabels[c.id]} <span class="cat-wt">${catWeights[c.id] || ''}</span></strong><strong class="num" style="color:${col};">${c.score}</strong></div><div class="cat-bar"><span style="width:${c.score}%;background:${col};"></span></div><div class="cat-note">${c.note}</div></div>`;
+      const col = c.score >= 86 ? 'var(--green)' : (c.score >= 70 ? tealCol : (c.score >= 60 ? 'var(--amber)' : (c.score >= 48 ? '#fb923c' : 'var(--red)')));
+      return `<div class="cat-card"><div class="cat-top"><strong class="cat-name">${catIcons[c.id] || ''}<span>${catLabels[c.id]}</span><span class="cat-wt">${catWeights[c.id] || ''}</span></strong><strong class="num" style="color:${col};">${c.score}</strong></div><div class="cat-bar"><span style="width:${c.score}%;background:${col};"></span></div><div class="cat-note">${c.note}</div></div>`;
     }).join('');
 
     const sp = state.speed;
@@ -1004,7 +1006,7 @@
     $('healthPills').innerHTML = `
       <button class="health-pill" data-jump-pill="plan" type="button"><span class="dot-ind ${roiDotCls}"></span>${ICONS.plan}<span>${es ? 'Plan ISP' : 'ISP Plan'}</span></button>
       <button class="health-pill" data-jump-pill="walk" type="button"><span class="dot-ind ${dotClass(wifiCat ? wifiCat.score : 80)}"></span>${ICONS.pin}<span>${es ? 'Wi-Fi / Cuartos' : 'Wi-Fi / Rooms'}</span></button>
-      <button class="health-pill" data-jump-pill="tips" type="button"><span class="dot-ind ${highFixes ? 'dot-bad' : 'dot-ok'}"></span>${ICONS.check}<span>${analysis.dos.length} ${es ? 'Consejos' : 'Tips'}</span></button>
+      <button class="health-pill" data-jump-pill="tips" type="button"><span class="dot-ind ${highFixes ? 'dot-bad' : 'dot-ok'}"></span>${ICONS.check}<span>${analysis.dos.length} ${es ? (analysis.dos.length === 1 ? 'Consejo' : 'Consejos') : (analysis.dos.length === 1 ? 'Tip' : 'Tips')}</span></button>
     `;
     $('healthPills').querySelectorAll('[data-jump-pill]').forEach((b) => {
       b.addEventListener('click', () => switchView(b.getAttribute('data-jump-pill')));
