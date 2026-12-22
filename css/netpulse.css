@@ -286,9 +286,11 @@ svg.ico-xs { width: 13px; height: 13px; flex: 0 0 auto; }
   box-shadow: var(--shadow), var(--inset-top);
 }
 .card-title-row {
-  display: inline-flex; align-items: center; gap: 9px;
+  display: inline-flex; align-items: center; gap: 10px;
 }
-.card-title-row h2 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+.card-title-row h2, .card h2, .sum-title-col h2, .acc-top-title {
+  margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; color: var(--text);
+}
 .hero-title-row {
   width: 100%; justify-content: flex-start; margin-bottom: 14px;
 }
@@ -300,9 +302,17 @@ svg.ico-xs { width: 13px; height: 13px; flex: 0 0 auto; }
 .cib-cyan { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.32); }
 .cib-green { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.32); }
 .cib-violet { background: rgba(167, 139, 250, 0.15); border-color: rgba(167, 139, 250, 0.34); }
+.cib-orange { background: rgba(251, 146, 60, 0.14); border-color: rgba(251, 146, 60, 0.34); }
+.cib-amber { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.34); }
+.cib-pink { background: rgba(244, 114, 182, 0.14); border-color: rgba(244, 114, 182, 0.34); }
 html[data-theme="light"] .cib-cyan { background: #e0f2fe; border-color: #7dd3fc; }
 html[data-theme="light"] .cib-green { background: #d1fae5; border-color: #6ee7b7; }
 html[data-theme="light"] .cib-violet { background: #ede9fe; border-color: #c4b5fd; }
+html[data-theme="light"] .cib-orange { background: #ffedd5; border-color: #fdba74; }
+html[data-theme="light"] .cib-amber { background: #fef3c7; border-color: #fcd34d; }
+html[data-theme="light"] .cib-pink { background: #fce7f3; border-color: #f9a8d4; }
+details.acc-top { background: var(--surface); border-radius: var(--radius-xl); box-shadow: var(--shadow), var(--inset-top); }
+details.acc-top > summary { padding: 16px 20px; }
 .hero-row {
   display: flex; align-items: center; justify-content: center; gap: 22px;
   width: 100%; max-width: 410px;
