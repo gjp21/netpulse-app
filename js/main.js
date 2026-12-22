@@ -883,8 +883,8 @@
     if ($('btnGoTipsLabel')) {
       const nTips = (analysis.dos || []).length;
       $('btnGoTipsLabel').textContent = es
-        ? `Ver Análisis y Consejos${nTips ? ` (${nTips})` : ''}`
-        : `View Analysis & Tips${nTips ? ` (${nTips})` : ''}`;
+        ? `Ver Consejos${nTips ? ` (${nTips})` : ''}`
+        : `View Tips${nTips ? ` (${nTips})` : ''}`;
     }
     if ($('btnQuickExportAiLabel')) {
       const nRuns = (state.runHistory || []).length;
@@ -1026,26 +1026,59 @@
         <div style="font-size:11.5px;color:var(--text-dim);">${g.s} · ${g.w}</div>
       </div>`).join('');
 
-    // Sleek Semantic-Icon Tip Cards + Pro Engineering Playbook
-    $('doList').innerHTML = analysis.dos.map((d) => {
-      const ico = d.priority === 'high' ? `<span class="c-bad">${ICONS.warn}</span>` : (d.priority === 'med' ? `<span class="c-warn">${ICONS.sliders}</span>` : `<span class="c-cyan">${ICONS.check}</span>`);
+    // Visual Action Cards (Priority Pill + Concise Diagnosis + Structured Step-by-Step Box)
+    const formatActionSteps = (raw) => {
+      if (!raw) return '';
+      const cleaned = raw.replace(/^(Paso a paso:|Steps\s*\([^)]*\):|Steps:|Acción:)\s*/i, '');
+      // Split on numbered steps "1) ... 2) ..." or arrow chains "→" if >= 2 steps
+      let parts = cleaned.split(/\s*(?:\d+\)|\d+\.)\s+/).map((s) => s.trim()).filter(Boolean);
+      if (parts.length < 2 && cleaned.includes('→')) {
+        parts = cleaned.split(/\s*→\s*/).map((s) => s.trim()).filter(Boolean);
+      }
+      if (parts.length >= 2) {
+        return `<ol class="tip-steps">${parts.map((s) => `<li>${s}</li>`).join('')}</ol>`;
+      }
+      return `<div class="tip-step-single">${cleaned}</div>`;
+    };
+
+    $('doList').innerHTML = analysis.dos.map((d, idx) => {
+      const pCls = d.priority === 'high' ? 'bad' : (d.priority === 'med' ? 'warn' : 'ok');
+      const pLbl = d.priority === 'high' ? (es ? 'ALTA' : 'HIGH') : (d.priority === 'med' ? (es ? 'MEDIA' : 'MED') : 'OK');
+      const cardCls = d.priority === 'high' ? 'tip-high' : (d.priority === 'med' ? 'tip-med' : 'tip-ok');
       return `
-        <details class="tip-card">
-          <summary><span class="tip-title-wrap">${ico}<span>${d.title}</span></span></summary>
-          <div class="tip-body">${d.desc}<div class="tip-action">${d.action}</div></div>
+        <details class="tip-card ${cardCls}" ${d.priority === 'high' || idx === 0 ? 'open' : ''}>
+          <summary>
+            <span class="tip-title-wrap">
+              <span class="pill ${pCls}" style="font-size:10px;padding:2px 8px;">${pLbl}</span>
+              <span>${d.title}</span>
+            </span>
+          </summary>
+          <div class="tip-body">
+            <div class="tip-desc">${d.desc}</div>
+            <div class="tip-action-box">
+              <div class="tip-action-lbl">${es ? 'Cómo solucionarlo' : 'How to fix'}</div>
+              ${formatActionSteps(d.action)}
+            </div>
+          </div>
         </details>`;
     }).join('');
 
-    $('proPlaybookList').innerHTML = (analysis.proPlaybook || []).map((p) => `
+    $('proPlaybookList').innerHTML = (analysis.proPlaybook || []).map((p) => {
+      const lines = (p.body || '').split('\n').map((l) => l.trim()).filter(Boolean);
+      const bodyHtml = lines.length > 1
+        ? `<ul class="pb-list">${lines.map((l) => `<li>${l.replace(/^[•\-]\s*/, '')}</li>`).join('')}</ul>`
+        : `<div>${p.body}</div>`;
+      return `
       <details class="tip-card">
         <summary><span class="tip-title-wrap"><span class="pill info pill-ico">${playbookTagIcon(p.tag)}<span>${p.tag}</span></span><span>${p.title}</span></span></summary>
-        <div class="tip-body" style="white-space:pre-line;padding-left:18px;">${p.body}</div>
-      </details>`).join('');
+        <div class="tip-body pb-body">${bodyHtml}</div>
+      </details>`;
+    }).join('');
 
     $('dontList').innerHTML = analysis.donts.map((d) => `
-      <details class="tip-card">
-        <summary><span class="tip-title-wrap"><span class="c-bad">${ICONS.ban}</span><span>${d.title}</span></span></summary>
-        <div class="tip-body">${d.desc}</div>
+      <details class="tip-card tip-avoid" open>
+        <summary><span class="tip-title-wrap"><span class="pill bad pill-ico" style="font-size:10px;padding:2px 8px;">${ICONS.ban}<span>${es ? 'EVITAR' : 'AVOID'}</span></span><span>${d.title}</span></span></summary>
+        <div class="tip-body"><div class="tip-desc">${d.desc}</div></div>
       </details>`).join('');
 
     window.NetPulseCharts.renderFlowchart($('flowCanvas'), state.activeFlow, state, analysis, state.lang);
