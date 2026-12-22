@@ -11,7 +11,7 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon.svg" />
   <title>NetPulse</title>
-  <link rel="stylesheet" href="css/styles.css?v=10" />
+  <link rel="stylesheet" href="css/styles.css?v=11" />
 </head>
 <body>
   <!-- Slim Modern Header -->
@@ -84,18 +84,17 @@
           </button>
         </div>
 
-        <!-- Compact Provider Pill + Symmetrical 4-Col Drawer -->
+        <!-- Subtle Smart-Default Provider Pill (collapsed unless user wants to customize) -->
         <button id="btnToggleProvider" class="provider-trigger" type="button">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-          <span id="activeProviderLabel">Cloudflare</span>
+          <span id="activeProviderLabel">Servidor: Automático (Cloudflare)</span>
           <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
 
         <div id="providerDrawer" class="provider-drawer">
-          <button class="opt-tile active" data-provider="cloudflare" data-label="Cloudflare" type="button">Cloudflare</button>
+          <button class="opt-tile active" data-provider="cloudflare" data-label="Automático (Cloudflare)" type="button">Cloudflare</button>
           <button class="opt-tile" data-provider="mlab" data-label="M-Lab (Google)" type="button">M-Lab</button>
           <button class="opt-tile" data-provider="fastly" data-label="Fastly CDN" type="button">Fastly</button>
-          <button class="opt-tile" data-provider="multi" data-label="Comparar" type="button">Comparar</button>
+          <button class="opt-tile" data-provider="multi" data-label="Comparar (CF + M-Lab)" type="button">Comparar</button>
         </div>
 
         <div id="liveBar" class="live-bar">
@@ -233,49 +232,52 @@
 
         <div id="roiBadge" class="verdict-badge" style="margin-bottom:14px;"></div>
 
-        <!-- Symmetrical 4-Column Speed Tier Segmented Bar -->
-        <div class="seg-ctrl seg-ctrl-4" id="planTierBar" style="margin-bottom:10px;">
-          <button class="seg-btn" data-plan="100" data-up="20" type="button">100M</button>
-          <button class="seg-btn" data-plan="300" data-up="30" type="button">300M</button>
-          <button class="seg-btn active" data-plan="500" data-up="50" type="button">500M</button>
-          <button class="seg-btn" data-plan="1000" data-up="100" type="button">1 Gbps</button>
-        </div>
-
-        <!-- Symmetrical 2-Column Wall Material Segmented Bar -->
-        <div class="seg-ctrl seg-ctrl-2" id="wallTypeBar" style="margin-bottom:14px;">
-          <button class="seg-btn active" data-wall="concrete" type="button">Hormigón / Bloque</button>
-          <button class="seg-btn" data-wall="drywall" type="button">Drywall / Madera</button>
-        </div>
-
         <div id="roiChart" style="margin-bottom:12px;"></div>
 
+        <!-- Smart Defaults Collapsed: Plan Tier, Walls & Household Profile -->
         <details class="acc">
-          <summary data-i18n="accWhyRoi">Ver explicación detallada</summary>
-          <div class="acc-body"><div id="roiExplainText" style="font-size:13px;color:var(--text-dim);"></div></div>
+          <summary><span class="sum-left"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg><span id="planCustomizeSummary">Personalizar · 500M · Hormigón</span></span></summary>
+          <div class="acc-body">
+            <!-- Symmetrical 4-Column Speed Tier Segmented Bar -->
+            <div class="seg-ctrl seg-ctrl-4" id="planTierBar" style="margin-bottom:10px;">
+              <button class="seg-btn" data-plan="100" data-up="20" type="button">100M</button>
+              <button class="seg-btn" data-plan="300" data-up="30" type="button">300M</button>
+              <button class="seg-btn active" data-plan="500" data-up="50" type="button">500M</button>
+              <button class="seg-btn" data-plan="1000" data-up="100" type="button">1 Gbps</button>
+            </div>
+
+            <!-- Symmetrical 2-Column Wall Material Segmented Bar -->
+            <div class="seg-ctrl seg-ctrl-2" id="wallTypeBar" style="margin-bottom:14px;">
+              <button class="seg-btn active" data-wall="concrete" type="button">Hormigón / Bloque</button>
+              <button class="seg-btn" data-wall="drywall" type="button">Drywall / Madera</button>
+            </div>
+
+            <div class="form-grid">
+              <div class="field"><label>Plan Down (Mbps)</label><input id="inPlanDown" type="number" value="500" min="10" max="10000" /></div>
+              <div class="field"><label>Plan Up (Mbps)</label><input id="inPlanUp" type="number" value="50" min="5" max="10000" /></div>
+              <div class="field">
+                <label>ISP</label>
+                <select id="inIspType">
+                  <option value="fiber">Fiber</option>
+                  <option value="cable">Cable</option>
+                  <option value="5g">5G / LTE Home</option>
+                  <option value="starlink">Starlink</option>
+                  <option value="dsl">DSL</option>
+                </select>
+              </div>
+              <div class="field"><label>$ / Mes</label><input id="inCost" type="number" value="75" min="0" max="500" /></div>
+              <div class="field"><label>Personas</label><input id="inPeople" type="number" value="3" min="1" max="20" /></div>
+              <div class="field"><label>TVs 4K</label><input id="inStreams" type="number" value="2" min="0" max="10" /></div>
+              <div class="field"><label>Videollamadas</label><input id="inCalls" type="number" value="1" min="0" max="10" /></div>
+              <div class="field"><label>Gamers</label><input id="inGamers" type="number" value="1" min="0" max="10" /></div>
+              <div class="field"><label>IoT / Smart</label><input id="inSmart" type="number" value="18" min="0" max="150" /></div>
+            </div>
+          </div>
         </details>
 
         <details class="acc" style="margin-bottom:0;">
-          <summary data-i18n="accHousehold">Personalizar hogar (personas, TVs, costo)</summary>
-          <div class="acc-body form-grid">
-            <div class="field"><label>Plan Down (Mbps)</label><input id="inPlanDown" type="number" value="500" min="10" max="10000" /></div>
-            <div class="field"><label>Plan Up (Mbps)</label><input id="inPlanUp" type="number" value="50" min="5" max="10000" /></div>
-            <div class="field">
-              <label>ISP</label>
-              <select id="inIspType">
-                <option value="fiber">Fiber</option>
-                <option value="cable">Cable</option>
-                <option value="5g">5G / LTE Home</option>
-                <option value="starlink">Starlink</option>
-                <option value="dsl">DSL</option>
-              </select>
-            </div>
-            <div class="field"><label>$ / Mes</label><input id="inCost" type="number" value="75" min="0" max="500" /></div>
-            <div class="field"><label>Personas</label><input id="inPeople" type="number" value="3" min="1" max="20" /></div>
-            <div class="field"><label>TVs 4K</label><input id="inStreams" type="number" value="2" min="0" max="10" /></div>
-            <div class="field"><label>Videollamadas</label><input id="inCalls" type="number" value="1" min="0" max="10" /></div>
-            <div class="field"><label>Gamers</label><input id="inGamers" type="number" value="1" min="0" max="10" /></div>
-            <div class="field"><label>IoT / Smart</label><input id="inSmart" type="number" value="18" min="0" max="150" /></div>
-          </div>
+          <summary data-i18n="accWhyRoi">Ver explicación detallada</summary>
+          <div class="acc-body"><div id="roiExplainText" style="font-size:13px;color:var(--text-dim);"></div></div>
         </details>
       </div>
 
@@ -467,11 +469,11 @@
     </div>
   </div>
 
-  <script src="js/i18n.js?v=10"></script>
-  <script src="js/browser-probes.js?v=10"></script>
-  <script src="js/analyzer.js?v=10"></script>
-  <script src="js/charts.js?v=10"></script>
-  <script src="js/exporter.js?v=10"></script>
-  <script src="js/app.js?v=10"></script>
+  <script src="js/i18n.js?v=11"></script>
+  <script src="js/browser-probes.js?v=11"></script>
+  <script src="js/analyzer.js?v=11"></script>
+  <script src="js/charts.js?v=11"></script>
+  <script src="js/exporter.js?v=11"></script>
+  <script src="js/app.js?v=11"></script>
 </body>
 </html>

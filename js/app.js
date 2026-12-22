@@ -93,10 +93,11 @@
   }
 
   function syncProviderUI() {
+    const prefix = state.lang === 'es' ? 'Servidor: ' : 'Server: ';
     document.querySelectorAll('#providerDrawer .opt-tile').forEach((ch) => {
       const isCur = ch.getAttribute('data-provider') === state.speedProvider;
       ch.classList.toggle('active', isCur);
-      if (isCur) $('activeProviderLabel').textContent = ch.getAttribute('data-label');
+      if (isCur) $('activeProviderLabel').textContent = prefix + ch.getAttribute('data-label');
     });
   }
 
@@ -131,6 +132,7 @@
     });
     $('langEs').classList.toggle('active', state.lang === 'es');
     $('langEn').classList.toggle('active', state.lang === 'en');
+    syncProviderUI();
     updateStatusHeader();
     renderAll();
   }
@@ -376,6 +378,8 @@
       <span class="verdict-left"><span class="dot-ind ${roiDotCls}"></span><span>${shortRoi}</span></span>
       <span class="pill info">${es ? 'Ideal' : 'Ideal'}: ${roi.idealTier}–500M</span>`;
     $('roiExplainText').textContent = `${roi.headline}. ${roi.explanation}`;
+    const wallLbl = roi.walls === 'concrete' ? (es ? 'Hormigón' : 'Concrete') : 'Drywall';
+    $('planCustomizeSummary').textContent = `${es ? 'Personalizar' : 'Customize'} · ${roi.planDown}M · ${wallLbl} · ${state.profile.people} ${es ? 'pers.' : 'ppl'}`;
     window.NetPulseCharts.renderSpeedVsRoi($('roiChart'), sp, roi, state.lang);
 
     // Wi-Fi 6/7 Verdict
@@ -466,8 +470,7 @@
       ch.addEventListener('click', () => {
         state.speedProvider = ch.getAttribute('data-provider');
         try { localStorage.setItem('np_speed_provider', state.speedProvider); } catch {}
-        $('activeProviderLabel').textContent = ch.getAttribute('data-label');
-        document.querySelectorAll('#providerDrawer .opt-tile').forEach((c) => c.classList.toggle('active', c === ch));
+        syncProviderUI();
         $('providerDrawer').classList.remove('open');
       });
     });
@@ -641,7 +644,7 @@
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (!reloaded) { reloaded = true; location.reload(); }
       });
-      navigator.serviceWorker.register('./sw.js?v=10', { updateViaCache: 'none' })
+      navigator.serviceWorker.register('./sw.js?v=11', { updateViaCache: 'none' })
         .then((reg) => { try { reg.update(); } catch {} })
         .catch(() => {});
     }
