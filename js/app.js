@@ -381,18 +381,18 @@
     // Wi-Fi 6/7 Verdict
     const wa = analysis.wifiAdvisor;
     const shortWifi = wa.recommendedGen === 'wifi6'
-      ? (es ? 'Wi-Fi 6 es tu punto óptimo (no gastes en Wi-Fi 7)' : 'Wi-Fi 6 is your sweet spot (skip Wi-Fi 7)')
+      ? (es ? 'Wi-Fi 6 recomendado (OFDMA, estabilidad y gran alcance)' : 'Wi-Fi 6 recommended (OFDMA, stability & strong reach)')
       : wa.recommendedGen === 'wifi7'
-        ? (es ? 'Wi-Fi 7 recomendable solo con fibra ≥1 Gbps' : 'Wi-Fi 7 fits ≥1 Gbps fiber')
+        ? (es ? 'Wi-Fi 7 ideal para planes ≥1 Gbps (y 5 GHz fuerte en hormigón)' : 'Wi-Fi 7 ideal for ≥1 Gbps plans (strong 5 GHz + 6 GHz)')
         : 'Wi-Fi OK';
     $('wifiBadge').innerHTML = `<span class="verdict-left"><span class="dot-ind dot-ok"></span><span>${shortWifi}</span></span>`;
     $('wifiExplainText').textContent = `${wa.verdictTitle}. ${wa.verdictBody}`;
 
     const gens = [
-      { id: 'wifi5', name: 'Wi-Fi 5', s: '200–450 Mbps', w: es ? 'Media' : 'Mid' },
-      { id: 'wifi6', name: 'Wi-Fi 6', s: '500–950 Mbps', w: es ? 'Óptima hormigón' : 'Best concrete' },
-      { id: 'wifi6e', name: 'Wi-Fi 6E', s: '900–1600 Mbps', w: es ? '6 GHz corto' : 'Short 6 GHz' },
-      { id: 'wifi7', name: 'Wi-Fi 7', s: '1500–3500 Mbps', w: es ? 'Pide cable' : 'Needs wired' },
+      { id: 'wifi5', name: 'Wi-Fi 5 (ac)', s: '200–450 Mbps', w: es ? 'Sin OFDMA · Básico' : 'No OFDMA · Basic' },
+      { id: 'wifi6', name: 'Wi-Fi 6 (ax)', s: '500–950 Mbps', w: es ? '2.4/5 GHz + OFDMA · Excelente en hormigón' : '2.4/5 GHz + OFDMA · Great in concrete' },
+      { id: 'wifi6e', name: 'Wi-Fi 6E', s: '900–1600 Mbps', w: es ? 'Suma 6 GHz (menor alcance en pared gruesa)' : 'Adds 6 GHz (shorter range through thick walls)' },
+      { id: 'wifi7', name: 'Wi-Fi 7 (be)', s: '1500–3500 Mbps', w: es ? 'MLO + 5/6 GHz · Ideal con ≥1 Gbps o cable' : 'MLO + 5/6 GHz · Best on ≥1 Gbps or wired' },
     ];
     $('wifiGrid').innerHTML = gens.map((g) => `
       <div class="wifi-card ${wa.recommendedGen === g.id ? 'recommended' : ''}">
@@ -641,7 +641,7 @@
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (!reloaded) { reloaded = true; location.reload(); }
       });
-      navigator.serviceWorker.register('./sw.js?v=9', { updateViaCache: 'none' })
+      navigator.serviceWorker.register('./sw.js?v=10', { updateViaCache: 'none' })
         .then((reg) => { try { reg.update(); } catch {} })
         .catch(() => {});
     }

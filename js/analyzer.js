@@ -124,34 +124,34 @@ window.NetPulseAnalyzer = (function () {
 
     if (/Wi-Fi 7/i.test(currentGen)) {
       recommendedGen = 'wifi7';
-      verdictTitle = es ? 'Ya cuentas con Wi-Fi 7 — Optimiza configuración, no compres hardware' : 'You already run Wi-Fi 7 — Tune settings, no upgrade needed';
+      verdictTitle = es ? 'Ya cuentas con Wi-Fi 7 — Aprovecha MLO y buena ubicación de nodos' : 'You already run Wi-Fi 7 — Maximize MLO & node placement';
       verdictBody = es
-        ? 'Tu hardware ya es de última generación. Asegúrate de tener MLO bien configurado y backhaul cableado si usas paredes de hormigón.'
-        : 'Your hardware is already top-tier. Ensure MLO is stable and use wired Ethernet backhaul through concrete walls.';
+        ? 'Tienes hardware de última generación (2.4, 5 y 6 GHz + MLO). En casas de hormigón, la banda de 5 GHz de Wi-Fi 7 te da excelente alcance y el backhaul cableado permite explotar 6 GHz en cada cuarto.'
+        : 'You have top-tier hardware (2.4, 5 & 6 GHz + MLO). In concrete homes, Wi-Fi 7 still excels on 5 GHz, and wired backhaul unlocks full 6 GHz speeds room to room.';
     } else if (/Wi-Fi 6/i.test(currentGen) && !multiGig) {
       recommendedGen = 'wifi6';
       verdictTitle = es
-        ? 'NO necesitas cambiar a Wi-Fi 7 todavía — Wi-Fi 6 bien ajustado es tu punto óptimo'
-        : 'You do NOT need Wi-Fi 7 yet — Properly tuned Wi-Fi 6 is your sweet spot';
+        ? 'Wi-Fi 6 es excelente para tu hogar (OFDMA, mejor estabilidad y gran alcance)'
+        : 'Wi-Fi 6 is a great fit for your home (OFDMA, stability & strong reach)';
       verdictBody = es
-        ? `Con un plan de ${roi.planDown} Mbps${concrete ? ' y paredes de hormigón (que atenúan fuertemente la banda de 6 GHz)' : ''}, un router Wi-Fi 7 NO aumentará tu velocidad de Internet ni bajará la latencia del proveedor. Ahorra ese dinero u optimiza tu backhaul actual.`
-        : `With a ${roi.planDown} Mbps plan${concrete ? ' and concrete walls (which heavily attenuate 6 GHz)' : ''}, Wi-Fi 7 will NOT raise Internet speed or reduce ISP ping. Keep Wi-Fi 6 and optimize channels/backhaul instead.`;
+        ? `Wi-Fi 6 te da mejoras reales en 2.4 y 5 GHz (OFDMA para decenas de equipos, menor latencia y ahorro de batería), incluso con paredes de hormigón. Con un plan de ${roi.planDown} Mbps no necesitas saltar a Wi-Fi 7 aún, salvo que planees fibra ≥1 Gbps.${concrete ? ' Nota: en hormigón, lo que tiene menos alcance es solo la banda de 6 GHz (Wi-Fi 6E/7), no Wi-Fi 6.' : ''}`
+        : `Wi-Fi 6 delivers real gains on 2.4 & 5 GHz (OFDMA for many devices, lower jitter, battery savings)—even in concrete homes. On a ${roi.planDown} Mbps plan, Wi-Fi 7 is optional unless moving to ≥1 Gbps fiber.${concrete ? ' Note: only the 6 GHz band (6E/7) attenuates faster through concrete, not Wi-Fi 6.' : ''}`;
     } else if (/Wi-Fi 6/i.test(currentGen) && multiGig) {
-      recommendedGen = concrete ? 'wifi6' : 'wifi7';
+      recommendedGen = 'wifi7';
       verdictTitle = concrete
-        ? (es ? 'Con paredes de hormigón, prioriza cable Ethernet entre nodos antes que Wi-Fi 7' : 'With concrete walls, wire Ethernet backhaul before buying Wi-Fi 7')
-        : (es ? 'Wi-Fi 7 (con MLO) solo vale la pena si ya tienes clientes Wi-Fi 7 y fibra ≥1 Gbps' : 'Wi-Fi 7 (MLO) is only worthwhile if you own Wi-Fi 7 clients + ≥1 Gbps fiber');
+        ? (es ? 'Wi-Fi 6 funciona muy bien en hormigón; Wi-Fi 7 brilla más si cableas nodos' : 'Wi-Fi 6 performs great in concrete; Wi-Fi 7 shines with wired nodes')
+        : (es ? 'Wi-Fi 7 (MLO + 6 GHz) aprovecha muy bien planes ≥1 Gbps' : 'Wi-Fi 7 (MLO + 6 GHz) pairs well with ≥1 Gbps fiber');
       verdictBody = es
-        ? 'La banda de 6 GHz (Wi-Fi 6E / 7) ofrece velocidades gigantes en la misma habitación, pero pierde mucha señal al cruzar paredes gruesas. Para fibra 1–2 Gbps en toda la casa, Ethernet entre nodos supera cualquier cambio de Wi-Fi.'
-        : '6 GHz (Wi-Fi 6E / 7) delivers huge speeds in the same room, but attenuates rapidly through thick walls. For 1–2 Gbps fiber across the home, wired Ethernet backhaul beats any wireless upgrade.';
+        ? 'Wi-Fi 6 ya te da gran estabilidad y eficiencia en 5 GHz. Si actualizas a Wi-Fi 7 para exprimir ≥1 Gbps, recuerda que solo la banda de 6 GHz pierde señal más rápido al cruzar hormigón — con nodos bien ubicados o backhaul Ethernet aprovechas todo su potencial.'
+        : 'Wi-Fi 6 already delivers great 5 GHz efficiency. If upgrading to Wi-Fi 7 for ≥1 Gbps, note that only the 6 GHz band attenuates faster through concrete—good node placement or Ethernet backhaul unlocks full speed.';
     } else {
       recommendedGen = multiGig ? 'wifi7' : 'wifi6';
       verdictTitle = es
-        ? 'Sí conviene actualizar a Wi-Fi 6 (o Wi-Fi 7 si planeas fibra ≥1 Gbps)'
-        : 'Upgrading to Wi-Fi 6 (or Wi-Fi 7 for ≥1 Gbps fiber) will make a real difference';
+        ? 'Recomendado actualizar a Wi-Fi 6 (o Wi-Fi 7 si tienes fibra ≥1 Gbps)'
+        : 'Upgrading to Wi-Fi 6 (or Wi-Fi 7 for ≥1 Gbps fiber) brings real benefits';
       verdictBody = es
-        ? 'Estás operando en Wi-Fi 4/5 (o enlace antiguo). Pasar a un Mesh Tri-Band Wi-Fi 6 mejora dramáticamente la estabilidad con 20+ dispositivos IoT gracias a OFDMA y mejor manejo de congestión.'
-        : 'You are on older Wi-Fi 4/5 hardware. Moving to Tri-Band Wi-Fi 6 dramatically improves multi-device stability (20+ IoT devices) via OFDMA and cleaner airtime scheduling.';
+        ? 'Pasar a Wi-Fi 6 mejora notablemente la eficiencia en 2.4 y 5 GHz (OFDMA, MU-MIMO, BSS Coloring y menor congestión con múltiples equipos), funcionando excelente tanto en hormigón como en drywall.'
+        : 'Moving to Wi-Fi 6 significantly boosts 2.4 & 5 GHz efficiency (OFDMA, MU-MIMO, BSS Coloring, cleaner multi-device airtime) in both concrete and drywall homes.';
     }
 
     return { currentGen, recommendedGen, verdictTitle, verdictBody, concrete };
@@ -425,8 +425,8 @@ window.NetPulseAnalyzer = (function () {
         desc: es ? 'Como la velocidad inalámbrica fluctúa cada hora, el QoS automático estrangula erróneamente tu banda ancha y consume CPU del router.' : 'Variable wireless speeds fool automatic QoS into throttling your real throughput and wasting router CPU.',
       },
       {
-        title: es ? 'NO pagues por Wi-Fi 7 o plan de 1–2 Gbps sin diagnosticar primero' : 'DO NOT buy Wi-Fi 7 or upgrade to 1–2 Gbps without diagnosing first',
-        desc: es ? 'Si el problema es mala ubicación del router, DNS lento o paredes de hormigón, comprar más Mbps o Wi-Fi 7 (6 GHz) NO solucionará cortes ni lag.' : 'If the issue is poor placement, slow DNS, or concrete walls, paying for more Mbps or Wi-Fi 7 (6 GHz) will NOT fix drops or lag.',
+        title: es ? 'NO compres un plan más caro sin ubicar primero el cuello de botella' : 'DO NOT upgrade your ISP plan before finding the real bottleneck',
+        desc: es ? 'Si el problema es mala ubicación de nodos, DNS lento o interferencia, pagar por más Mbps por sí solo no arregla cortes ni lag. (Nota: Wi-Fi 6 sí ayuda mucho en hormigón; solo la banda de 6 GHz de 6E/7 tiene menor alcance a través de paredes gruesas).' : 'If the issue is poor node placement, slow DNS, or interference, paying for more Mbps alone will not fix drops or lag. (Note: Wi-Fi 6 works great in concrete; only the 6 GHz band on 6E/7 has shorter range through thick walls).',
       },
       {
         title: es ? 'NO dejes UPnP ni acceso administrativo WAN encendidos' : 'DO NOT leave UPnP or WAN Remote Admin enabled',
