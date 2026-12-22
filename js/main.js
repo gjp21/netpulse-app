@@ -570,11 +570,8 @@
         };
         state.providerRuns[pKey] = entry;
         state.runHistory = [entry, ...(state.runHistory || [])].slice(0, 10);
-        // Auto-expand Network Summary when Compare mode ran; auto-open Performance Breakdown on Desktop (>=920px) so radar & bloat bars are visible right away!
-        if (lockedProvider === 'multi' || (state.speed.comparison && state.speed.comparison.length >= 2)) {
-          $('resultSummaryCard').open = true;
-        }
-        if (window.innerWidth >= 920) {
+        // Auto-open full-width Performance Breakdown on Desktop (>=920px) or whenever Compare mode ran!
+        if (window.innerWidth >= 920 || lockedProvider === 'multi' || (state.speed.comparison && state.speed.comparison.length >= 2)) {
           $('accTechSummary').open = true;
         }
       }

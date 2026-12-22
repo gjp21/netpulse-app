@@ -249,8 +249,13 @@ svg.ico-xs { width: 13px; height: 13px; flex: 0 0 auto; }
     max-width: none; margin: 0; height: 100%; justify-content: center;
   }
   #view-home.has-results .home-results-col > .live-telemetry-card,
-  #view-home.has-results .home-results-col > details.card-acc {
-    margin-bottom: 0; flex: 1; display: flex; flex-direction: column; width: 100%;
+  #view-home.has-results .home-results-col > .summary-exec-card,
+  #view-home.has-results .home-results-col > .summary-exec-card {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+  padding: 20px 22px; width: 100%;
+}
+details.card-acc {
+    margin-bottom: 0; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; width: 100%;
   }
   #view-home.has-results .home-results-col > .live-telemetry-card { justify-content: space-between; }
   #view-home.has-results .home-results-col > details.card-acc:not([open]) > summary.card-acc-sum {
@@ -680,6 +685,10 @@ svg.ico-xs { width: 13px; height: 13px; flex-shrink: 0; }
 .quick-tile .q-badge.qb-pink { background: rgba(244, 114, 182, 0.14); border-color: rgba(244, 114, 182, 0.34); }
 
 /* Collapsible Executive Summary Card (compact relevant pills always visible; tap to expand full charts) */
+.summary-exec-card {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+  padding: 20px 22px; width: 100%;
+}
 details.card-acc {
   background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--radius-xl); box-shadow: var(--shadow), var(--inset-top);
