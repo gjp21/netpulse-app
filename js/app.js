@@ -268,7 +268,6 @@
       <button class="health-pill" data-jump-pill="plan" type="button">${roiDot} ${es ? 'Plan ISP ›' : 'ISP Plan ›'}</button>
       <button class="health-pill" data-jump-pill="walk" type="button">${dotOf(wifiCat ? wifiCat.score : 80)} ${es ? 'Wi-Fi / Cuartos ›' : 'Wi-Fi / Rooms ›'}</button>
       <button class="health-pill" data-jump-pill="tips" type="button">${highFixes ? '🔴' : '🟢'} ${analysis.dos.length} ${es ? 'Consejos ›' : 'Tips ›'}</button>
-      <button class="health-pill" data-jump-pill="more" type="button">🤖 ${es ? 'Enviar a IA ›' : 'AI Report ›'}</button>
     `;
     $('healthPills').querySelectorAll('[data-jump-pill]').forEach((b) => {
       b.addEventListener('click', () => switchView(b.getAttribute('data-jump-pill')));

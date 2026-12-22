@@ -1,5 +1,5 @@
 /* NetPulse Studio Service Worker - Offline UI Shell Cache v3 */
-const CACHE_NAME = 'netpulse-studio-v5';
+const CACHE_NAME = 'netpulse-studio-v6';
 const CORE_ASSETS = [
   './',
   './index.html',

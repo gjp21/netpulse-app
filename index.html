@@ -38,7 +38,7 @@
     <button class="nav-item" data-view="walk" type="button">📍 <span data-i18n="navWalk">Cuartos</span></button>
     <button class="nav-item" data-view="plan" type="button">💰 <span data-i18n="navPlan">Plan</span></button>
     <button class="nav-item" data-view="tips" type="button">✅ <span data-i18n="navTips">Consejos</span></button>
-    <button class="nav-item" data-view="more" type="button">⚙️ <span data-i18n="navMore">Más</span></button>
+    <button class="nav-item" data-view="more" type="button">🧰 <span data-i18n="navMore">Avanzado</span></button>
   </nav>
 
   <main class="container">
@@ -119,12 +119,12 @@
         </div>
       </details>
 
-      <!-- 4 Minimal Icon-Only Quick Tiles -->
+      <!-- 4 Friendly Everyday Visual Tiles (Zero Advanced/Export Clutter) -->
       <div class="quick-grid no-print">
         <button class="quick-tile" id="qtScan" type="button"><span class="q-ico">⚡</span><span class="q-title" data-i18n="qScan">Diagnóstico</span></button>
         <button class="quick-tile" data-jump="walk" type="button"><span class="q-ico">📍</span><span class="q-title" data-i18n="qWalk">Por Cuartos</span></button>
         <button class="quick-tile" data-jump="plan" type="button"><span class="q-ico">💰</span><span class="q-title" data-i18n="qPlan">Mi Plan</span></button>
-        <button class="quick-tile" data-jump="more" type="button"><span class="q-ico">🤖</span><span class="q-title" data-i18n="qAi">Enviar a IA</span></button>
+        <button class="quick-tile" data-jump="tips" type="button"><span class="q-ico">✅</span><span class="q-title" data-i18n="qTips">Consejos</span></button>
       </div>
 
       <!-- Slim 1-Line Guide Trigger -->
@@ -271,84 +271,98 @@
     </section>
 
     <!-- ======================================================
-         VIEW 5: MORE — 1-TAP AI EXPORT & COLLAPSED ADVANCED
+         VIEW 5: DEDICATED ADVANCED & EXPORT HUB (SEPARATE FROM CORE FLOW)
          ====================================================== -->
     <section id="view-more" class="view">
       <div class="card">
-        <h2 style="margin-bottom:10px;">🤖 ChatGPT / Gemini / Claude</h2>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-          <button id="btnCopyAi" class="btn btn-primary" type="button" data-i18n="aiCopyBtn">📋 Copiar para IA</button>
-          <button id="btnDownloadAi" class="btn btn-emerald" type="button" data-i18n="aiDownBtn">⬇️ Reporte IA (.md)</button>
-        </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-dim);cursor:pointer;">
-            <input id="chkSanitize" type="checkbox" checked /> Privacidad (ocultar IP/MAC)
-          </label>
-          <button id="btnSaveServer" class="btn btn-sm" type="button" style="display:none;">💾 exports/</button>
-        </div>
-        <div id="exportStatus" class="card-sub" style="margin-top:6px;"></div>
+        <h2 style="margin-bottom:4px;" data-i18n="advExportTitle">📤 Exportar, PDF e Inteligencia Artificial</h2>
+        <div class="card-sub" style="margin-bottom:12px;" data-i18n="advExportSub">Opciones avanzadas para guardar reportes, imprimir PDF o analizar tu red con ChatGPT, Gemini, Claude o PC.</div>
+
+        <details class="acc">
+          <summary>🤖 Exportar para IA (ChatGPT / Gemini / Claude)</summary>
+          <div class="acc-body">
+            <div class="card-sub" style="margin-bottom:10px;" data-i18n="advAiNote">Descarga o copia un archivo .md con todas tus pruebas listas para que cualquier IA te guíe paso a paso.</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+              <button id="btnCopyAi" class="btn btn-primary" type="button" data-i18n="aiCopyBtn">📋 Copiar para IA</button>
+              <button id="btnDownloadAi" class="btn btn-emerald" type="button" data-i18n="aiDownBtn">⬇️ Reporte IA (.md)</button>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+              <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-dim);cursor:pointer;">
+                <input id="chkSanitize" type="checkbox" checked /> Privacidad (ocultar IP/MAC)
+              </label>
+              <button id="btnSaveServer" class="btn btn-sm" type="button" style="display:none;">💾 exports/</button>
+            </div>
+            <div id="exportStatus" class="card-sub" style="margin-top:6px;"></div>
+          </div>
+        </details>
+
+        <details class="acc" style="margin-bottom:0;">
+          <summary>📄 Imprimir PDF y Comparar Antes / Después</summary>
+          <div class="acc-body" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="btnPrint" class="btn btn-sm" type="button">🖨️ Imprimir / PDF</button>
+            <button id="btnExportJson" class="btn btn-sm" type="button">💾 Guardar Antes (JSON)</button>
+            <button id="btnImportJson" class="btn btn-sm" type="button">📊 Comparar JSON</button>
+            <input id="jsonFileInput" type="file" accept=".json" style="display:none;" />
+          </div>
+        </details>
       </div>
 
-      <details class="acc">
-        <summary>📄 PDF, Comparar Antes/Después y Demo</summary>
-        <div class="acc-body" style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button id="btnPrint" class="btn btn-sm" type="button">🖨️ Imprimir / PDF</button>
-          <button id="btnExportJson" class="btn btn-sm" type="button">💾 Guardar Antes (JSON)</button>
-          <button id="btnImportJson" class="btn btn-sm" type="button">📊 Comparar JSON</button>
-          <input id="jsonFileInput" type="file" accept=".json" style="display:none;" />
-          <button id="btnDemo" class="btn btn-amber btn-sm" type="button">✨ Demo</button>
-        </div>
-      </details>
+      <div class="card">
+        <h2 style="margin-bottom:10px;" data-i18n="advTechTitle">🔬 Herramientas Técnicas y Diagnóstico Profundo</h2>
 
-      <details class="acc">
-        <summary>🔬 Datos Técnicos (DNS, MTU/IPv6, Equipos LAN)</summary>
-        <div class="acc-body">
-          <div class="card-header"><h3>DNS Benchmark</h3><button id="btnRerunDns" class="btn btn-sm" type="button">↻</button></div>
-          <div id="dnsChart" style="margin-bottom:14px;"></div>
+        <details class="acc">
+          <summary>📡 Datos Técnicos (DNS, MTU/IPv6, Equipos LAN)</summary>
+          <div class="acc-body">
+            <div class="card-header"><h3>DNS Benchmark</h3><button id="btnRerunDns" class="btn btn-sm" type="button">↻</button></div>
+            <div id="dnsChart" style="margin-bottom:14px;"></div>
 
-          <div class="card-header"><h3>MTU, IPv6 &amp; NAT</h3><button id="btnRerunMtu" class="btn btn-sm" type="button">↻</button></div>
-          <div id="mtuBox" style="margin-bottom:14px;"></div>
+            <div class="card-header"><h3>MTU, IPv6 &amp; NAT</h3><button id="btnRerunMtu" class="btn btn-sm" type="button">↻</button></div>
+            <div id="mtuBox" style="margin-bottom:14px;"></div>
 
-          <div class="card-header"><h3>Equipos LAN (<span id="devCountBadge">0</span>)</h3><button id="btnRerunDev" class="btn btn-sm" type="button">↻</button></div>
-          <div class="table-wrap">
-            <table><thead><tr><th>IP</th><th>MAC</th><th>Vendor</th><th>Mesh</th></tr></thead><tbody id="devTableBody"></tbody></table>
+            <div class="card-header"><h3>Equipos LAN (<span id="devCountBadge">0</span>)</h3><button id="btnRerunDev" class="btn btn-sm" type="button">↻</button></div>
+            <div class="table-wrap">
+              <table><thead><tr><th>IP</th><th>MAC</th><th>Vendor</th><th>Mesh</th></tr></thead><tbody id="devTableBody"></tbody></table>
+            </div>
           </div>
-        </div>
-      </details>
+        </details>
 
-      <details class="acc">
-        <summary>🔗 Otros Medidores (Ookla / Fast.com / Waveform)</summary>
-        <div class="acc-body" style="display:flex;gap:8px;flex-wrap:wrap;">
-          <a class="btn btn-sm" href="https://www.speedtest.net/" target="_blank" rel="noopener">🚀 Ookla ↗</a>
-          <a class="btn btn-sm" href="https://fast.com/" target="_blank" rel="noopener">🎬 Fast.com ↗</a>
-          <a class="btn btn-sm" href="https://www.waveform.com/tools/bufferbloat" target="_blank" rel="noopener">📈 Waveform ↗</a>
-        </div>
-      </details>
-
-      <details class="acc">
-        <summary>📱 Ajustes Wi-Fi Móvil (Opcional)</summary>
-        <div class="acc-body form-grid">
-          <div class="field"><label>Banda</label><select id="mobBand"><option value="5 GHz">5 GHz</option><option value="6 GHz">6 GHz</option><option value="2.4 GHz">2.4 GHz</option><option value="Ethernet">Ethernet</option></select></div>
-          <div class="field"><label>Wi-Fi</label><select id="mobGen"><option value="Wi-Fi 6 (802.11ax)">Wi-Fi 6</option><option value="Wi-Fi 6E (802.11ax 6GHz)">Wi-Fi 6E</option><option value="Wi-Fi 7 (802.11be)">Wi-Fi 7</option><option value="Wi-Fi 5 (802.11ac)">Wi-Fi 5</option></select></div>
-          <div class="field"><label>Barras</label><select id="mobSig"><option value="90">Full (-55 dBm)</option><option value="74" selected>Media (-63 dBm)</option><option value="52">Débil (-74 dBm)</option></select></div>
-        </div>
-      </details>
-
-      <details class="acc">
-        <summary>🔧 Router SSH Avanzado (Solo PC/Mac)</summary>
-        <div class="acc-body">
-          <div class="form-grid" style="margin-bottom:8px;">
-            <div class="field"><label>Alias</label><input id="sshAlias" placeholder="home-router" /></div>
-            <div class="field"><label>IP</label><input id="sshHost" placeholder="192.168.1.1" /></div>
-            <div class="field"><label>Port</label><input id="sshPort" type="number" value="22" /></div>
-            <div class="field"><label>User</label><input id="sshUser" placeholder="admin" /></div>
-            <div class="field"><label>Key</label><input id="sshKey" placeholder="~/.ssh/router_key" /></div>
+        <details class="acc">
+          <summary>🔗 Otros Medidores (Ookla / Fast.com / Waveform)</summary>
+          <div class="acc-body" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="btn btn-sm" href="https://www.speedtest.net/" target="_blank" rel="noopener">🚀 Ookla ↗</a>
+            <a class="btn btn-sm" href="https://fast.com/" target="_blank" rel="noopener">🎬 Fast.com ↗</a>
+            <a class="btn btn-sm" href="https://www.waveform.com/tools/bufferbloat" target="_blank" rel="noopener">📈 Waveform ↗</a>
           </div>
-          <button id="btnSshAudit" class="btn btn-primary btn-sm" type="button" style="margin-bottom:8px;">🔍 Auditar (Solo Lectura)</button>
-          <pre id="sshOutput" class="raw-box">Localhost PC/Mac only.</pre>
-          <div id="sshPresetsBox" style="margin-top:8px;"></div>
-        </div>
-      </details>
+        </details>
+
+        <details class="acc">
+          <summary>📱 Ajustes Wi-Fi Móvil y Modo Demo</summary>
+          <div class="acc-body">
+            <div class="form-grid" style="margin-bottom:10px;">
+              <div class="field"><label>Banda</label><select id="mobBand"><option value="5 GHz">5 GHz</option><option value="6 GHz">6 GHz</option><option value="2.4 GHz">2.4 GHz</option><option value="Ethernet">Ethernet</option></select></div>
+              <div class="field"><label>Wi-Fi</label><select id="mobGen"><option value="Wi-Fi 6 (802.11ax)">Wi-Fi 6</option><option value="Wi-Fi 6E (802.11ax 6GHz)">Wi-Fi 6E</option><option value="Wi-Fi 7 (802.11be)">Wi-Fi 7</option><option value="Wi-Fi 5 (802.11ac)">Wi-Fi 5</option></select></div>
+              <div class="field"><label>Barras</label><select id="mobSig"><option value="90">Full (-55 dBm)</option><option value="74" selected>Media (-63 dBm)</option><option value="52">Débil (-74 dBm)</option></select></div>
+            </div>
+            <button id="btnDemo" class="btn btn-amber btn-sm" type="button">✨ Cargar Ejemplo Demo</button>
+          </div>
+        </details>
+
+        <details class="acc" style="margin-bottom:0;">
+          <summary>🔧 Router SSH Avanzado (Solo PC/Mac)</summary>
+          <div class="acc-body">
+            <div class="form-grid" style="margin-bottom:8px;">
+              <div class="field"><label>Alias</label><input id="sshAlias" placeholder="home-router" /></div>
+              <div class="field"><label>IP</label><input id="sshHost" placeholder="192.168.1.1" /></div>
+              <div class="field"><label>Port</label><input id="sshPort" type="number" value="22" /></div>
+              <div class="field"><label>User</label><input id="sshUser" placeholder="admin" /></div>
+              <div class="field"><label>Key</label><input id="sshKey" placeholder="~/.ssh/router_key" /></div>
+            </div>
+            <button id="btnSshAudit" class="btn btn-primary btn-sm" type="button" style="margin-bottom:8px;">🔍 Auditar (Solo Lectura)</button>
+            <pre id="sshOutput" class="raw-box">Localhost PC/Mac only.</pre>
+            <div id="sshPresetsBox" style="margin-top:8px;"></div>
+          </div>
+        </details>
+      </div>
     </section>
   </main>
 
@@ -358,7 +372,7 @@
     <button class="mnav-btn" data-view="walk" type="button"><span class="ico">📍</span><span data-i18n="navWalk">Cuartos</span></button>
     <button class="mnav-btn" data-view="plan" type="button"><span class="ico">💰</span><span data-i18n="navPlan">Plan</span></button>
     <button class="mnav-btn" data-view="tips" type="button"><span class="ico">✅</span><span data-i18n="navTips">Consejos</span></button>
-    <button class="mnav-btn" data-view="more" type="button"><span class="ico">⚙️</span><span data-i18n="navMore">Más</span></button>
+    <button class="mnav-btn" data-view="more" type="button"><span class="ico">🧰</span><span data-i18n="navMore">Avanzado</span></button>
   </nav>
 
   <!-- Clean Visual 10-Second Guide Modal -->
@@ -373,7 +387,7 @@
         <div class="verdict-badge"><span>2️⃣ <strong>📍 Cuartos</strong></span><span class="card-sub">Detecta zonas muertas</span></div>
         <div class="verdict-badge"><span>3️⃣ <strong>💰 Plan</strong></span><span class="card-sub">¿Pagas de más? ¿Wi-Fi 7?</span></div>
         <div class="verdict-badge"><span>4️⃣ <strong>✅ Consejos</strong></span><span class="card-sub">Toca cada tarjeta para ver el detalle</span></div>
-        <div class="verdict-badge"><span>5️⃣ <strong>🤖 Más → IA</strong></span><span class="card-sub">Sube el .md a ChatGPT / Gemini</span></div>
+        <div class="verdict-badge"><span>5️⃣ <strong>🧰 Avanzado</strong></span><span class="card-sub">Opcional: PDF, IA (.md) y datos pro</span></div>
       </div>
     </div>
   </div>
