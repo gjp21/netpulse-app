@@ -827,9 +827,10 @@
     const gradeDesc = gradeLetter === 'A' ? t.gradeExcellent : (gradeLetter === 'B' ? t.gradeGood : (gradeLetter === 'C' ? t.gradeFair : t.gradePoor));
     const catLabels = { speed: t.catSpeed, latency: t.catLatency, dns: t.catDns, wifi: t.catWifi, hygiene: t.catHygiene, future: t.catFuture };
     window.NetPulseCharts.renderRadar($('radarWrap'), analysis.categories, catLabels);
+    const catWeights = { speed: '24%', latency: '24%', wifi: '18%', dns: '14%', hygiene: '12%', future: '8%' };
     $('catGrid').innerHTML = analysis.categories.map((c) => {
       const col = c.score >= 86 ? 'var(--green)' : (c.score >= 70 ? 'var(--accent)' : (c.score >= 60 ? 'var(--amber)' : (c.score >= 48 ? '#fb923c' : 'var(--red)')));
-      return `<div class="cat-card"><div class="cat-top"><strong>${catLabels[c.id]}</strong><strong class="num" style="color:${col};">${c.score}</strong></div><div class="cat-bar"><span style="width:${c.score}%;background:${col};"></span></div><div class="cat-note">${c.note}</div></div>`;
+      return `<div class="cat-card"><div class="cat-top"><strong>${catLabels[c.id]} <span class="cat-wt">${catWeights[c.id] || ''}</span></strong><strong class="num" style="color:${col};">${c.score}</strong></div><div class="cat-bar"><span style="width:${c.score}%;background:${col};"></span></div><div class="cat-note">${c.note}</div></div>`;
     }).join('');
 
     const sp = state.speed;
@@ -858,6 +859,7 @@
       <div class="sh-meta">
         <div class="sh-grade" style="color:${shColor};">${es ? 'Grado' : 'Grade'} ${analysis.grade}</div>
         <div class="sh-desc">${gradeDesc}</div>
+        <div class="sh-hint">${es ? 'Toca ⌄ ver fórmula' : 'Tap ⌄ breakdown'}</div>
       </div>`;
 
     if (sp) {
@@ -866,11 +868,26 @@
       const runLbl = `${sp.providerLabel || 'Cloudflare Speed'}${sp.serverColo ? ' · ' + sp.serverColo : ''}${ts ? ' · ' + ts : ''}`;
       $('speedProviderBadge').innerHTML = `${providerIconSvg(pKey)}<span>${runLbl}</span>`;
       $('techRunBadge').innerHTML = `${providerIconSvg(pKey)}<span>${sp.providerLabel || 'Cloudflare'}${ts ? ' · ' + ts : ''}</span>`;
+      const planDown = analysis.roi.planDown || 500;
+      const pctPlan = Math.min(130, Math.round(((sp.downloadMbps || 0) / Math.max(10, planDown)) * 100));
+      const downUse = sp.downloadMbps >= 100
+        ? (es ? '4+ TVs 4K' : '4+ 4K TVs')
+        : (sp.downloadMbps >= 50 ? (es ? '2–3 TVs 4K' : '2–3 4K TVs') : (sp.downloadMbps >= 25 ? (es ? '1 TV 4K' : '1 4K TV') : (es ? 'Solo HD básico' : 'Basic HD only')));
+      const upUse = sp.uploadMbps >= 25
+        ? (es ? '4+ llamadas / backups' : '4+ calls & backups')
+        : (sp.uploadMbps >= 10 ? (es ? '2+ videollamadas' : '2+ video calls') : (es ? 'Subida ajustada' : 'Tight upload'));
+      const pingCtx = (sp.idlePingMs || 0) <= 30
+        ? (es ? 'Rápida · Gaming OK' : 'Fast · Gaming OK')
+        : ((sp.idlePingMs || 0) <= 65 ? (es ? 'Normal' : 'Normal') : (es ? 'Alta (se nota retraso)' : 'High (noticeable lag)'));
+      const bloatCtx = (sp.bufferbloatDeltaMs || 0) <= 45
+        ? (es ? 'Fluida bajo carga' : 'Smooth under load')
+        : ((sp.bufferbloatDeltaMs || 0) <= 140 ? (es ? 'Lag leve bajo carga' : 'Mild lag under load') : (es ? 'Pico de lag bajo carga' : 'Lag spike under load'));
+
       $('summaryQuickPills').innerHTML = `
-        <span class="mpill mpill-down"><small class="mpill-lbl">${ICONS.down}<span>${t.kpiDown}</span></small><span class="mpill-val">${sp.downloadMbps}<em class="mpill-unit">Mbps</em></span></span>
-        <span class="mpill mpill-up"><small class="mpill-lbl">${ICONS.up}<span>${t.kpiUp}</span></small><span class="mpill-val">${sp.uploadMbps}<em class="mpill-unit">Mbps</em></span></span>
-        <span class="mpill mpill-ping"><small class="mpill-lbl">${ICONS.ping}<span>${t.kpiPing}</span></small><span class="mpill-val">${sp.idlePingMs ?? '-'}<em class="mpill-unit">ms</em>${sp.jitterMs !== undefined ? `<em class="mpill-sub">±${sp.jitterMs}</em>` : ''}</span></span>
-        <span class="mpill ${bloatPillClass(sp.bufferbloatGrade)}"><small class="mpill-lbl">${ICONS.bloat}<span>${t.kpiBloat}</span></small><span class="mpill-val">${sp.bufferbloatGrade || '-'}${sp.bufferbloatDeltaMs !== undefined ? `<em class="mpill-sub">+${sp.bufferbloatDeltaMs}ms</em>` : ''}</span></span>
+        <span class="mpill mpill-down"><small class="mpill-lbl">${ICONS.down}<span>${t.kpiDown}</span></small><span class="mpill-val">${sp.downloadMbps}<em class="mpill-unit">Mbps</em></span><span class="mpill-ctx">${pctPlan}% ${es ? 'de' : 'of'} ${planDown}M · ${downUse}</span></span>
+        <span class="mpill mpill-up"><small class="mpill-lbl">${ICONS.up}<span>${t.kpiUp}</span></small><span class="mpill-val">${sp.uploadMbps}<em class="mpill-unit">Mbps</em></span><span class="mpill-ctx">${upUse}</span></span>
+        <span class="mpill mpill-ping"><small class="mpill-lbl">${ICONS.ping}<span>${t.kpiPing}</span></small><span class="mpill-val">${sp.idlePingMs ?? '-'}<em class="mpill-unit">ms</em>${sp.jitterMs !== undefined ? `<em class="mpill-sub">±${sp.jitterMs}</em>` : ''}</span><span class="mpill-ctx">${pingCtx}</span></span>
+        <span class="mpill ${bloatPillClass(sp.bufferbloatGrade)}"><small class="mpill-lbl">${ICONS.bloat}<span>${t.kpiBloat}</span></small><span class="mpill-val">${sp.bufferbloatGrade || '-'}${sp.bufferbloatDeltaMs !== undefined ? `<em class="mpill-sub">+${sp.bufferbloatDeltaMs}ms</em>` : ''}</span><span class="mpill-ctx">${bloatCtx}</span></span>
       `;
     } else {
       $('speedProviderBadge').innerHTML = '';

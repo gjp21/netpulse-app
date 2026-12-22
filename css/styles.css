@@ -728,7 +728,10 @@ html[data-theme="light"] .sum-next-btn.ai { background: #d1fae5; border-color: #
 .sh-num { font-size: 21px; font-weight: 850; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1; }
 .sh-grade { font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.1; margin-top: 2px; }
 .sh-desc { font-size: 10.5px; color: var(--text-dim); font-weight: 600; line-height: 1.1; }
+.sh-hint { font-size: 9.5px; color: var(--text-muted); font-weight: 600; margin-top: 3px; opacity: 0.85; }
 .mpill-sub { font-size: 10px; font-weight: 600; opacity: 0.72; margin-left: 4px; }
+.mpill-ctx { font-size: 10.5px; font-weight: 550; opacity: 0.78; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.cat-wt { font-size: 10.5px; font-weight: 600; color: var(--text-muted); margin-left: 3px; }
 .card-acc-body {
   padding: 0 20px 20px; border-top: 1px solid rgba(148, 163, 184, 0.09); padding-top: 18px;
 }
