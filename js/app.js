@@ -644,7 +644,7 @@
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (!reloaded) { reloaded = true; location.reload(); }
       });
-      navigator.serviceWorker.register('./sw.js?v=11', { updateViaCache: 'none' })
+      navigator.serviceWorker.register('./sw.js?v=12', { updateViaCache: 'none' })
         .then((reg) => { try { reg.update(); } catch {} })
         .catch(() => {});
     }
