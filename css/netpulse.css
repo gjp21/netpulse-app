@@ -589,8 +589,9 @@ details.acc-top > summary { padding: 16px 20px; }
   color: #fecaca; cursor: pointer; transition: all 0.15s ease;
 }
 .btn-stop:hover { background: rgba(248, 113, 113, 0.24); border-color: rgba(248, 113, 113, 0.65); }
-.rail-opt:disabled, .seg-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.server-rail.locked { opacity: 0.65; }
+.rail-opt:disabled, .seg-btn:disabled { opacity: 0.58; cursor: not-allowed; }
+.rail-opt.active:disabled { opacity: 1; }
+.server-rail.locked { opacity: 1; }
 .provider-result-pill {
   display: inline-flex; align-items: center; gap: 6px; margin-top: 6px;
   padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 650;
@@ -1232,13 +1233,13 @@ th { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color
    HIGH-CONTRAST LIGHT MODE (Alabaster-Slate Glass + AAA/AA Jewel Accents)
    ============================================================================ */
 html[data-theme="light"] {
-  --bg: #d9e0ea;
+  --bg: #d1dae6;
   --surface: #ffffff;
-  --surface-2: #f1f5f9;
-  --surface-3: #dbe3ee;
-  --glass: rgba(15, 23, 42, 0.05);
-  --border: rgba(15, 23, 42, 0.2);
-  --border-hover: rgba(15, 23, 42, 0.36);
+  --surface-2: #e9eff7;
+  --surface-3: #d8e2ee;
+  --glass: rgba(15, 23, 42, 0.06);
+  --border: rgba(15, 23, 42, 0.24);
+  --border-hover: rgba(15, 23, 42, 0.42);
   --text: #0f172a;
   --text-dim: #475569;
   --text-muted: #64748b;
@@ -1320,7 +1321,7 @@ html[data-theme="light"] .orb-btn.scanning {
 html[data-theme="light"] .orb-sub { color: #bae6fd; }
 
 html[data-theme="light"] .server-rail {
-  background: #f1f5f9; border-color: rgba(15, 23, 42, 0.1);
+  background: #e9eff7; border-color: rgba(15, 23, 42, 0.22);
 }
 html[data-theme="light"] .rail-opt { color: #334155; }
 html[data-theme="light"] .rail-opt:hover { color: #0f172a; background: rgba(15, 23, 42, 0.04); }
@@ -1368,10 +1369,11 @@ html[data-theme="light"] .mnav-btn.active.nav-more { background: #fce7f3; color:
 html[data-theme="light"] .mnav-btn.active .mnav-ico { filter: none; }
 
 /* Light Mode High-Contrast Metric Pills & Score Hero (clean neutral cards, semantic badges!) */
-html[data-theme="light"] .mpill { background: #f8fafc; border-color: rgba(15, 23, 42, 0.14); color: #0f172a; }
+html[data-theme="light"] .mpill { background: #eef3f9; border-color: rgba(15, 23, 42, 0.22); color: #0f172a; }
 html[data-theme="light"] .mpill-down,
 html[data-theme="light"] .mpill-up,
-html[data-theme="light"] .mpill-ping { background: #f8fafc; border-color: rgba(15, 23, 42, 0.14); color: #0f172a; }
+html[data-theme="light"] .mpill-ping { background: #eef3f9; border-color: rgba(15, 23, 42, 0.22); color: #0f172a; }
+html[data-theme="light"] .lt-kpi-strip .mpill.live-active { border-color: #0284c7; box-shadow: 0 0 0 1px #0284c7, 0 6px 18px rgba(2, 132, 199, 0.16); background: #ffffff; }
 html[data-theme="light"] .mpill-bloat-ok { border-color: #6ee7b7; }
 html[data-theme="light"] .mpill-bloat-cyan { border-color: #5eead4; }
 html[data-theme="light"] .mpill-bloat-warn { border-color: #fcd34d; }
@@ -1427,7 +1429,7 @@ html[data-theme="light"] .card-acc-chev { background: #f1f5f9; border-color: #cb
 html[data-theme="light"] details.card-acc[open] .card-acc-chev { color: #0284c7; border-color: #7dd3fc; }
 html[data-theme="light"] .live-telemetry-card { background: linear-gradient(180deg, #ffffff, #f8fafc); border-color: #7dd3fc; }
 html[data-theme="light"] .lt-big-val { color: #0f172a; }
-html[data-theme="light"] .lt-wave-box { background: #f8fafc; border-color: #cbd5e1; }
+html[data-theme="light"] .lt-wave-box { background: #eef3f9; border-color: rgba(15, 23, 42, 0.22); }
 html[data-theme="light"] .lt-phase-pill { background: #e0f2fe; border-color: #7dd3fc; color: #0369a1; }
 html[data-theme="light"] .lt-phase-pill.phase-up { background: #d1fae5; border-color: #6ee7b7; color: #047857; }
 html[data-theme="light"] .lt-phase-pill.phase-ping { background: #ede9fe; border-color: #c4b5fd; color: #6d28d9; }
