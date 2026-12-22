@@ -305,22 +305,30 @@ window.NetPulseAnalyzer = (function () {
     const dos = [];
     const donts = [];
 
-    // Wi-Fi band & signal rules
+    // Wi-Fi band & signal rules (plain-language + exact steps)
     if (sys.wifi && sys.wifi.connected) {
       if (/2\.4/i.test(sys.wifi.band || '')) {
         dos.push({
           priority: 'high',
-          title: es ? 'Cambia esta PC/Laptop de 2.4 GHz a 5 GHz' : 'Move this PC/Laptop from 2.4 GHz to 5 GHz',
-          desc: es ? `Actualmente estás conectado en 2.4 GHz (${sys.wifi.rxMbps} Mbps PHY), banda lenta y congestionada ideal solo para IoT.` : `Currently connected on 2.4 GHz (${sys.wifi.rxMbps} Mbps PHY), which is slow and congested.`,
-          action: es ? 'En Windows: Administrador de Dispositivos → Adaptador Wi-Fi → Opciones Avanzadas → Preferred Band = Prefer 5GHz.' : 'On Windows: Device Manager → Wi-Fi Adapter → Advanced → Preferred Band = Prefer 5GHz.',
+          title: es ? 'Estás en el Wi-Fi lento (2.4 GHz): pásate a 5 GHz' : 'You are on the slow Wi-Fi band (2.4 GHz): switch to 5 GHz',
+          desc: es
+            ? `Tu equipo está usando la banda 2.4 GHz (${sys.wifi.rxMbps} Mbps), que es la más lenta y congestionada (mejor dejarla solo para bombillos, cámaras y electrodomésticos). La banda 5 GHz es mucho más rápida y estable.`
+            : `Your device is using 2.4 GHz (${sys.wifi.rxMbps} Mbps), the slowest and most crowded band (best left for smart bulbs and appliances). 5 GHz is much faster and smoother.`,
+          action: es
+            ? 'Paso a paso: si ves una red Wi-Fi con "5G" al final, conéctate a esa. Si usas 1 solo nombre Wi-Fi en Windows: clic derecho en Inicio → Administrador de Dispositivos → Adaptadores de red → tu Wi-Fi → Propiedades → Opciones avanzadas → Preferred Band = Prefer 5GHz.'
+            : 'Steps: if you see a Wi-Fi name ending in "5G", connect to it. If you use one unified SSID on Windows: right-click Start → Device Manager → Network Adapters → Wi-Fi → Properties → Advanced → Preferred Band = Prefer 5GHz.',
         });
       }
       if ((sys.wifi.signalPct || 100) < 68) {
         dos.push({
           priority: 'high',
-          title: es ? 'Mejora la señal Wi-Fi (actualmente débil)' : 'Improve Weak Wi-Fi Signal',
-          desc: es ? `Señal medida: ${sys.wifi.signalPct}% (~${sys.wifi.estRssi} dBm). Por debajo de -70 dBm la velocidad cae drásticamente y aumentan retransmisiones.` : `Measured signal: ${sys.wifi.signalPct}% (~${sys.wifi.estRssi} dBm). Below -70 dBm speed drops sharply and retries spike.`,
-          action: es ? 'Acerca el nodo Mesh a mitad de camino (no dentro del cuarto muerto) o conecta el nodo por cable Ethernet.' : 'Move the Mesh node halfway between main router and dead zone, or wire it with Ethernet.',
+          title: es ? 'La señal Wi-Fi llega débil aquí' : 'Wi-Fi signal is weak in this spot',
+          desc: es
+            ? `La señal aquí es ${sys.wifi.signalPct}% (~${sys.wifi.estRssi} dBm). Cuando baja de 65%, las paredes frenan la velocidad y el internet se siente inestable aunque tu plan sea rápido.`
+            : `Signal here is ${sys.wifi.signalPct}% (~${sys.wifi.estRssi} dBm). Below 65%, walls cut your speed and make video calls stutter even on a fast plan.`,
+          action: es
+            ? 'Paso a paso: 1) Saca el router de gabinetes o detrás del TV y colócalo alto y a la vista. 2) Si tienes Mesh, pon el nodo secundario a mitad de camino entre el router principal y este cuarto (no dentro del cuarto sin señal), o conéctalo por cable Ethernet.'
+            : 'Steps: 1) Move the router out of cabinets or behind TVs to an open, elevated spot. 2) If you have Mesh, place the satellite node halfway between the main router and this room (not inside the dead zone), or wire it with Ethernet.',
         });
       }
     }
@@ -342,21 +350,29 @@ window.NetPulseAnalyzer = (function () {
       }
     }
 
-    // MTU / IPv6 rules
+    // MTU / IPv6 rules (plain-language + exact steps)
     if (mtu.ipv6Status === 'broken') {
       dos.push({
         priority: 'high',
-        title: es ? 'Corrige o desactiva IPv6 roto (Causa pausas en apps y webs)' : 'Fix or Disable Broken IPv6 (Causes random stalls)',
-        desc: es ? 'Tu red asigna direcciones IPv6 pero el tráfico HTTPS por IPv6 falla o expira. Esto hace que navegadores y celulares esperen timeouts antes de caer a IPv4.' : 'Your LAN hands out IPv6 addresses but IPv6 HTTPS fails/times out, forcing browsers and phones to stall before falling back to IPv4.',
-        action: es ? 'Desactiva IPv6 en el router (o corrige Prefix Delegation / Passthrough si tu ISP lo soporta nativamente).' : 'Disable IPv6 on the router (or fix Prefix Delegation / Passthrough if your ISP natively supports it).',
+        title: es ? 'IPv6 mal configurado: causa pausas de 5–10 seg al abrir apps' : 'Broken IPv6: causes 5–10s pauses when opening apps',
+        desc: es
+          ? 'Tu router intenta usar direcciones IPv6 modernas pero no tiene salida real a Internet por esa vía. Por eso tu celular o navegador se queda "pensando" varios segundos antes de cargar una página.'
+          : 'Your router hands out modern IPv6 addresses that cannot reach the internet, making phones and browsers pause for several seconds before loading pages.',
+        action: es
+          ? 'Paso a paso: entra al panel de tu router → busca "IPv6" → cámbialo a "Passthrough" (si usas 5G Home) o apágalo ("Disabled") → Guardar. Las páginas abrirán al instante.'
+          : 'Steps: open router settings → find "IPv6" → switch to "Passthrough" (on 5G Home) or turn it "Disabled" → Save. Pages will load right away.',
       });
     }
     if (mtu.mtuMismatch) {
       dos.push({
         priority: 'med',
-        title: es ? `Ajusta el MTU del router WAN a ${mtu.maxPassingMtu}` : `Match Router WAN MTU to ${mtu.maxPassingMtu}`,
-        desc: es ? `El MTU máximo sin fragmentar hacia Internet es ${mtu.maxPassingMtu} (menor que 1500, típico en 5G FWA / 464XLAT o PPPoE).` : `Maximum non-fragmented Path MTU is ${mtu.maxPassingMtu} (below 1500, typical of 5G FWA / 464XLAT or PPPoE).`,
-        action: es ? `Configura WAN MTU = ${mtu.maxPassingMtu} en tu router para evitar fragmentación silenciosa y problemas en VPN/videollamadas.` : `Set WAN MTU = ${mtu.maxPassingMtu} on your router to eliminate silent fragmentation and VPN/call stalls.`,
+        title: es ? `Ajusta el tamaño de paquetes (MTU) a ${mtu.maxPassingMtu}` : `Set packet size (MTU) to ${mtu.maxPassingMtu}`,
+        desc: es
+          ? `Tu proveedor acepta paquetes de hasta ${mtu.maxPassingMtu} bytes (menor al estándar 1500, muy común en 5G Home y algunas fibras). Si el router manda paquetes más grandes, algunas apps, VPNs o páginas cargan a medias.`
+          : `Your ISP supports packets up to ${mtu.maxPassingMtu} bytes (below the default 1500, common on 5G Home and PPPoE). Larger packets get split or dropped, stalling some apps and VPNs.`,
+        action: es
+          ? `Paso a paso: entra al panel de tu router → WAN / Internet → busca "MTU" → escribe ${mtu.maxPassingMtu} → Aplicar.`
+          : `Steps: open router settings → WAN / Internet → find "MTU" → enter ${mtu.maxPassingMtu} → Apply.`,
       });
     }
 
@@ -384,9 +400,13 @@ window.NetPulseAnalyzer = (function () {
     if (stationaryCount >= 3) {
       dos.push({
         priority: 'low',
-        title: es ? `Ancla ${stationaryCount} dispositivos fijos detectados al nodo más cercano` : `Bind ${stationaryCount} Stationary Devices to Nearest Mesh Node`,
-        desc: es ? 'Detectamos TVs, parlantes, hubs o streaming fijos. En sistemas Mesh pueden saltar al nodo equivocado tras un reinicio.' : 'Detected stationary TVs, speakers, hubs, or streamers. In Mesh networks they can roam to a distant node after reboots.',
-        action: es ? 'Usa "Bind to Node" solo en equipos que nunca se mueven (TVs, Sonos, Shield, Hubs). Nunca hagas bind a celulares o laptops.' : 'Use "Bind to Node" only on devices that never move (TVs, Sonos, Shield, Hubs). Never bind phones or laptops.',
+        title: es ? `Fija ${stationaryCount} equipos que no se mueven a su nodo más cercano` : `Lock ${stationaryCount} stationary devices to their nearest node`,
+        desc: es
+          ? 'Detectamos TVs, parlantes o dispositivos fijos. Cuando hay un corte de luz o reinicio, a veces se conectan al router lejano y se vuelven lentos.'
+          : 'Detected stationary TVs, speakers, or hubs. After a reboot they can accidentally connect to a faraway node and become slow.',
+        action: es
+          ? 'Paso a paso: abre la app de tu Mesh (ASUS, Deco, Eero, etc.) → toca cada TV/parlante/PC fija → activa "Bind / Fijar al nodo más cercano". Nunca lo actives en celulares ni laptops.'
+          : 'Steps: open your Mesh app (ASUS, Deco, Eero, etc.) → tap each TV/speaker/desktop → enable "Bind / Lock to nearest node". Never do this on phones or laptops.',
       });
     }
 
@@ -394,9 +414,11 @@ window.NetPulseAnalyzer = (function () {
     if (roi.status === 'overpaying') {
       dos.push({
         priority: 'med',
-        title: es ? `Evalúa bajar a un plan de ${roi.idealTier}–500 Mbps (ahorro ~$${roi.estMonthlySavings}/mes)` : `Consider Right-Sizing to ${roi.idealTier}–500 Mbps (save ~$${roi.estMonthlySavings}/mo)`,
+        title: es ? `Podrías ahorrar ~$${roi.estMonthlySavings}/mes bajando a un plan de ${roi.idealTier}–500 Mbps` : `You could save ~$${roi.estMonthlySavings}/mo on a ${roi.idealTier}–500 Mbps plan`,
         desc: roi.explanation,
-        action: es ? 'Verifica primero que el plan menor mantenga buena velocidad de subida (mínimo 25–50 Mbps).' : 'Verify the lower tier keeps sufficient upload speed (at least 25–50 Mbps).',
+        action: es
+          ? 'Paso a paso: antes de cambiar de plan, confirma con tu proveedor que el plan más económico conserve al menos 25–50 Mbps de subida (para videollamadas y cámaras).'
+          : 'Steps: before downgrading, confirm with your ISP that the cheaper plan still includes at least 25–50 Mbps upload (for video calls and cameras).',
       });
     }
 
@@ -405,17 +427,25 @@ window.NetPulseAnalyzer = (function () {
       if ((ssh.radarHits || 0) > 0) {
         dos.push({
           priority: 'high',
-          title: es ? 'Cambia el canal 5 GHz fuera de DFS (Radar detectado)' : 'Move 5 GHz off DFS Channels (Radar Hits Detected)',
-          desc: es ? `Se detectaron ${ssh.radarHits} eventos de radar/DFS en el log del router, causando caídas momentáneas de 5 GHz.` : `Detected ${ssh.radarHits} radar/DFS events in router syslog causing 5 GHz dropouts.`,
-          action: es ? 'Fija 5 GHz-2 en canal UNII-3 no-DFS (149/80) y desactiva Auto DFS.' : 'Pin 5 GHz-2 to non-DFS UNII-3 (149/80) and disable Auto DFS.',
+          title: es ? 'Tu Wi-Fi 5 GHz sufre cortes por radar (canales DFS)' : 'Your 5 GHz Wi-Fi is dropping due to radar (DFS channels)',
+          desc: es
+            ? `El router registró ${ssh.radarHits} alertas de radar. Cuando pasa esto, el router apaga 5 GHz temporalmente y desconecta tus equipos.`
+            : `Your router logged ${ssh.radarHits} radar alerts, forcing it to temporarily drop 5 GHz devices.`,
+          action: es
+            ? 'Paso a paso: en tu router → Wireless → 5 GHz → desactiva "Auto DFS" y elige un canal fijo limpio (36, 44 o 149) → Aplicar.'
+            : 'Steps: in router → Wireless → 5 GHz → turn off "Auto DFS" and pick a fixed clean channel (36, 44, or 149) → Apply.',
         });
       }
       if (ssh.nvram.misc_http_x === '1') {
         dos.push({
           priority: 'high',
-          title: es ? 'Desactiva acceso web remoto (WAN) del router inmediatamente' : 'Disable Router Remote WAN Web Access Immediately',
-          desc: es ? 'El panel administrativo está expuesto hacia Internet (misc_http_x=1).' : 'Admin panel is exposed to the public Internet (misc_http_x=1).',
-          action: es ? 'Aplica el preset de endurecimiento de seguridad o desactiva "Enable Web Access from WAN".' : 'Apply the Security Harden preset or turn off "Enable Web Access from WAN".',
+          title: es ? 'Seguridad: desactiva el acceso remoto al router desde Internet' : 'Security: turn off remote Internet access to your router',
+          desc: es
+            ? 'La página de administración de tu router está abierta al público desde Internet, lo cual es un riesgo de seguridad.'
+            : 'Your router admin page is reachable from the public Internet, which is a security risk.',
+          action: es
+            ? 'Paso a paso: en tu router → Administración → Sistema → apaga "Enable Web Access from WAN" → Aplicar.'
+            : 'Steps: in router → Administration → System → turn OFF "Enable Web Access from WAN" → Apply.',
         });
       }
     }
@@ -423,9 +453,13 @@ window.NetPulseAnalyzer = (function () {
     if (dos.length === 0) {
       dos.push({
         priority: 'low',
-        title: es ? 'Mantén tu configuración actual y guarda un Snapshot base' : 'Keep Current Setup & Save a Baseline Snapshot',
-        desc: es ? 'No se detectaron cuellos de botella críticos en este escaneo. Guarda un archivo JSON para comparar en futuras visitas.' : 'No critical bottlenecks found in this scan. Save a JSON snapshot to compare in future checkups.',
-        action: es ? 'Haz clic en "Guardar Snapshot JSON" arriba.' : 'Click "Save JSON Snapshot" in the top bar.',
+        title: es ? 'Tu red se ve muy bien — guarda esta prueba como referencia' : 'Your network looks healthy — save this test as a baseline',
+        desc: es
+          ? 'No detectamos problemas críticos en este escaneo. Guardar una copia te permite comparar si algún día cambia algo.'
+          : 'No critical bottlenecks found in this scan. Saving a snapshot lets you compare Before vs After anytime.',
+        action: es
+          ? 'Paso a paso: ve a Avanzado → Imprimir PDF y Comparar → Guardar JSON.'
+          : 'Steps: go to Advanced → Print PDF & Compare → Save JSON.',
       });
     }
 
