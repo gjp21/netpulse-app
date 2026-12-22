@@ -26,6 +26,7 @@
     profile: {
       planDown: 500, planUp: 50, ispType: 'fiber', monthlyCost: 75,
       people: 3, streams4k: 2, videoCalls: 1, gamers: 1, smartDevices: 18, walls: 'concrete',
+      routerModel: '', ispModem: '',
     },
   };
 
@@ -100,7 +101,7 @@
 
   function syncProfileInputs() {
     const p = state.profile;
-    const map = { inPlanDown: p.planDown, inPlanUp: p.planUp, inIspType: p.ispType, inCost: p.monthlyCost, inPeople: p.people, inStreams: p.streams4k, inCalls: p.videoCalls, inGamers: p.gamers, inSmart: p.smartDevices };
+    const map = { inPlanDown: p.planDown, inPlanUp: p.planUp, inIspType: p.ispType, inCost: p.monthlyCost, inPeople: p.people, inStreams: p.streams4k, inCalls: p.videoCalls, inGamers: p.gamers, inSmart: p.smartDevices, inRouterModel: p.routerModel || '', inIspModem: p.ispModem || '' };
     Object.entries(map).forEach(([id, val]) => { if ($(id)) $(id).value = val; });
     document.querySelectorAll('#planTierBar .seg-btn').forEach((c) => c.classList.toggle('active', Number(c.getAttribute('data-plan')) === Number(p.planDown)));
     document.querySelectorAll('#wallTypeBar .seg-btn').forEach((c) => c.classList.toggle('active', c.getAttribute('data-wall') === p.walls));
@@ -483,7 +484,7 @@
         <div style="font-size:11.5px;color:var(--text-dim);">${g.s} · ${g.w}</div>
       </div>`).join('');
 
-    // Sleek Semantic-Dot Tip Cards
+    // Sleek Semantic-Dot Tip Cards + Pro Engineering Playbook
     $('doList').innerHTML = analysis.dos.map((d) => {
       const cls = d.priority === 'high' ? 'dot-bad' : (d.priority === 'med' ? 'dot-warn' : 'dot-info');
       return `
@@ -492,6 +493,12 @@
           <div class="tip-body">${d.desc}<div class="tip-action">${d.action}</div></div>
         </details>`;
     }).join('');
+
+    $('proPlaybookList').innerHTML = (analysis.proPlaybook || []).map((p) => `
+      <details class="tip-card">
+        <summary><span class="tip-title-wrap"><span class="pill info">${p.tag}</span><span>${p.title}</span></span></summary>
+        <div class="tip-body" style="white-space:pre-line;padding-left:18px;">${p.body}</div>
+      </details>`).join('');
 
     $('dontList').innerHTML = analysis.donts.map((d) => `
       <details class="tip-card">
@@ -655,7 +662,7 @@
       });
     });
 
-    const roiMap = { inPlanDown: 'planDown', inPlanUp: 'planUp', inIspType: 'ispType', inCost: 'monthlyCost', inPeople: 'people', inStreams: 'streams4k', inCalls: 'videoCalls', inGamers: 'gamers', inSmart: 'smartDevices' };
+    const roiMap = { inPlanDown: 'planDown', inPlanUp: 'planUp', inIspType: 'ispType', inCost: 'monthlyCost', inPeople: 'people', inStreams: 'streams4k', inCalls: 'videoCalls', inGamers: 'gamers', inSmart: 'smartDevices', inRouterModel: 'routerModel', inIspModem: 'ispModem' };
     Object.entries(roiMap).forEach(([id, key]) => {
       $(id).addEventListener('input', (e) => {
         state.profile[key] = e.target.value;

@@ -436,6 +436,56 @@ window.NetPulseAnalyzer = (function () {
 
     const wifiAdvisor = analyzeWifiUpgrade(state, roi, lang);
 
+    // Pro Engineering Playbook (collapsed tap-to-drill modules covering every real optimization lever)
+    const routerModel = (profile.routerModel || '').trim();
+    const ispModem = (profile.ispModem || '').trim();
+    const is5g = roi.ispType === '5g' || /t-mobile|g4se|nokia|arcadyan|verizon/i.test(ispModem);
+
+    const proPlaybook = [
+      {
+        id: 'dbm',
+        tag: 'dBm',
+        title: es ? 'Escala de Decibeles (dBm) y Ubicación de Nodos Mesh' : 'Signal Strength (dBm) Scale & Mesh Node Placement',
+        body: es
+          ? '• -30 a -55 dBm: Excelente (máxima velocidad Wi-Fi 6/7).\n• -56 a -65 dBm: Muy buena — rango ideal para el enlace (backhaul) entre nodos Mesh.\n• -66 a -72 dBm: Aceptable — límite recomendado para Roaming Assistant en 5 GHz (-70 dBm).\n• Menos de -75 dBm: Señal débil — sube retransmisiones, cae velocidad y da lag.\n\nRegla de oro: nunca pongas un nodo Mesh dentro del cuarto sin señal; colócalo a mitad de camino donde reciba al menos -62 dBm del router principal (o conéctalo por cable Ethernet).'
+          : '• -30 to -55 dBm: Excellent (peak Wi-Fi 6/7 modulation).\n• -56 to -65 dBm: Very good — sweet spot for Mesh wireless backhaul.\n• -66 to -72 dBm: Fair — recommended 5 GHz Roaming Assistant threshold (-70 dBm).\n• Below -75 dBm: Weak — high retries, speed collapse, and jitter.\n\nGolden rule: place Mesh nodes halfway between the main router and dead zone where backhaul stays better than -62 dBm (or wire Ethernet).',
+      },
+      {
+        id: 'bands',
+        tag: 'RF',
+        title: es ? 'Bandas, Frecuencias, Canales, DFS y Congestión' : 'Bands, Frequencies, Channel Width, DFS & Congestion',
+        body: es
+          ? '• 2.4 GHz (IoT y electrodomésticos): fija ancho en 20 MHz, canal limpio 1, 6 u 11, DTIM = 3, Airtime Fairness = OFF y Roaming Assistant = OFF.\n• 5 GHz-1 (celulares/laptops/TVs): 80 MHz (evita 160 MHz si hay vecinos o radar), Roaming Assistant = -70 dBm.\n• 5 GHz-2 (Backhaul Mesh Tri-Band): fija canal UNII-3 sin DFS (ej. 149/80 MHz) y desactiva Auto-DFS para evitar cortes de 60 seg por radar.\n• Conflictos físicos: apaga el Wi-Fi interno del módem del ISP para evitar doble red co-canal, y cambia puertos USB del router a USB 2.0 si interfieren con 2.4 GHz.'
+          : '• 2.4 GHz (IoT & appliances): pin 20 MHz width, non-overlapping channel 1/6/11, DTIM = 3, Airtime Fairness = OFF, Roaming Assistant = OFF.\n• 5 GHz-1 (phones/laptops/TVs): 80 MHz (avoid 160 MHz in crowded RF/radar areas), Roaming Assistant = -70 dBm.\n• 5 GHz-2 (Tri-Band Mesh Backhaul): pin non-DFS UNII-3 (e.g. 149/80 MHz) & disable Auto-DFS to stop 60-second radar drops.\n• RF conflicts: disable ISP gateway Wi-Fi to avoid co-channel overlap, and set router USB mode to USB 2.0 if 2.4 GHz suffers interference.',
+      },
+      {
+        id: 'clients',
+        tag: 'Bind / PC',
+        title: es ? 'Bind de Equipos Fijos y Forzar 5 GHz / Wi-Fi 6 en PCs' : 'Stationary Device Binding & Forcing 5 GHz / Wi-Fi 6 on PCs',
+        body: es
+          ? '• SÍ hacer Bind al nodo más cercano: TVs (Samsung/LG), Sonos (Soundbar/Sub/Ikea), Philips Hue Bridge/Sync, NVIDIA Shield, Apple TV, Google Nest Hub, consolas y desktops.\n• NUNCA hacer Bind a: celulares, tablets ni laptops (deben hacer roaming libre).\n• Windows (Intel AX200/AX210/BE200): Administrador de Dispositivos → Adaptador Wi-Fi → Propiedades → Opciones Avanzadas → Preferred Band = Prefer 5GHz, Wireless Mode = 802.11ax (Wi-Fi 6), y en desktops fijos Roaming Aggressiveness = 2. Medium-Low.\n• Cuidado en ASUS con Smart Connect: nunca apagues Wi-Fi 6 (wl0_11ax) en 2.4 GHz si Smart Connect está activo o apagará Wi-Fi 6 en 5 GHz también.'
+          : '• DO Bind stationary gear to nearest node: Smart TVs, Sonos, Philips Hue Bridge/Sync, NVIDIA Shield, Apple TV, Nest Hubs, consoles, desktops.\n• NEVER Bind mobile gear: phones, tablets, or laptops.\n• Windows (Intel AX200/AX210/BE200): Device Manager → Wi-Fi Adapter → Advanced → Preferred Band = Prefer 5GHz, Wireless Mode = 802.11ax (Wi-Fi 6), and Roaming Aggressiveness = 2. Medium-Low on desktops.\n• ASUS Smart Connect warning: never disable 802.11ax on 2.4 GHz while Smart Connect is ON, or it silently disables Wi-Fi 6 on 5 GHz too.',
+      },
+      {
+        id: 'isp_apps',
+        tag: 'ISP / Router',
+        title: es
+          ? `Apps de Proveedores y Ajustes de Módem${routerModel || ispModem ? ` (${[routerModel, ispModem].filter(Boolean).join(' + ')})` : ''}`
+          : `ISP & Router Companion Apps${routerModel || ispModem ? ` (${[routerModel, ispModem].filter(Boolean).join(' + ')})` : ''}`,
+        body: es
+          ? `${is5g ? '• T-Mobile 5G (TMO-G4SE / Nokia): usa la app HINT Control (iOS/Android) para ver métricas de torre (banda n41 100 MHz, RSRP > -90 dBm, SINR > 15 dB), apagar el Wi-Fi del gateway, y en tu router fijar MTU 1420 + IPv6 OFF (si no hay DHCPv6-PD) + Adaptive QoS OFF.\n' : '• Fibra / Cable (Claro, Liberty, AT&T, Xfinity, Spectrum): abre la app o panel del módem para activar Bridge / IP Passthrough, apagar su Wi-Fi interno y probar cable directo al módem.\n'}• Apps de Routers recomendadas: ASUS Router (AiMesh Bind / QoS / canales), TP-Link Deco, Eero, UniFi Network, Netgear Orbi.\n• Regla de oro para VPN: una VPN en celular/PC cifra el tráfico y suma latencia; desactívala durante pruebas de velocidad para medir tu red real.`
+          : `${is5g ? '• T-Mobile 5G (TMO-G4SE / Nokia): use HINT Control app (iOS/Android) to inspect tower metrics (n41 100 MHz, RSRP > -90 dBm, SINR > 15 dB), disable gateway Wi-Fi, and set router WAN MTU 1420 + IPv6 OFF (unless DHCPv6-PD works) + Adaptive QoS OFF.\n' : '• Fiber / Cable (AT&T, Xfinity, Spectrum, etc.): use ISP app/portal to enable Bridge / IP Passthrough, turn off ISP Wi-Fi, and test wired directly at the modem.\n'}• Router Apps: ASUS Router (AiMesh Bind / channels), TP-Link Deco, Eero, UniFi Network, Orbi.\n• VPN tip: disable device VPNs during speedtests to measure true baseline throughput and latency.`,
+      },
+      {
+        id: 'measure',
+        tag: 'Antes / Después',
+        title: es ? 'Cómo Aplicar y Medir Cambios (Manual vs IA / SSH / MCP)' : 'How to Apply & Measure Changes (Manual vs AI / SSH / MCP)',
+        body: es
+          ? '1. Medición Base (ANTES): corre INICIAR + mide 2–3 cuartos en Cuartos, y guarda el archivo base en Avanzado → Guardar JSON.\n2. Respaldo: haz backup de tu router antes de tocar ajustes (o backup NVRAM automático por SSH).\n3. Aplicar cambios (2 caminos):\n   • Manual: aplica 1 grupo de cambios a la vez desde la app/web de tu router (DNS → MTU/IPv6 → Canales → Bind).\n   • Con IA / SSH / MCP: ve a Avanzado → Exportar para IA (.md) (incluye tu modelo de router y todas las métricas) y súbelo a Antigravity (que puede auditar/aplicar vía SSH o MCP con confirmación), ChatGPT, Gemini o Claude para recibir comandos exactos de tu modelo.\n4. Verificar impacto (DESPUÉS): vuelve a correr INICIAR + Cuartos y carga el archivo inicial en Avanzado → Comparar JSON para confirmar la mejora real en Mbps, Ping, Bufferbloat y Puntaje.'
+          : '1. Baseline (BEFORE): run START + test 2–3 key rooms in Rooms, then save your baseline in Advanced → Save JSON.\n2. Backup: back up router settings first (or automatic NVRAM backup via SSH).\n3. Apply changes (2 paths):\n   • Manual: apply one change group at a time in your router web/app UI (DNS → MTU/IPv6 → Channels → Bind).\n   • AI / SSH / MCP Assisted: open Advanced → Export for AI (.md) (includes your router model + telemetry) and feed it to Antigravity (SSH/MCP with confirmation), ChatGPT, Gemini, or Claude for exact model-specific steps.\n4. Verify gains (AFTER): re-run START + Rooms and load your baseline in Advanced → Compare JSON to prove real gains in Mbps, Ping, Bufferbloat, and Score.',
+      },
+    ];
+
     return {
       overall,
       grade: letterGrade(overall),
@@ -444,6 +494,7 @@ window.NetPulseAnalyzer = (function () {
       wifiAdvisor,
       dos,
       donts,
+      proPlaybook,
     };
   }
 

@@ -103,13 +103,16 @@ ${analysis.categories.map((c) => `| ${c.id.toUpperCase()} | **${c.score}/100** |
 - **Bufferbloat Delta / Grade:** +${spd.bufferbloatDeltaMs ?? 'N/A'} ms (**${spd.bufferbloatGrade || 'N/A'}**)
 ${spd.comparison ? '\n### Multi-Provider Comparison\n' + spd.comparison.map((c) => `- **${c.name} (${c.colo || ''}):** ${c.down} ↓ / ${c.up} ↑ Mbps | Ping ${c.ping} ms | Bloat ${c.bloat}`).join('\n') : ''}
 
-## 3. ISP Plan Efficiency & Household ROI Profile
+## 3. ISP Plan Efficiency, Hardware & Household ROI Profile
 - **Paid Plan:** ${roi.planDown} Mbps Down / ${roi.planUp} Mbps Up ($${roi.cost}/mo, Technology: ${roi.ispType})
+- **Router / Mesh Model:** ${profile.routerModel || 'Not specified (ask user or infer from OUI/SSH)'}
+- **ISP Modem / Gateway:** ${profile.ispModem || 'Not specified'}
 - **Household Profile:** ${profile.people} people, ${profile.streams4k} 4K TVs, ${profile.videoCalls} video calls, ${profile.gamers} gamers, ${profile.smartDevices} smart-home devices, walls: **${roi.walls}**
 - **Estimated Peak Household Need:** ~${roi.neededDown} Mbps Down / ~${roi.neededUp} Mbps Up
 - **Measured Plan Utilization:** ${roi.utilDownPct ?? 'N/A'}% Down / ${roi.utilUpPct ?? 'N/A'}% Up
 - **Verdict:** **${roi.headline}**
   - ${roi.explanation}
+- **Execution Mode Note for AI:** Provide BOTH (a) step-by-step manual UI instructions tailored to the router/ISP modem above (including companion apps like HINT Control / ASUS Router / Deco / UniFi if applicable) AND (b) safe CLI/SSH/MCP automation commands (with pre-change backup + rollback + Before/After verification checklist) if the router supports SSH/API.
 
 ## 4. Local Wi-Fi & Gateway Telemetry
 - **Gateway IP / Ping:** ${sys.gateway || 'N/A'} (${sys.gatewayPing ? `${sys.gatewayPing.avg} ms avg, ${sys.gatewayPing.loss}% loss` : 'N/A'})
