@@ -264,7 +264,7 @@
 
   function setControlsLocked(locked) {
     $('providerDrawer').classList.toggle('locked', locked);
-    document.querySelectorAll('#providerDrawer .rail-opt, #planTierBar .seg-btn, #wallTypeBar .seg-btn, #btnRunWalk, #btnQuickRescan').forEach((el) => {
+    document.querySelectorAll('#providerDrawer .rail-opt, #planTierBar .seg-btn, #wallTypeBar .seg-btn, #btnRunWalk').forEach((el) => {
       el.disabled = locked;
     });
     document.querySelectorAll('#view-plan input, #view-plan select').forEach((el) => {
@@ -576,12 +576,24 @@
     }).join('');
 
     const sp = state.speed;
+    const scorePill = $('summaryScorePill');
+    const scoreCls = analysis.overall >= 80 ? 'ok' : (analysis.overall >= 60 ? 'warn' : 'bad');
+    scorePill.className = `pill pill-ico ${scoreCls}`;
+    scorePill.innerHTML = `${ICONS.award}<span>${analysis.overall}/100 · ${analysis.grade}</span>`;
+
     if (sp) {
       const pKey = sp.provider || 'cloudflare';
       const ts = sp.timestamp ? new Date(sp.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
-      $('speedProviderBadge').innerHTML = `${providerIconSvg(pKey)}<span>${sp.providerLabel || 'Cloudflare Speed'}${sp.serverColo ? ' · ' + sp.serverColo : ''}${ts ? ' · ' + ts : ''}</span><span class="pill info" style="margin-left:4px;">${es ? 'Más reciente' : 'Latest'}</span>`;
+      $('speedProviderBadge').innerHTML = `${providerIconSvg(pKey)}<span>${sp.providerLabel || 'Cloudflare Speed'}${sp.serverColo ? ' · ' + sp.serverColo : ''}${ts ? ' · ' + ts : ''}</span>`;
+      $('summaryQuickPills').innerHTML = `
+        <span class="mpill mpill-down"><small class="mpill-lbl">${ICONS.down}<span>Down</span></small><span>${sp.downloadMbps} Mbps</span></span>
+        <span class="mpill mpill-up"><small class="mpill-lbl">${ICONS.up}<span>Up</span></small><span>${sp.uploadMbps} Mbps</span></span>
+        <span class="mpill mpill-ping"><small class="mpill-lbl">${ICONS.ping}<span>Ping</span></small><span>${sp.idlePingMs ?? '-'} ms</span></span>
+        <span class="mpill ${bloatPillClass(sp.bufferbloatGrade)}"><small class="mpill-lbl">${ICONS.bloat}<span>Bloat</span></small><span>${sp.bufferbloatGrade || '-'}</span></span>
+      `;
     } else {
       $('speedProviderBadge').innerHTML = '';
+      $('summaryQuickPills').innerHTML = '';
     }
 
     // Separate color-coded metric pills inside each provider container
@@ -746,12 +758,10 @@
 
     document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => switchView(b.getAttribute('data-view'))));
     document.querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('click', () => switchView(b.getAttribute('data-jump'))));
-    $('qtScan').addEventListener('click', runFullDiagnostic);
     $('btnRunFull').addEventListener('click', () => {
       if (state.running) stopActiveRun();
       else runFullDiagnostic();
     });
-    $('btnQuickRescan').addEventListener('click', runFullDiagnostic);
     $('btnClearHistory').addEventListener('click', () => {
       state.runHistory = [];
       state.providerRuns = {};

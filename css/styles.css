@@ -323,7 +323,11 @@ svg.ico-sm { width: 15px; height: 15px; }
   border-color: rgba(52, 211, 153, 0.48);
   background: linear-gradient(180deg, rgba(16, 185, 129, 0.09), rgba(8, 12, 22, 0.88));
   box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.14), 0 10px 26px rgba(16, 185, 129, 0.12);
+  padding: 12px 15px;
 }
+.live-bar.state-done .progress-track,
+.live-bar.state-done .live-steps { display: none; }
+.live-bar.state-done .live-doing { margin-top: 6px; font-size: 12px; color: var(--text-dim); }
 .live-bar.state-stopped {
   border-color: rgba(248, 113, 113, 0.42);
   background: linear-gradient(180deg, rgba(248, 113, 113, 0.08), rgba(8, 12, 22, 0.88));
@@ -483,6 +487,38 @@ svg.ico-xs { width: 13px; height: 13px; flex-shrink: 0; }
 .quick-tile .q-badge.qb-orange { background: rgba(251, 146, 60, 0.13); border-color: rgba(251, 146, 60, 0.32); }
 .quick-tile .q-badge.qb-green { background: rgba(52, 211, 153, 0.13); border-color: rgba(52, 211, 153, 0.32); }
 .quick-tile .q-badge.qb-violet { background: rgba(167, 139, 250, 0.14); border-color: rgba(167, 139, 250, 0.34); }
+.quick-tile .q-badge.qb-pink { background: rgba(244, 114, 182, 0.14); border-color: rgba(244, 114, 182, 0.34); }
+
+/* Collapsible Executive Summary Card (compact relevant pills always visible; tap to expand full charts) */
+details.card-acc {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-xl); box-shadow: var(--shadow), var(--inset-top);
+  margin-bottom: 18px; overflow: hidden;
+  transition: border-color 0.2s ease;
+}
+details.card-acc[open] { border-color: rgba(56, 189, 248, 0.3); }
+details.card-acc > summary.card-acc-sum {
+  list-style: none; cursor: pointer; padding: 18px 20px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+details.card-acc > summary.card-acc-sum::-webkit-details-marker { display: none; }
+.sum-top-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.sum-title-col { min-width: 0; flex: 1; }
+.sum-title-col h2 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+.card-acc-chev {
+  width: 32px; height: 32px; border-radius: 10px; flex: 0 0 32px;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+  display: grid; place-items: center; color: var(--text-dim);
+  transition: transform 0.22s ease, color 0.2s ease, border-color 0.2s ease;
+}
+details.card-acc[open] .card-acc-chev {
+  transform: rotate(180deg); color: var(--accent); border-color: rgba(56, 189, 248, 0.38);
+}
+.sum-quick-pills { margin-top: 2px; }
+details.card-acc[open] .sum-quick-pills { display: none; }
+.card-acc-body {
+  padding: 0 20px 20px; border-top: 1px solid rgba(148, 163, 184, 0.09); padding-top: 18px;
+}
 .quick-tile .q-title { font-weight: 650; font-size: 13px; letter-spacing: -0.01em; }
 
 .guide-pill {

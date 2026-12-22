@@ -24,7 +24,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="css/netpulse.css?v=27" />
+  <link rel="stylesheet" href="css/netpulse.css?v=28" />
 </head>
 <body>
   <!-- Slim Modern Header -->
@@ -169,57 +169,65 @@
         </div>
       </div>
 
-      <!-- Result Summary Card -->
-      <div id="resultSummaryCard" class="card" style="display:none;">
-        <div class="card-header">
-          <div>
-            <h2 data-i18n="resHeading">Resumen de Red</h2>
-            <div id="speedProviderBadge" class="provider-result-pill"></div>
+      <!-- Collapsible Executive Result Summary Card (key score + 4 metric pills always visible; tap to expand full details) -->
+      <details id="resultSummaryCard" class="card-acc" style="display:none;">
+        <summary class="card-acc-sum">
+          <div class="sum-top-row">
+            <div class="sum-title-col">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h2 data-i18n="resHeading">Resumen de Red</h2>
+                <span id="summaryScorePill" class="pill pill-ico"></span>
+              </div>
+              <div id="speedProviderBadge" class="provider-result-pill"></div>
+            </div>
+            <span class="card-acc-chev" aria-hidden="true">
+              <svg class="ico ico-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </span>
           </div>
-          <button id="btnQuickRescan" class="icon-btn" type="button" aria-label="Re-scan">
-            <svg class="ico ico-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-          </button>
-        </div>
-        <div id="providerCompareBox" style="display:none;margin-bottom:14px;"></div>
-        <div class="summary-hero">
-          <div id="gaugeWrap"></div>
-          <div class="kpi-grid">
-            <div class="kpi kpi-down">
-              <div class="kpi-label c-cyan">
-                <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="8 12 12 16 16 12"/><line x1="12" y1="8" x2="12" y2="16"/></svg>
-                <span data-i18n="kpiDown">Descarga</span>
+          <div id="summaryQuickPills" class="metric-pills sum-quick-pills"></div>
+        </summary>
+        <div class="card-acc-body">
+          <div id="providerCompareBox" style="display:none;margin-bottom:14px;"></div>
+          <div class="summary-hero">
+            <div id="gaugeWrap"></div>
+            <div class="kpi-grid">
+              <div class="kpi kpi-down">
+                <div class="kpi-label c-cyan">
+                  <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="8 12 12 16 16 12"/><line x1="12" y1="8" x2="12" y2="16"/></svg>
+                  <span data-i18n="kpiDown">Descarga</span>
+                </div>
+                <div id="kpiDownVal" class="kpi-val c-cyan">--</div>
+                <div class="kpi-sub">Mbps</div>
               </div>
-              <div id="kpiDownVal" class="kpi-val c-cyan">--</div>
-              <div class="kpi-sub">Mbps</div>
-            </div>
-            <div class="kpi kpi-up">
-              <div class="kpi-label c-ok">
-                <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg>
-                <span data-i18n="kpiUp">Subida</span>
+              <div class="kpi kpi-up">
+                <div class="kpi-label c-ok">
+                  <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg>
+                  <span data-i18n="kpiUp">Subida</span>
+                </div>
+                <div id="kpiUpVal" class="kpi-val c-ok">--</div>
+                <div class="kpi-sub">Mbps</div>
               </div>
-              <div id="kpiUpVal" class="kpi-val c-ok">--</div>
-              <div class="kpi-sub">Mbps</div>
-            </div>
-            <div class="kpi kpi-ping">
-              <div class="kpi-label c-violet">
-                <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                <span data-i18n="kpiPing">Latencia</span>
+              <div class="kpi kpi-ping">
+                <div class="kpi-label c-violet">
+                  <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                  <span data-i18n="kpiPing">Latencia</span>
+                </div>
+                <div id="kpiPingVal" class="kpi-val c-violet">--</div>
+                <div id="kpiPingSub" class="kpi-sub">ms</div>
               </div>
-              <div id="kpiPingVal" class="kpi-val c-violet">--</div>
-              <div id="kpiPingSub" class="kpi-sub">ms</div>
-            </div>
-            <div class="kpi kpi-bloat">
-              <div class="kpi-label c-warn">
-                <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-                <span data-i18n="kpiBloat">Estabilidad</span>
+              <div class="kpi kpi-bloat">
+                <div class="kpi-label c-warn">
+                  <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                  <span data-i18n="kpiBloat">Estabilidad</span>
+                </div>
+                <div id="kpiBloatVal" class="kpi-val">--</div>
+                <div id="kpiBloatSub" class="kpi-sub">Bloat</div>
               </div>
-              <div id="kpiBloatVal" class="kpi-val">--</div>
-              <div id="kpiBloatSub" class="kpi-sub">Bloat</div>
             </div>
           </div>
+          <div id="healthPills" class="health-pills no-print"></div>
         </div>
-        <div id="healthPills" class="health-pills no-print"></div>
-      </div>
+      </details>
 
       <!-- Recent Run History (collapsed by default, compare recent tests across providers or time) -->
       <details id="accRunHistory" class="acc" style="display:none;">
@@ -244,12 +252,8 @@
         </div>
       </details>
 
-      <!-- Symmetrical 4-Tile Quick Navigation -->
+      <!-- Symmetrical 4-Tile Quick Navigation (Zero duplicate Run button — 1-tap to all 4 sections) -->
       <div class="quick-grid no-print">
-        <button class="quick-tile" id="qtScan" type="button">
-          <span class="q-badge qb-cyan"><svg class="ico" width="19" height="19" viewBox="0 0 24 24" fill="rgba(56,189,248,0.24)" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
-          <span class="q-title" data-i18n="qScan">Diagnóstico</span>
-        </button>
         <button class="quick-tile" data-jump="walk" type="button">
           <span class="q-badge qb-orange"><svg class="ico" width="19" height="19" viewBox="0 0 24 24" fill="rgba(251,146,60,0.24)" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3" fill="#0b101d"/></svg></span>
           <span class="q-title" data-i18n="qWalk">Por Cuartos</span>
@@ -261,6 +265,10 @@
         <button class="quick-tile" data-jump="tips" type="button">
           <span class="q-badge qb-violet"><svg class="ico" width="19" height="19" viewBox="0 0 24 24" fill="rgba(167,139,250,0.25)" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01" fill="none"/></svg></span>
           <span class="q-title" data-i18n="qTips">Consejos</span>
+        </button>
+        <button class="quick-tile" data-jump="more" type="button">
+          <span class="q-badge qb-pink"><svg class="ico" width="19" height="19" viewBox="0 0 24 24" fill="rgba(244,114,182,0.24)" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none"/></svg></span>
+          <span class="q-title" data-i18n="navMore">Avanzado</span>
         </button>
       </div>
     </section>
@@ -644,11 +652,11 @@
     </div>
   </div>
 
-  <script src="js/i18n.js?v=27"></script>
-  <script src="js/browser-probes.js?v=27"></script>
-  <script src="js/analyzer.js?v=27"></script>
-  <script src="js/charts.js?v=27"></script>
-  <script src="js/exporter.js?v=27"></script>
-  <script src="js/main.js?v=27"></script>
+  <script src="js/i18n.js?v=28"></script>
+  <script src="js/browser-probes.js?v=28"></script>
+  <script src="js/analyzer.js?v=28"></script>
+  <script src="js/charts.js?v=28"></script>
+  <script src="js/exporter.js?v=28"></script>
+  <script src="js/main.js?v=28"></script>
 </body>
 </html>
