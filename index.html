@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#060b16" />
+  <meta name="theme-color" content="#090a0f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="NetPulse" />
@@ -14,10 +14,12 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <!-- Slim Single-Row Header -->
+  <!-- Slim Modern Header -->
   <header class="topbar">
     <div class="brand" id="brandHome" role="button" tabindex="0">
-      <div class="brand-logo">NP</div>
+      <div class="brand-mark">
+        <svg class="ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
       <div>
         <h1>NetPulse</h1>
         <div class="brand-status"><span id="statusDot" class="status-dot"></span><span id="statusText">...</span></div>
@@ -28,141 +30,187 @@
         <button id="langEs" class="active" type="button">ES</button>
         <button id="langEn" type="button">EN</button>
       </div>
-      <button id="btnOpenGuide" class="icon-btn" type="button" title="Guide / Guía">?</button>
+      <button id="btnOpenGuide" class="icon-btn" type="button" aria-label="Guide">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </button>
     </div>
   </header>
 
-  <!-- Desktop Navigation Bar -->
+  <!-- Desktop Symmetrical Pill Navigation -->
   <nav class="desktop-nav no-print" aria-label="Main Navigation">
-    <button class="nav-item active" data-view="home" type="button">🏠 <span data-i18n="navHome">Inicio</span></button>
-    <button class="nav-item" data-view="walk" type="button">📍 <span data-i18n="navWalk">Cuartos</span></button>
-    <button class="nav-item" data-view="plan" type="button">💰 <span data-i18n="navPlan">Plan</span></button>
-    <button class="nav-item" data-view="tips" type="button">✅ <span data-i18n="navTips">Consejos</span></button>
-    <button class="nav-item" data-view="more" type="button">🧰 <span data-i18n="navMore">Avanzado</span></button>
+    <div class="desktop-nav-inner">
+      <button class="nav-item active" data-view="home" type="button">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span data-i18n="navHome">Inicio</span>
+      </button>
+      <button class="nav-item" data-view="walk" type="button">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span data-i18n="navWalk">Cuartos</span>
+      </button>
+      <button class="nav-item" data-view="plan" type="button">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span data-i18n="navPlan">Plan</span>
+      </button>
+      <button class="nav-item" data-view="tips" type="button">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <span data-i18n="navTips">Consejos</span>
+      </button>
+      <button class="nav-item" data-view="more" type="button">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        <span data-i18n="navMore">Avanzado</span>
+      </button>
+    </div>
   </nav>
 
   <main class="container">
     <section id="lanBanner" class="lan-banner no-print">
-      <div><strong>📱 LAN:</strong> <span id="lanUrlList" class="mono" style="color:var(--green);font-weight:700;"></span></div>
-      <button id="btnCopyLan" class="btn btn-sm" type="button">📋 Copy</button>
+      <div><strong>LAN:</strong> <span id="lanUrlList" class="mono" style="color:var(--green);font-weight:700;"></span></div>
+      <button id="btnCopyLan" class="btn btn-sm" type="button">Copy URL</button>
     </section>
 
     <section id="deltaBanner" class="delta-banner"></section>
 
     <!-- ======================================================
-         VIEW 1: ULTRA-CLEAN VISUAL LANDING (HOME)
+         VIEW 1: CLEAN MODERN LANDING (HOME)
          ====================================================== -->
     <section id="view-home" class="view active">
-      <div class="hero-orb-wrap" id="heroOrbSection">
-        <button id="btnRunFull" class="orb-btn" type="button">
-          <span class="orb-ico" id="orbIco">▶</span>
-          <span class="orb-label" id="orbLabel" data-i18n="orbStart">INICIAR</span>
-          <span class="orb-sub" data-i18n="orbSub">Test rápido</span>
-        </button>
-
-        <div class="hero-caption" data-i18n="heroCaption">Toca para diagnosticar tu Wi-Fi</div>
-
-        <!-- Compact 1-line Provider Pill (tap to reveal options) -->
-        <button id="btnToggleProvider" class="provider-trigger" type="button">
-          <span id="activeProviderLabel">☁️ Cloudflare</span> ▾
-        </button>
-        <div id="providerDrawer" class="provider-drawer chip-row">
-          <button class="chip active" data-provider="cloudflare" data-label="☁️ Cloudflare" type="button">☁️ Cloudflare</button>
-          <button class="chip" data-provider="mlab" data-label="🌐 M-Lab (Google)" type="button">🌐 M-Lab (Google)</button>
-          <button class="chip" data-provider="fastly" data-label="⚡ Fastly CDN" type="button">⚡ Fastly</button>
-          <button class="chip" data-provider="multi" data-label="🔀 Comparar" type="button">🔀 Comparar</button>
+      <div class="hero-stage">
+        <div class="orb-ring">
+          <button id="btnRunFull" class="orb-btn" type="button">
+            <span class="orb-ico-wrap" id="orbIco">
+              <svg class="ico" viewBox="0 0 24 24" style="fill:currentColor;stroke:none;margin-left:2px;"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            </span>
+            <span class="orb-label" id="orbLabel" data-i18n="orbStart">INICIAR</span>
+            <span class="orb-sub" data-i18n="orbSub">Test rápido</span>
+          </button>
         </div>
 
-        <!-- Minimal Live Progress Bar (only while running) -->
+        <p class="hero-caption" data-i18n="heroCaption">Analiza tu velocidad, estabilidad y Wi-Fi</p>
+
+        <!-- Compact Provider Pill + Symmetrical 4-Col Drawer -->
+        <button id="btnToggleProvider" class="provider-trigger" type="button">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span id="activeProviderLabel">Cloudflare</span>
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+
+        <div id="providerDrawer" class="provider-drawer">
+          <button class="opt-tile active" data-provider="cloudflare" data-label="Cloudflare" type="button">Cloudflare</button>
+          <button class="opt-tile" data-provider="mlab" data-label="M-Lab (Google)" type="button">M-Lab</button>
+          <button class="opt-tile" data-provider="fastly" data-label="Fastly CDN" type="button">Fastly</button>
+          <button class="opt-tile" data-provider="multi" data-label="Comparar" type="button">Comparar</button>
+        </div>
+
         <div id="liveBar" class="live-bar">
-          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:650;">
             <span id="liveDoing">...</span>
-            <span id="livePct" class="mono" style="color:var(--cyan);">0%</span>
+            <span id="livePct" class="mono" style="color:var(--accent);">0%</span>
           </div>
           <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
         </div>
       </div>
 
-      <!-- Visual Result Card (appears after scan) -->
+      <!-- Result Summary Card (appears cleanly after scan) -->
       <div id="resultSummaryCard" class="card" style="display:none;">
         <div class="card-header">
           <div>
-            <h2 data-i18n="resHeading">Tu Red</h2>
+            <h2 data-i18n="resHeading">Resumen de Red</h2>
             <div id="speedProviderBadge" class="card-sub"></div>
           </div>
-          <button id="btnQuickRescan" class="btn btn-sm" type="button">↻</button>
+          <button id="btnQuickRescan" class="icon-btn" type="button" aria-label="Re-scan">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </button>
         </div>
-        <div id="providerCompareBox" style="display:none;margin-bottom:10px;"></div>
+        <div id="providerCompareBox" style="display:none;margin-bottom:12px;"></div>
         <div class="summary-hero">
           <div id="gaugeWrap"></div>
           <div class="kpi-grid">
-            <div class="kpi"><div class="kpi-label" data-i18n="kpiDown">Bajada</div><div id="kpiDownVal" class="kpi-val c-cyan">--</div><div class="kpi-sub">Mbps</div></div>
+            <div class="kpi"><div class="kpi-label" data-i18n="kpiDown">Descarga</div><div id="kpiDownVal" class="kpi-val c-cyan">--</div><div class="kpi-sub">Mbps</div></div>
             <div class="kpi"><div class="kpi-label" data-i18n="kpiUp">Subida</div><div id="kpiUpVal" class="kpi-val c-ok">--</div><div class="kpi-sub">Mbps</div></div>
-            <div class="kpi"><div class="kpi-label" data-i18n="kpiPing">Ping</div><div id="kpiPingVal" class="kpi-val">--</div><div id="kpiPingSub" class="kpi-sub">ms</div></div>
+            <div class="kpi"><div class="kpi-label" data-i18n="kpiPing">Latencia</div><div id="kpiPingVal" class="kpi-val">--</div><div id="kpiPingSub" class="kpi-sub">ms</div></div>
             <div class="kpi"><div class="kpi-label" data-i18n="kpiBloat">Estabilidad</div><div id="kpiBloatVal" class="kpi-val">--</div><div id="kpiBloatSub" class="kpi-sub">Bloat</div></div>
           </div>
         </div>
-        <!-- Interactive Traffic-Light Drill-Down Pills -->
         <div id="healthPills" class="health-pills no-print"></div>
       </div>
 
-      <!-- Deep Technical Drill-Down (Collapsed by default) -->
+      <!-- Collapsible Technical Drill-Down -->
       <details id="accTechSummary" class="acc" style="display:none;">
-        <summary data-i18n="accTech">+ Profundizar datos técnicos (Radar, Wi-Fi, Bloat)</summary>
+        <summary><span class="sum-left"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span data-i18n="accTech">Profundizar datos técnicos</span></span></summary>
         <div class="acc-body">
-          <div class="grid-2" style="margin-bottom:10px;">
+          <div class="grid-2" style="margin-bottom:12px;">
             <div id="radarWrap"></div>
             <div id="bloatChart"></div>
           </div>
-          <div id="catGrid" class="grid-3" style="margin-bottom:10px;"></div>
-          <div id="sysSummary" style="padding-top:8px;border-top:1px solid var(--border);font-size:12px;color:var(--text-dim);"></div>
+          <div id="catGrid" class="grid-3" style="margin-bottom:12px;"></div>
+          <div id="sysSummary" style="padding-top:10px;border-top:1px solid var(--border);font-size:12px;color:var(--text-dim);"></div>
         </div>
       </details>
 
-      <!-- 4 Friendly Everyday Visual Tiles (Zero Advanced/Export Clutter) -->
+      <!-- Symmetrical 4-Tile Quick Navigation -->
       <div class="quick-grid no-print">
-        <button class="quick-tile" id="qtScan" type="button"><span class="q-ico">⚡</span><span class="q-title" data-i18n="qScan">Diagnóstico</span></button>
-        <button class="quick-tile" data-jump="walk" type="button"><span class="q-ico">📍</span><span class="q-title" data-i18n="qWalk">Por Cuartos</span></button>
-        <button class="quick-tile" data-jump="plan" type="button"><span class="q-ico">💰</span><span class="q-title" data-i18n="qPlan">Mi Plan</span></button>
-        <button class="quick-tile" data-jump="tips" type="button"><span class="q-ico">✅</span><span class="q-title" data-i18n="qTips">Consejos</span></button>
+        <button class="quick-tile" id="qtScan" type="button">
+          <span class="q-badge"><svg class="ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+          <span class="q-title" data-i18n="qScan">Diagnóstico</span>
+        </button>
+        <button class="quick-tile" data-jump="walk" type="button">
+          <span class="q-badge"><svg class="ico" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+          <span class="q-title" data-i18n="qWalk">Por Cuartos</span>
+        </button>
+        <button class="quick-tile" data-jump="plan" type="button">
+          <span class="q-badge"><svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+          <span class="q-title" data-i18n="qPlan">Mi Plan</span>
+        </button>
+        <button class="quick-tile" data-jump="tips" type="button">
+          <span class="q-badge"><svg class="ico" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
+          <span class="q-title" data-i18n="qTips">Consejos</span>
+        </button>
       </div>
 
-      <!-- Slim 1-Line Guide Trigger -->
-      <button id="btnHomeGuide" class="guide-pill no-print" type="button" data-i18n="guidePill">🧭 ¿Primera vez? Guía rápida en 10 seg ›</button>
+      <button id="btnHomeGuide" class="guide-pill no-print" type="button">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        <span data-i18n="guidePill">Guía rápida en 10 segundos</span>
+      </button>
     </section>
 
     <!-- ======================================================
-         VIEW 2: VISUAL ROOM WALK TEST
+         VIEW 2: SYMMETRICAL ROOM WALK TEST
          ====================================================== -->
     <section id="view-walk" class="view">
       <div class="card">
-        <h2 data-i18n="walkTitle" style="margin-bottom:12px;">📍 Wi-Fi por Cuartos</h2>
-        <div class="chip-row" id="roomChips">
-          <button class="chip active" data-room="Sala" type="button">🛋️ Sala</button>
-          <button class="chip" data-room="Cuarto Principal" type="button">🛏️ Cuarto</button>
-          <button class="chip" data-room="Cocina" type="button">🍳 Cocina</button>
-          <button class="chip" data-room="Oficina" type="button">💻 Oficina</button>
-          <button class="chip" data-room="Cuarto 2" type="button">🚪 Cuarto 2</button>
-          <button class="chip" data-room="Patio" type="button">🌿 Patio</button>
+        <h2 data-i18n="walkTitle" style="margin-bottom:14px;">Prueba Wi-Fi por Cuartos</h2>
+
+        <!-- Perfectly Symmetrical 3x2 Room Grid -->
+        <div class="room-grid" id="roomChips">
+          <button class="opt-tile active" data-room="Sala" type="button">Sala</button>
+          <button class="opt-tile" data-room="Cuarto Principal" type="button">Cuarto</button>
+          <button class="opt-tile" data-room="Cocina" type="button">Cocina</button>
+          <button class="opt-tile" data-room="Oficina" type="button">Oficina</button>
+          <button class="opt-tile" data-room="Cuarto 2" type="button">Cuarto 2</button>
+          <button class="opt-tile" data-room="Patio" type="button">Patio</button>
         </div>
 
-        <div style="display:flex;gap:8px;margin-bottom:10px;">
-          <button id="btnRunWalk" class="btn btn-primary" style="flex:1;" type="button" data-i18n="walkBtn">📍 Medir Cuarto</button>
-          <button id="btnClearWalk" class="btn btn-sm" type="button" data-i18n="walkClear">Limpiar</button>
+        <div class="btn-row-action" style="margin-bottom:12px;">
+          <button id="btnRunWalk" class="btn btn-primary" type="button">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span data-i18n="walkBtn">Medir Habitación</span>
+          </button>
+          <button id="btnClearWalk" class="btn btn-ghost" type="button" data-i18n="walkClear">Limpiar</button>
         </div>
+
         <div id="walkStatus" class="card-sub" style="margin-bottom:10px;"></div>
-        <div id="walkChart" style="margin-bottom:10px;"></div>
+        <div id="walkChart" style="margin-bottom:12px;"></div>
 
         <details class="acc">
-          <summary>✏️ Nombre personalizado / nota</summary>
+          <summary>Nombre personalizado / nota</summary>
           <div class="acc-body form-grid">
             <div class="field"><label>Cuarto</label><input id="inWalkRoom" value="Sala" /></div>
             <div class="field"><label>Nota</label><input id="inWalkNotes" placeholder="Opcional..." /></div>
           </div>
         </details>
 
-        <details class="acc" id="walkTableAcc" style="display:none;">
-          <summary>+ Ver tabla técnica</summary>
+        <details class="acc" id="walkTableAcc" style="display:none;margin-bottom:0;">
+          <summary>Ver tabla técnica</summary>
           <div class="acc-body table-wrap">
             <table>
               <thead><tr><th>Cuarto</th><th>Down</th><th>Up</th><th>Ping</th><th>Bloat</th></tr></thead>
@@ -174,41 +222,43 @@
     </section>
 
     <!-- ======================================================
-         VIEW 3: VISUAL PLAN ROI & WI-FI VERDICT
+         VIEW 3: SYMMETRICAL PLAN ROI & WI-FI ADVISOR
          ====================================================== -->
     <section id="view-plan" class="view">
       <div class="card">
-        <h2 data-i18n="planTitle" style="margin-bottom:12px;">💰 ¿Aprovechas tu Plan?</h2>
+        <h2 data-i18n="planTitle" style="margin-bottom:14px;">Eficiencia de tu Plan</h2>
 
-        <!-- 3 Big Visual Numbers -->
         <div class="stat-strip">
           <div class="stat-box"><small data-i18n="lblPaid">Pagas</small><strong id="statPaid" class="c-cyan">500M</strong></div>
           <div class="stat-box"><small data-i18n="lblNeed">Necesitas</small><strong id="statNeed" class="c-ok">~115M</strong></div>
           <div class="stat-box"><small data-i18n="lblGot">Recibes</small><strong id="statGot">--</strong></div>
         </div>
 
-        <!-- 1-Line Traffic-Light Verdict Badge -->
-        <div id="roiBadge" class="verdict-badge" style="margin-bottom:12px;"></div>
+        <div id="roiBadge" class="verdict-badge" style="margin-bottom:14px;"></div>
 
-        <!-- 1-Tap Plan & Wall Chips -->
-        <div class="chip-row" id="planChips">
-          <button class="chip" data-plan="100" data-up="20" type="button">100M</button>
-          <button class="chip" data-plan="300" data-up="30" type="button">300M</button>
-          <button class="chip active" data-plan="500" data-up="50" type="button">500M</button>
-          <button class="chip" data-plan="1000" data-up="100" type="button">1 Gbps</button>
-          <button class="chip active" data-wall="concrete" type="button">🧱 Hormigón</button>
-          <button class="chip" data-wall="drywall" type="button">🪵 Drywall</button>
+        <!-- Symmetrical 4-Column Speed Tier Segmented Bar -->
+        <div class="seg-ctrl seg-ctrl-4" id="planTierBar" style="margin-bottom:10px;">
+          <button class="seg-btn" data-plan="100" data-up="20" type="button">100M</button>
+          <button class="seg-btn" data-plan="300" data-up="30" type="button">300M</button>
+          <button class="seg-btn active" data-plan="500" data-up="50" type="button">500M</button>
+          <button class="seg-btn" data-plan="1000" data-up="100" type="button">1 Gbps</button>
         </div>
 
-        <div id="roiChart" style="margin-bottom:10px;"></div>
+        <!-- Symmetrical 2-Column Wall Material Segmented Bar -->
+        <div class="seg-ctrl seg-ctrl-2" id="wallTypeBar" style="margin-bottom:14px;">
+          <button class="seg-btn active" data-wall="concrete" type="button">Hormigón / Bloque</button>
+          <button class="seg-btn" data-wall="drywall" type="button">Drywall / Madera</button>
+        </div>
+
+        <div id="roiChart" style="margin-bottom:12px;"></div>
 
         <details class="acc">
-          <summary data-i18n="accWhyRoi">+ Ver explicación detallada</summary>
+          <summary data-i18n="accWhyRoi">Ver explicación detallada</summary>
           <div class="acc-body"><div id="roiExplainText" style="font-size:13px;color:var(--text-dim);"></div></div>
         </details>
 
-        <details class="acc">
-          <summary data-i18n="accHousehold">⚙️ Personalizar hogar (personas, TVs, $)</summary>
+        <details class="acc" style="margin-bottom:0;">
+          <summary data-i18n="accHousehold">Personalizar hogar (personas, TVs, costo)</summary>
           <div class="acc-body form-grid">
             <div class="field"><label>Plan Down (Mbps)</label><input id="inPlanDown" type="number" value="500" min="10" max="10000" /></div>
             <div class="field"><label>Plan Up (Mbps)</label><input id="inPlanUp" type="number" value="50" min="5" max="10000" /></div>
@@ -232,14 +282,13 @@
         </details>
       </div>
 
-      <!-- Compact Wi-Fi 5/6/6E/7 Card -->
       <div class="card">
-        <h2 data-i18n="wifiTitle" style="margin-bottom:10px;">📡 ¿Cambiar a Wi-Fi 6 / 7?</h2>
-        <div id="wifiBadge" class="verdict-badge" style="margin-bottom:10px;"></div>
-        <details class="acc">
-          <summary data-i18n="accWifiWhy">+ Ver detalle y tabla Wi-Fi 5/6/6E/7</summary>
+        <h2 data-i18n="wifiTitle" style="margin-bottom:12px;">Recomendación Wi-Fi 6 / 7</h2>
+        <div id="wifiBadge" class="verdict-badge" style="margin-bottom:12px;"></div>
+        <details class="acc" style="margin-bottom:0;">
+          <summary data-i18n="accWifiWhy">Ver detalle y comparativa Wi-Fi 5 / 6 / 6E / 7</summary>
           <div class="acc-body">
-            <div id="wifiExplainText" style="font-size:12.5px;color:var(--text-dim);margin-bottom:10px;"></div>
+            <div id="wifiExplainText" style="font-size:13px;color:var(--text-dim);margin-bottom:12px;"></div>
             <div id="wifiGrid" class="grid-4"></div>
           </div>
         </details>
@@ -247,23 +296,23 @@
     </section>
 
     <!-- ======================================================
-         VIEW 4: TAP-TO-DRILL TIPS & VISUAL FLOWCHARTS
+         VIEW 4: CLEAN TAP-TO-DRILL TIPS & FLOWCHARTS
          ====================================================== -->
     <section id="view-tips" class="view">
       <div class="seg-ctrl no-print">
-        <button class="seg-btn active" data-seg="do" type="button" data-i18n="segDo">✅ Hacer</button>
-        <button class="seg-btn" data-seg="dont" type="button" data-i18n="segDont">❌ Evitar</button>
-        <button class="seg-btn" data-seg="flow" type="button" data-i18n="segFlow">🔀 Mapa</button>
+        <button class="seg-btn active" data-seg="do" type="button" data-i18n="segDo">Qué Hacer</button>
+        <button class="seg-btn" data-seg="dont" type="button" data-i18n="segDont">Evitar</button>
+        <button class="seg-btn" data-seg="flow" type="button" data-i18n="segFlow">Diagrama</button>
       </div>
 
       <div id="seg-do" class="seg-panel"><div id="doList"></div></div>
       <div id="seg-dont" class="seg-panel" style="display:none;"><div id="dontList"></div></div>
       <div id="seg-flow" class="seg-panel" style="display:none;">
         <div class="card">
-          <div class="chip-row">
-            <button class="chip flow-tab active" data-flow="slow" type="button">1. Lag / Lento</button>
-            <button class="chip flow-tab" data-flow="roi" type="button">2. Plan vs Wi-Fi</button>
-            <button class="chip flow-tab" data-flow="safe" type="button">3. Pasos Seguros</button>
+          <div class="seg-ctrl" style="margin-bottom:12px;">
+            <button class="seg-btn flow-tab active" data-flow="slow" type="button">1. Lag / Lento</button>
+            <button class="seg-btn flow-tab" data-flow="roi" type="button">2. Plan vs Wi-Fi</button>
+            <button class="seg-btn flow-tab" data-flow="safe" type="button">3. Pasos</button>
           </div>
           <div id="flowCanvas" class="flow-wrap"></div>
         </div>
@@ -271,55 +320,55 @@
     </section>
 
     <!-- ======================================================
-         VIEW 5: DEDICATED ADVANCED & EXPORT HUB (SEPARATE FROM CORE FLOW)
+         VIEW 5: DEDICATED ADVANCED & EXPORT HUB
          ====================================================== -->
     <section id="view-more" class="view">
       <div class="card">
-        <h2 style="margin-bottom:4px;" data-i18n="advExportTitle">📤 Exportar, PDF e Inteligencia Artificial</h2>
-        <div class="card-sub" style="margin-bottom:12px;" data-i18n="advExportSub">Opciones avanzadas para guardar reportes, imprimir PDF o analizar tu red con ChatGPT, Gemini, Claude o PC.</div>
+        <h2 style="margin-bottom:4px;" data-i18n="advExportTitle">Exportar, PDF e Inteligencia Artificial</h2>
+        <div class="card-sub" style="margin-bottom:14px;" data-i18n="advExportSub">Guarda reportes, imprime PDF o analiza tu red con ChatGPT, Gemini, Claude o PC.</div>
 
         <details class="acc">
-          <summary>🤖 Exportar para IA (ChatGPT / Gemini / Claude)</summary>
+          <summary><span class="sum-left"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Exportar para IA (ChatGPT / Gemini / Claude)</span></span></summary>
           <div class="acc-body">
-            <div class="card-sub" style="margin-bottom:10px;" data-i18n="advAiNote">Descarga o copia un archivo .md con todas tus pruebas listas para que cualquier IA te guíe paso a paso.</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-              <button id="btnCopyAi" class="btn btn-primary" type="button" data-i18n="aiCopyBtn">📋 Copiar para IA</button>
-              <button id="btnDownloadAi" class="btn btn-emerald" type="button" data-i18n="aiDownBtn">⬇️ Reporte IA (.md)</button>
+            <div class="card-sub" style="margin-bottom:12px;" data-i18n="advAiNote">Genera un archivo .md con todas tus métricas listo para cualquier IA.</div>
+            <div class="btn-row-2" style="margin-bottom:10px;">
+              <button id="btnCopyAi" class="btn btn-primary" type="button" data-i18n="aiCopyBtn">Copiar para IA</button>
+              <button id="btnDownloadAi" class="btn btn-accent" type="button" data-i18n="aiDownBtn">Descargar .md</button>
             </div>
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-              <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-dim);cursor:pointer;">
-                <input id="chkSanitize" type="checkbox" checked /> Privacidad (ocultar IP/MAC)
+              <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text-dim);cursor:pointer;">
+                <input id="chkSanitize" type="checkbox" checked /> Privacidad (ocultar IP / MAC)
               </label>
-              <button id="btnSaveServer" class="btn btn-sm" type="button" style="display:none;">💾 exports/</button>
+              <button id="btnSaveServer" class="btn btn-sm" type="button" style="display:none;">Guardar en exports/</button>
             </div>
-            <div id="exportStatus" class="card-sub" style="margin-top:6px;"></div>
+            <div id="exportStatus" class="card-sub" style="margin-top:8px;"></div>
           </div>
         </details>
 
         <details class="acc" style="margin-bottom:0;">
-          <summary>📄 Imprimir PDF y Comparar Antes / Después</summary>
-          <div class="acc-body" style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button id="btnPrint" class="btn btn-sm" type="button">🖨️ Imprimir / PDF</button>
-            <button id="btnExportJson" class="btn btn-sm" type="button">💾 Guardar Antes (JSON)</button>
-            <button id="btnImportJson" class="btn btn-sm" type="button">📊 Comparar JSON</button>
+          <summary><span class="sum-left"><svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span>Imprimir PDF y Comparar Antes / Después</span></span></summary>
+          <div class="acc-body btn-row-3">
+            <button id="btnPrint" class="btn btn-sm" type="button">Imprimir PDF</button>
+            <button id="btnExportJson" class="btn btn-sm" type="button">Guardar JSON</button>
+            <button id="btnImportJson" class="btn btn-sm" type="button">Comparar JSON</button>
             <input id="jsonFileInput" type="file" accept=".json" style="display:none;" />
           </div>
         </details>
       </div>
 
       <div class="card">
-        <h2 style="margin-bottom:10px;" data-i18n="advTechTitle">🔬 Herramientas Técnicas y Diagnóstico Profundo</h2>
+        <h2 style="margin-bottom:14px;" data-i18n="advTechTitle">Herramientas Técnicas</h2>
 
         <details class="acc">
-          <summary>📡 Datos Técnicos (DNS, MTU/IPv6, Equipos LAN)</summary>
+          <summary><span class="sum-left"><svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Datos Técnicos (DNS, MTU/IPv6, Equipos LAN)</span></span></summary>
           <div class="acc-body">
-            <div class="card-header"><h3>DNS Benchmark</h3><button id="btnRerunDns" class="btn btn-sm" type="button">↻</button></div>
-            <div id="dnsChart" style="margin-bottom:14px;"></div>
+            <div class="card-header"><h3>DNS Benchmark</h3><button id="btnRerunDns" class="btn btn-sm" type="button">Re-probar</button></div>
+            <div id="dnsChart" style="margin-bottom:16px;"></div>
 
-            <div class="card-header"><h3>MTU, IPv6 &amp; NAT</h3><button id="btnRerunMtu" class="btn btn-sm" type="button">↻</button></div>
-            <div id="mtuBox" style="margin-bottom:14px;"></div>
+            <div class="card-header"><h3>MTU, IPv6 y NAT</h3><button id="btnRerunMtu" class="btn btn-sm" type="button">Re-probar</button></div>
+            <div id="mtuBox" style="margin-bottom:16px;"></div>
 
-            <div class="card-header"><h3>Equipos LAN (<span id="devCountBadge">0</span>)</h3><button id="btnRerunDev" class="btn btn-sm" type="button">↻</button></div>
+            <div class="card-header"><h3>Equipos LAN (<span id="devCountBadge">0</span>)</h3><button id="btnRerunDev" class="btn btn-sm" type="button">Escanear</button></div>
             <div class="table-wrap">
               <table><thead><tr><th>IP</th><th>MAC</th><th>Vendor</th><th>Mesh</th></tr></thead><tbody id="devTableBody"></tbody></table>
             </div>
@@ -327,78 +376,95 @@
         </details>
 
         <details class="acc">
-          <summary>🔗 Otros Medidores (Ookla / Fast.com / Waveform)</summary>
-          <div class="acc-body" style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a class="btn btn-sm" href="https://www.speedtest.net/" target="_blank" rel="noopener">🚀 Ookla ↗</a>
-            <a class="btn btn-sm" href="https://fast.com/" target="_blank" rel="noopener">🎬 Fast.com ↗</a>
-            <a class="btn btn-sm" href="https://www.waveform.com/tools/bufferbloat" target="_blank" rel="noopener">📈 Waveform ↗</a>
+          <summary><span class="sum-left"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span>Otros Medidores (Ookla / Fast.com / Waveform)</span></span></summary>
+          <div class="acc-body btn-row-3">
+            <a class="btn btn-sm" href="https://www.speedtest.net/" target="_blank" rel="noopener">Ookla ↗</a>
+            <a class="btn btn-sm" href="https://fast.com/" target="_blank" rel="noopener">Fast.com ↗</a>
+            <a class="btn btn-sm" href="https://www.waveform.com/tools/bufferbloat" target="_blank" rel="noopener">Waveform ↗</a>
           </div>
         </details>
 
         <details class="acc">
-          <summary>📱 Ajustes Wi-Fi Móvil y Modo Demo</summary>
+          <summary><span class="sum-left"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Ajustes Wi-Fi Móvil y Demo</span></span></summary>
           <div class="acc-body">
-            <div class="form-grid" style="margin-bottom:10px;">
+            <div class="form-grid" style="margin-bottom:12px;">
               <div class="field"><label>Banda</label><select id="mobBand"><option value="5 GHz">5 GHz</option><option value="6 GHz">6 GHz</option><option value="2.4 GHz">2.4 GHz</option><option value="Ethernet">Ethernet</option></select></div>
               <div class="field"><label>Wi-Fi</label><select id="mobGen"><option value="Wi-Fi 6 (802.11ax)">Wi-Fi 6</option><option value="Wi-Fi 6E (802.11ax 6GHz)">Wi-Fi 6E</option><option value="Wi-Fi 7 (802.11be)">Wi-Fi 7</option><option value="Wi-Fi 5 (802.11ac)">Wi-Fi 5</option></select></div>
-              <div class="field"><label>Barras</label><select id="mobSig"><option value="90">Full (-55 dBm)</option><option value="74" selected>Media (-63 dBm)</option><option value="52">Débil (-74 dBm)</option></select></div>
+              <div class="field"><label>Señal</label><select id="mobSig"><option value="90">Fuerte (-55 dBm)</option><option value="74" selected>Media (-63 dBm)</option><option value="52">Débil (-74 dBm)</option></select></div>
             </div>
-            <button id="btnDemo" class="btn btn-amber btn-sm" type="button">✨ Cargar Ejemplo Demo</button>
+            <button id="btnDemo" class="btn btn-sm btn-accent" type="button">Cargar Ejemplo Demo</button>
           </div>
         </details>
 
         <details class="acc" style="margin-bottom:0;">
-          <summary>🔧 Router SSH Avanzado (Solo PC/Mac)</summary>
+          <summary><span class="sum-left"><svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>Router SSH Avanzado (Solo PC / Mac)</span></span></summary>
           <div class="acc-body">
-            <div class="form-grid" style="margin-bottom:8px;">
+            <div class="form-grid" style="margin-bottom:10px;">
               <div class="field"><label>Alias</label><input id="sshAlias" placeholder="home-router" /></div>
               <div class="field"><label>IP</label><input id="sshHost" placeholder="192.168.1.1" /></div>
               <div class="field"><label>Port</label><input id="sshPort" type="number" value="22" /></div>
               <div class="field"><label>User</label><input id="sshUser" placeholder="admin" /></div>
               <div class="field"><label>Key</label><input id="sshKey" placeholder="~/.ssh/router_key" /></div>
             </div>
-            <button id="btnSshAudit" class="btn btn-primary btn-sm" type="button" style="margin-bottom:8px;">🔍 Auditar (Solo Lectura)</button>
+            <button id="btnSshAudit" class="btn btn-primary btn-sm" type="button" style="margin-bottom:10px;">Auditar (Solo Lectura)</button>
             <pre id="sshOutput" class="raw-box">Localhost PC/Mac only.</pre>
-            <div id="sshPresetsBox" style="margin-top:8px;"></div>
+            <div id="sshPresetsBox" style="margin-top:10px;"></div>
           </div>
         </details>
       </div>
     </section>
   </main>
 
-  <!-- Fixed Thumb-Friendly Mobile Bottom Bar -->
+  <!-- Modern Symmetrical Mobile Dock -->
   <nav class="mobile-nav no-print" aria-label="Mobile Navigation">
-    <button class="mnav-btn active" data-view="home" type="button"><span class="ico">🏠</span><span data-i18n="navHome">Inicio</span></button>
-    <button class="mnav-btn" data-view="walk" type="button"><span class="ico">📍</span><span data-i18n="navWalk">Cuartos</span></button>
-    <button class="mnav-btn" data-view="plan" type="button"><span class="ico">💰</span><span data-i18n="navPlan">Plan</span></button>
-    <button class="mnav-btn" data-view="tips" type="button"><span class="ico">✅</span><span data-i18n="navTips">Consejos</span></button>
-    <button class="mnav-btn" data-view="more" type="button"><span class="ico">🧰</span><span data-i18n="navMore">Avanzado</span></button>
+    <button class="mnav-btn active" data-view="home" type="button">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span data-i18n="navHome">Inicio</span>
+    </button>
+    <button class="mnav-btn" data-view="walk" type="button">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span data-i18n="navWalk">Cuartos</span>
+    </button>
+    <button class="mnav-btn" data-view="plan" type="button">
+      <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span data-i18n="navPlan">Plan</span>
+    </button>
+    <button class="mnav-btn" data-view="tips" type="button">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <span data-i18n="navTips">Consejos</span>
+    </button>
+    <button class="mnav-btn" data-view="more" type="button">
+      <svg class="ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+      <span data-i18n="navMore">Avanzado</span>
+    </button>
   </nav>
 
   <!-- Clean Visual 10-Second Guide Modal -->
   <div id="guideModal" class="modal-backdrop">
     <div class="modal">
       <div class="card-header">
-        <h3 style="margin:0;">🧭 Guía Visual (10 seg)</h3>
-        <button id="btnCloseGuide" class="icon-btn" type="button">✕</button>
+        <h2 style="margin:0;">Guía Rápida</h2>
+        <button id="btnCloseGuide" class="icon-btn" type="button" aria-label="Close">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
-      <div style="display:grid;gap:10px;font-size:13px;">
-        <div class="verdict-badge"><span>1️⃣ <strong>INICIAR</strong></span><span class="card-sub">Mide tu red en 15 seg</span></div>
-        <div class="verdict-badge"><span>2️⃣ <strong>📍 Cuartos</strong></span><span class="card-sub">Detecta zonas muertas</span></div>
-        <div class="verdict-badge"><span>3️⃣ <strong>💰 Plan</strong></span><span class="card-sub">¿Pagas de más? ¿Wi-Fi 7?</span></div>
-        <div class="verdict-badge"><span>4️⃣ <strong>✅ Consejos</strong></span><span class="card-sub">Toca cada tarjeta para ver el detalle</span></div>
-        <div class="verdict-badge"><span>5️⃣ <strong>🧰 Avanzado</strong></span><span class="card-sub">Opcional: PDF, IA (.md) y datos pro</span></div>
+      <div style="display:grid;gap:8px;font-size:13px;">
+        <div class="guide-row"><span class="guide-num">1</span><div><strong>INICIAR</strong><div class="card-sub">Mide tu red y puntuación en ~15 seg</div></div></div>
+        <div class="guide-row"><span class="guide-num">2</span><div><strong>Cuartos</strong><div class="card-sub">Camina por la casa para detectar zonas débiles</div></div></div>
+        <div class="guide-row"><span class="guide-num">3</span><div><strong>Plan</strong><div class="card-sub">Compara tu plan ISP y recomendación Wi-Fi 6 / 7</div></div></div>
+        <div class="guide-row"><span class="guide-num">4</span><div><strong>Consejos</strong><div class="card-sub">Toca cualquier tarjeta para ver el detalle paso a paso</div></div></div>
+        <div class="guide-row"><span class="guide-num">5</span><div><strong>Avanzado</strong><div class="card-sub">Opcional: PDF, reporte para IA (.md) y datos pro</div></div></div>
       </div>
     </div>
   </div>
 
-  <!-- SSH Preset Confirm Modal -->
+  <!-- SSH Confirm Modal -->
   <div id="confirmModal" class="modal-backdrop">
     <div class="modal">
-      <h3 id="modalTitle" style="margin-top:0;">Confirm</h3>
-      <p id="modalBody" style="white-space:pre-line;color:var(--text-dim);font-size:13px;"></p>
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
-        <button id="btnModalCancel" class="btn btn-sm" type="button">Cancel</button>
+      <h2 id="modalTitle" style="margin:0 0 8px;">Confirm</h2>
+      <p id="modalBody" style="white-space:pre-line;color:var(--text-dim);font-size:13px;margin:0;"></p>
+      <div class="btn-row-2" style="margin-top:16px;">
+        <button id="btnModalCancel" class="btn btn-ghost btn-sm" type="button">Cancel</button>
         <button id="btnModalConfirm" class="btn btn-primary btn-sm" type="button">Confirm</button>
       </div>
     </div>
