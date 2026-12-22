@@ -20,8 +20,9 @@ window.NetPulseCharts = (function () {
   }
   function colorForScore(s) {
     const p = pal();
-    if (s >= 82) return p.green;
-    if (s >= 65) return p.amber;
+    if (s >= 86) return p.green;
+    if (s >= 70) return p.accent;
+    if (s >= 60) return p.amber;
     return p.red;
   }
 

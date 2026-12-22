@@ -596,7 +596,9 @@
         }
       }
       renderAll();
-      setLiveProgress(`${provNames[lockedProvider] || lockedProvider} · ${analysis.overall}/100 (${analysis.grade})`, 100, 'done');
+      // Hide progress bar & return orb ring to clean idle once Network Summary takes over
+      $('liveBar').classList.remove('show', 'state-running', 'state-done', 'state-stopped');
+      setOrbProgress(0, 'idle');
     } finally {
       if (myToken === activeRunToken) {
         stopSmoothTicker();
@@ -835,24 +837,25 @@
     $('resultSummaryCard').style.display = hasCompleteResult ? 'flex' : 'none';
     $('accTechSummary').style.display = hasCompleteResult ? 'block' : 'none';
 
-    const gradeDesc = analysis.overall >= 86 ? t.gradeExcellent : (analysis.overall >= 72 ? t.gradeGood : (analysis.overall >= 58 ? t.gradeFair : t.gradePoor));
+    const gradeLetter = (analysis.grade || 'F').charAt(0);
+    const gradeDesc = gradeLetter === 'A' ? t.gradeExcellent : (gradeLetter === 'B' ? t.gradeGood : (gradeLetter === 'C' ? t.gradeFair : t.gradePoor));
     const catLabels = { speed: t.catSpeed, latency: t.catLatency, dns: t.catDns, wifi: t.catWifi, hygiene: t.catHygiene, future: t.catFuture };
     window.NetPulseCharts.renderRadar($('radarWrap'), analysis.categories, catLabels);
     $('catGrid').innerHTML = analysis.categories.map((c) => {
-      const col = c.score >= 82 ? 'var(--green)' : (c.score >= 65 ? 'var(--amber)' : 'var(--red)');
+      const col = c.score >= 86 ? 'var(--green)' : (c.score >= 70 ? 'var(--accent)' : (c.score >= 60 ? 'var(--amber)' : 'var(--red)'));
       return `<div class="cat-card"><div class="cat-top"><strong>${catLabels[c.id]}</strong><strong class="num" style="color:${col};">${c.score}</strong></div><div class="cat-bar"><span style="width:${c.score}%;background:${col};"></span></div><div class="cat-note">${c.note}</div></div>`;
     }).join('');
 
     const sp = state.speed;
-    // Prominent Visual Score Ring + Grade Hero right inside Summary!
+    // Prominent Visual Score Ring + Grade Hero right inside Summary (1:1 aligned with letter grade!)
     const shTile = $('summaryScoreHero');
     const isLt = state.theme === 'light';
-    const shColor = analysis.overall >= 82
+    const shColor = gradeLetter === 'A'
       ? (isLt ? '#059669' : '#34d399')
-      : (analysis.overall >= 70
+      : (gradeLetter === 'B'
         ? (isLt ? '#0284c7' : '#38bdf8')
-        : (analysis.overall >= 55 ? (isLt ? '#d97706' : '#fbbf24') : (isLt ? '#dc2626' : '#f87171')));
-    const shCls = analysis.overall >= 82 ? 'sh-ok' : (analysis.overall >= 70 ? 'sh-cyan' : (analysis.overall >= 55 ? 'sh-warn' : 'sh-bad'));
+        : (gradeLetter === 'C' ? (isLt ? '#d97706' : '#fbbf24') : (isLt ? '#dc2626' : '#f87171')));
+    const shCls = gradeLetter === 'A' ? 'sh-ok' : (gradeLetter === 'B' ? 'sh-cyan' : (gradeLetter === 'C' ? 'sh-warn' : 'sh-bad'));
     const shCirc = 169.65; // 2 * PI * 27
     const shOff = (shCirc * (1 - Math.max(0, Math.min(100, analysis.overall)) / 100)).toFixed(2);
     shTile.className = `score-hero-tile ${shCls}`;
