@@ -23,6 +23,7 @@
     ssh: null,
     roomTests: [],
     providerRuns: {},
+    runHistory: [],
     baselineSnapshot: null,
     profile: {
       planDown: 500, planUp: 50, ispType: 'fiber', monthlyCost: 75,
@@ -52,6 +53,7 @@
         devices: state.devices,
         roomTests: state.roomTests,
         providerRuns: state.providerRuns,
+        runHistory: state.runHistory,
         baselineSnapshot: state.baselineSnapshot,
       };
       localStorage.setItem(SESSION_KEY, JSON.stringify(payload));
@@ -75,6 +77,7 @@
       if (saved.devices) state.devices = saved.devices;
       if (Array.isArray(saved.roomTests)) state.roomTests = saved.roomTests;
       if (saved.providerRuns && typeof saved.providerRuns === 'object') state.providerRuns = saved.providerRuns;
+      if (Array.isArray(saved.runHistory)) state.runHistory = saved.runHistory;
       if (saved.baselineSnapshot) state.baselineSnapshot = saved.baselineSnapshot;
     } catch {}
   }
@@ -361,10 +364,10 @@
       stopSmoothTicker();
       state.running = false;
       const analysis = window.NetPulseAnalyzer.evaluate(state, state.profile, state.lang);
-      // Save result indexed by provider so switching providers enables instant side-by-side comparison!
+      // Save latest per provider + prepend chronological run history (up to 10 runs)
       if (state.speed) {
         const pKey = state.speed.provider || lockedProvider;
-        state.providerRuns[pKey] = {
+        const entry = {
           provider: pKey,
           label: state.speed.providerLabel || provNames[pKey] || pKey,
           colo: state.speed.serverColo || '',
@@ -372,9 +375,13 @@
           up: state.speed.uploadMbps,
           ping: state.speed.idlePingMs,
           bloat: state.speed.bufferbloatGrade,
+          bloatDelta: state.speed.bufferbloatDeltaMs || 0,
           score: analysis.overall,
-          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          grade: analysis.grade,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
         };
+        state.providerRuns[pKey] = entry;
+        state.runHistory = [entry, ...(state.runHistory || [])].slice(0, 10);
       }
       renderAll();
       setLiveProgress(`${provNames[lockedProvider] || lockedProvider} · ${analysis.overall}/100 (${analysis.grade})`, 100);
@@ -448,6 +455,32 @@
 
   function dotClass(score) { return score >= 80 ? 'dot-ok' : (score >= 60 ? 'dot-warn' : 'dot-bad'); }
 
+  function bloatPillClass(grade) {
+    if (grade === 'A+' || grade === 'A' || grade === 'B') return 'mpill-bloat-ok';
+    if (grade === 'C') return 'mpill-bloat-warn';
+    return 'mpill-bloat-bad';
+  }
+
+  function renderRunCard(r, isCurrent, badgeText) {
+    return `
+      <div class="cmp-card ${isCurrent ? 'current' : ''}">
+        <div class="cmp-head">
+          <span style="display:inline-flex;align-items:center;gap:6px;">${providerIconSvg(r.provider)}<span>${r.label}</span></span>
+          <span style="display:inline-flex;align-items:center;gap:6px;">
+            ${badgeText ? `<span class="pill info">${badgeText}</span>` : ''}
+            ${r.score !== undefined ? `<span class="pill">${r.score}/100</span>` : ''}
+          </span>
+        </div>
+        <div class="metric-pills">
+          <span class="mpill mpill-down"><small>↓ Down</small><span>${r.down} Mbps</span></span>
+          <span class="mpill mpill-up"><small>↑ Up</small><span>${r.up} Mbps</span></span>
+          <span class="mpill mpill-ping"><small>Ping</small><span>${r.ping ?? '-'} ms</span></span>
+          <span class="mpill ${bloatPillClass(r.bloat)}"><small>Bloat</small><span>${r.bloat || '-'}</span></span>
+        </div>
+        <div class="cmp-meta">${[r.colo, r.time].filter(Boolean).join(' · ')}</div>
+      </div>`;
+  }
+
   function renderAll() {
     const t = T();
     const es = state.lang === 'es';
@@ -472,34 +505,33 @@
     if (sp) {
       const pKey = sp.provider || 'cloudflare';
       const ts = sp.timestamp ? new Date(sp.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
-      $('speedProviderBadge').innerHTML = `${providerIconSvg(pKey)}<span>${sp.providerLabel || 'Cloudflare Speed'}${sp.serverColo ? ' · ' + sp.serverColo : ''}${ts ? ' · ' + ts : ''}</span>`;
+      $('speedProviderBadge').innerHTML = `${providerIconSvg(pKey)}<span>${sp.providerLabel || 'Cloudflare Speed'}${sp.serverColo ? ' · ' + sp.serverColo : ''}${ts ? ' · ' + ts : ''}</span><span class="pill info" style="margin-left:4px;">${es ? 'Más reciente' : 'Latest'}</span>`;
     } else {
       $('speedProviderBadge').innerHTML = '';
     }
 
-    // Show side-by-side Provider Comparison whenever multi-compare ran OR user tested 2+ providers!
+    // Separate color-coded metric pills inside each provider container
     const cmpBox = $('providerCompareBox');
     const savedRuns = Object.values(state.providerRuns || {});
     if (sp && sp.comparison && sp.comparison.length) {
       cmpBox.style.display = 'block';
-      cmpBox.innerHTML = `<div class="cmp-grid">${sp.comparison.map((c) => `
-        <div class="cmp-card">
-          <div class="cmp-head"><span>${c.name}</span><span class="pill info">${c.colo || 'Edge'}</span></div>
-          <div class="mono" style="color:var(--accent);font-weight:700;">${c.down}↓ / ${c.up}↑ Mbps</div>
-          <div class="card-sub">Ping ${c.ping} ms · Bloat ${c.bloat}</div>
-        </div>`).join('')}</div>`;
+      cmpBox.innerHTML = `<div class="cmp-grid">${sp.comparison.map((c) => renderRunCard({
+        provider: /m-lab/i.test(c.name) ? 'mlab' : 'cloudflare',
+        label: c.name, colo: c.colo, down: c.down, up: c.up, ping: c.ping, bloat: c.bloat,
+      }, false, '')).join('')}</div>`;
     } else if (savedRuns.length >= 2) {
       const curProv = sp ? (sp.provider || 'cloudflare') : '';
       cmpBox.style.display = 'block';
-      cmpBox.innerHTML = `<div class="cmp-grid">${savedRuns.map((r) => `
-        <div class="cmp-card ${r.provider === curProv ? 'current' : ''}">
-          <div class="cmp-head"><span style="display:inline-flex;align-items:center;gap:5px;">${providerIconSvg(r.provider)}${r.label}</span><span class="mono">${r.score}/100</span></div>
-          <div class="mono" style="color:var(--accent);font-weight:700;">${r.down}↓ / ${r.up}↑ Mbps</div>
-          <div class="card-sub">Ping ${r.ping ?? '-'} ms · Bloat ${r.bloat} · ${r.time}</div>
-        </div>`).join('')}</div>`;
+      cmpBox.innerHTML = `<div class="cmp-grid">${savedRuns.map((r) => renderRunCard(r, r.provider === curProv, r.provider === curProv ? (es ? 'Actual' : 'Active') : '')).join('')}</div>`;
     } else {
       cmpBox.style.display = 'none';
     }
+
+    // Collapsible Recent Run History (chronological comparison across all recent tests)
+    const hist = state.runHistory || [];
+    $('accRunHistory').style.display = (!state.running && hist.length > 0) ? 'block' : 'none';
+    $('runHistorySummary').textContent = es ? `Historial de pruebas recientes (${hist.length})` : `Recent test history (${hist.length})`;
+    $('runHistoryList').innerHTML = hist.map((r, idx) => renderRunCard(r, idx === 0, idx === 0 ? (es ? 'Más reciente' : 'Latest') : `#${hist.length - idx}`)).join('');
 
     $('kpiDownVal').textContent = sp ? `${sp.downloadMbps}` : '--';
     $('kpiUpVal').textContent = sp ? `${sp.uploadMbps}` : '--';
@@ -644,6 +676,11 @@
     $('btnRunFull').addEventListener('click', runFullDiagnostic);
     $('btnQuickRescan').addEventListener('click', runFullDiagnostic);
     $('btnStopRun').addEventListener('click', stopActiveRun);
+    $('btnClearHistory').addEventListener('click', () => {
+      state.runHistory = [];
+      state.providerRuns = {};
+      renderAll();
+    });
 
     // Side-by-Side Vertical Server Rail (locked while running!)
     document.querySelectorAll('#providerDrawer .rail-opt').forEach((ch) => {
