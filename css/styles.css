@@ -279,12 +279,30 @@ svg.ico-xs { width: 13px; height: 13px; flex: 0 0 auto; }
 /* Modern Dark-Glass Hero Stage: Side-by-Side Orb + Symmetrical Vertical Server Rail */
 .hero-stage {
   display: flex; flex-direction: column; align-items: center; text-align: center;
-  padding: 26px 22px; margin-bottom: 20px;
+  padding: 20px 22px 24px; margin-bottom: 20px;
   background: linear-gradient(180deg, rgba(22, 29, 46, 0.72), rgba(16, 21, 33, 0.95));
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow), var(--inset-top);
 }
+.card-title-row {
+  display: inline-flex; align-items: center; gap: 9px;
+}
+.card-title-row h2 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+.hero-title-row {
+  width: 100%; justify-content: flex-start; margin-bottom: 14px;
+}
+.card-ico-badge {
+  width: 28px; height: 28px; border-radius: 9px; flex: 0 0 28px;
+  display: grid; place-items: center;
+  border: 1px solid var(--border); background: var(--surface-2);
+}
+.cib-cyan { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.32); }
+.cib-green { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.32); }
+.cib-violet { background: rgba(167, 139, 250, 0.15); border-color: rgba(167, 139, 250, 0.34); }
+html[data-theme="light"] .cib-cyan { background: #e0f2fe; border-color: #7dd3fc; }
+html[data-theme="light"] .cib-green { background: #d1fae5; border-color: #6ee7b7; }
+html[data-theme="light"] .cib-violet { background: #ede9fe; border-color: #c4b5fd; }
 .hero-row {
   display: flex; align-items: center; justify-content: center; gap: 22px;
   width: 100%; max-width: 410px;
