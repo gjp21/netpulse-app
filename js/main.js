@@ -666,6 +666,7 @@
     up: '<svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg>',
     ping: '<svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
     bloat: '<svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    bloatColored: (col) => `<svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
     award: '<svg class="ico ico-xs" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
     clock: '<svg class="ico ico-xs" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
     wifi: '<svg class="ico ico-xs" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>',
@@ -831,7 +832,7 @@
     const tealCol = state.theme === 'light' ? '#0d9488' : '#2dd4bf';
     $('catGrid').innerHTML = analysis.categories.map((c) => {
       const col = c.score >= 86 ? 'var(--green)' : (c.score >= 70 ? tealCol : (c.score >= 60 ? 'var(--amber)' : (c.score >= 48 ? '#fb923c' : 'var(--red)')));
-      return `<div class="cat-card"><div class="cat-top"><strong class="cat-name">${catIcons[c.id] || ''}<span>${catLabels[c.id]}</span><span class="cat-wt">${catWeights[c.id] || ''}</span></strong><strong class="num" style="color:${col};">${c.score}</strong></div><div class="cat-bar"><span style="width:${c.score}%;background:${col};"></span></div><div class="cat-note">${c.note}</div></div>`;
+      return `<div class="cat-card"><div class="cat-top"><strong class="cat-name">${catIcons[c.id] || ''}<span>${catLabels[c.id]}</span><span class="cat-wt">${catWeights[c.id] || ''}</span></strong><span class="cat-score-wrap"><strong class="cat-score-num" style="color:${col};">${c.score}</strong><span class="cat-score-den">/100</span></span></div><div class="cat-bar"><span style="width:${c.score}%;background:${col};"></span></div><div class="cat-note">${c.note}</div></div>`;
     }).join('');
 
     const sp = state.speed;
@@ -889,6 +890,7 @@
         ? { cls: 'ms-ok', lbl: es ? 'Baja' : 'Low' }
         : ((sp.idlePingMs || 0) <= 65 ? { cls: 'ms-teal', lbl: 'OK' } : ((sp.idlePingMs || 0) <= 110 ? { cls: 'ms-warn', lbl: es ? 'Media' : 'Mid' } : { cls: 'ms-bad', lbl: es ? 'Alta' : 'High' }));
       const bLet = (sp.bufferbloatGrade || 'F').charAt(0);
+      const bloatCol = bLet === 'A' ? (isLt ? '#059669' : '#34d399') : (bLet === 'B' ? (isLt ? '#0d9488' : '#2dd4bf') : (bLet === 'C' ? (isLt ? '#d97706' : '#fbbf24') : (bLet === 'D' ? (isLt ? '#ea580c' : '#fb923c') : (isLt ? '#dc2626' : '#f87171'))));
       const bloatTag = bLet === 'A'
         ? { cls: 'ms-ok', lbl: es ? 'Fluida' : 'Smooth' }
         : (bLet === 'B' ? { cls: 'ms-teal', lbl: es ? 'Buena' : 'Good' } : (bLet === 'C' ? { cls: 'ms-warn', lbl: es ? 'Media' : 'Fair' } : (bLet === 'D' ? { cls: 'ms-orange', lbl: es ? 'Baja' : 'Weak' } : { cls: 'ms-bad', lbl: es ? 'Crítica' : 'Poor' })));
@@ -913,8 +915,8 @@
           <span class="mpill-ctx">${pingCtx}</span>
         </span>
         <span class="mpill ${bloatPillClass(sp.bufferbloatGrade)}">
-          <span class="mpill-top"><small class="mpill-lbl">${ICONS.bloat}<span>${t.kpiBloat}</span></small><span class="mpill-status ${bloatTag.cls}">${bloatTag.lbl}</span></span>
-          <span class="mpill-val">${sp.bufferbloatGrade || '-'}${sp.bufferbloatDeltaMs !== undefined ? `<em class="mpill-sub">+${sp.bufferbloatDeltaMs}ms</em>` : ''}</span>
+          <span class="mpill-top"><small class="mpill-lbl">${ICONS.bloatColored(bloatCol)}<span>${t.kpiBloat}</span></small><span class="mpill-status ${bloatTag.cls}">${bloatTag.lbl}</span></span>
+          <span class="mpill-val" style="color:${bloatCol};">${sp.bufferbloatGrade || '-'}${sp.bufferbloatDeltaMs !== undefined ? `<em class="mpill-sub">+${sp.bufferbloatDeltaMs}ms</em>` : ''}</span>
           <span class="mpill-ctx">${bloatCtx}</span>
         </span>
       `;
