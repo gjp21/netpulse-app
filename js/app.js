@@ -703,7 +703,6 @@
       if (history.state && history.state.modal === 'guide') { try { history.back(); } catch {} }
     };
     $('btnOpenGuide').addEventListener('click', openGuide);
-    $('btnHomeGuide').addEventListener('click', openGuide);
     $('btnCloseGuide').addEventListener('click', closeGuide);
     $('guideModal').addEventListener('click', (e) => { if (e.target === $('guideModal')) closeGuide(); });
 
