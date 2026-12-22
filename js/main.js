@@ -895,6 +895,19 @@
       $('summaryQuickPills').innerHTML = '';
     }
 
+    if ($('btnGoTipsLabel')) {
+      const nTips = (analysis.dos || []).length;
+      $('btnGoTipsLabel').textContent = es
+        ? `Ver Análisis y Consejos${nTips ? ` (${nTips})` : ''}`
+        : `View Analysis & Tips${nTips ? ` (${nTips})` : ''}`;
+    }
+    if ($('btnQuickExportAiLabel')) {
+      const nRuns = (state.runHistory || []).length;
+      $('btnQuickExportAiLabel').textContent = es
+        ? `Exportar para IA (.md${nRuns > 1 ? ` · ${nRuns} tests` : ''})`
+        : `Export for AI (.md${nRuns > 1 ? ` · ${nRuns} runs` : ''})`;
+    }
+
     // Head-to-Head Provider Comparison with explicit "What vs What" verdict & winner badge
     const cmpBox = $('providerCompareBox');
     const savedRuns = Object.values(state.providerRuns || {}).filter((x) => x.provider !== 'multi');
@@ -1247,6 +1260,22 @@
     $('btnRerunMtu').addEventListener('click', () => runModule('mtu', 50, 100));
     $('btnRerunDev').addEventListener('click', () => runModule('devices', 50, 100));
 
+    if ($('btnGoTips')) {
+      $('btnGoTips').addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        switchView('tips');
+      });
+    }
+    if ($('btnQuickExportAi')) {
+      $('btnQuickExportAi').addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const ts = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+        window.NetPulseExporter.downloadText(`NetPulse-AI-Report-${ts}.md`, getAiMarkdown());
+      });
+    }
+
     $('btnDownloadAi').addEventListener('click', () => {
       const ts = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
       window.NetPulseExporter.downloadText(`NetPulse-AI-Report-${ts}.md`, getAiMarkdown());
@@ -1264,7 +1293,7 @@
     $('btnDemo').addEventListener('click', loadDemoData);
     $('btnExportJson').addEventListener('click', () => {
       const analysis = window.NetPulseAnalyzer.evaluate(state, state.profile, state.lang);
-      const snap = { savedAt: new Date().toISOString(), profile: state.profile, system: state.system, dns: state.dns, mtu: state.mtu, speed: state.speed, devices: state.devices, roomTests: state.roomTests, analysis };
+      const snap = { savedAt: new Date().toISOString(), profile: state.profile, system: state.system, dns: state.dns, mtu: state.mtu, speed: state.speed, devices: state.devices, roomTests: state.roomTests, runHistory: state.runHistory, analysis };
       window.NetPulseExporter.downloadText(`NetPulse-${Date.now()}.json`, JSON.stringify(snap, null, 2), 'application/json');
     });
     $('btnImportJson').addEventListener('click', () => $('jsonFileInput').click());

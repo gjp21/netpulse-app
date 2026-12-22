@@ -263,6 +263,11 @@ svg.ico-xs { width: 13px; height: 13px; flex: 0 0 auto; }
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start;
   }
   #doList details.tip-card, #dontList details.tip-card, #glossaryList details.tip-card { margin-bottom: 0; }
+  #doList > details.tip-card:only-child,
+  #dontList > details.tip-card:only-child,
+  #glossaryList > details.tip-card:only-child {
+    grid-column: 1 / -1;
+  }
   #view-plan .grid-4 { grid-template-columns: repeat(2, 1fr); }
 }
 @media (min-width: 1120px) {
@@ -658,6 +663,27 @@ details.card-acc[open] .card-acc-chev {
   display: grid; grid-template-columns: 138px minmax(0, 1fr); gap: 12px; align-items: stretch;
   margin-top: 2px;
 }
+.sum-next-bar {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--border);
+}
+.sum-next-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  height: 36px; padding: 0 12px; border-radius: 10px; font-size: 12px; font-weight: 650;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  cursor: pointer; transition: all 0.16s ease; white-space: nowrap;
+}
+.sum-next-btn:hover { border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.1); }
+.sum-next-btn.primary {
+  background: rgba(167, 139, 250, 0.14); border-color: rgba(167, 139, 250, 0.36); color: #ede9fe;
+}
+.sum-next-btn.primary:hover { background: rgba(167, 139, 250, 0.24); border-color: rgba(167, 139, 250, 0.6); }
+.sum-next-btn.ai {
+  background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.34); color: #d1fae5;
+}
+.sum-next-btn.ai:hover { background: rgba(52, 211, 153, 0.22); border-color: rgba(52, 211, 153, 0.56); }
+html[data-theme="light"] .sum-next-btn.primary { background: #ede9fe; border-color: #c4b5fd; color: #5b21b6; }
+html[data-theme="light"] .sum-next-btn.ai { background: #d1fae5; border-color: #6ee7b7; color: #047857; }
 .score-hero-tile {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   padding: 12px 10px; border-radius: 14px; text-align: center;
