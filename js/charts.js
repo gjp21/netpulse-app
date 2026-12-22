@@ -56,7 +56,7 @@ window.NetPulseCharts = (function () {
 
   function renderRadar(el, categories, labelMap) {
     if (!el || !categories || !categories.length) return;
-    const cx = 165, cy = 128, R = 86;
+    const cx = 190, cy = 148, R = 104;
     const n = categories.length;
     const pt = (i, frac) => {
       const ang = (Math.PI * 2 * i) / n - Math.PI / 2;
@@ -74,19 +74,19 @@ window.NetPulseCharts = (function () {
     categories.forEach((c, i) => {
       const [x1, y1] = pt(i, 1);
       axes += `<line x1="${cx}" y1="${cy}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="${p.grid}"/>`;
-      const [lx, ly] = pt(i, 1.24);
+      const [lx, ly] = pt(i, 1.22);
       const anchor = lx < cx - 12 ? 'end' : (lx > cx + 12 ? 'start' : 'middle');
       const shortLbl = labelMap[c.id] || c.id;
-      labels += `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="${anchor}" fill="${p.label}" font-size="10.5" font-weight="600">${esc(shortLbl)} (${c.score})</text>`;
+      labels += `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="${anchor}" fill="${p.label}" font-size="11.5" font-weight="650">${esc(shortLbl)} (${c.score})</text>`;
       dataPts.push(pt(i, Math.max(0.08, c.score / 100)));
     });
     const poly = dataPts.map((ptItem) => ptItem.map((v) => v.toFixed(1)).join(',')).join(' ');
-    const dots = dataPts.map((ptItem, i) => `<circle cx="${ptItem[0].toFixed(1)}" cy="${ptItem[1].toFixed(1)}" r="4" fill="${colorForScore(categories[i].score)}" stroke="${p.dotStroke}" stroke-width="1.5"/>`).join('');
+    const dots = dataPts.map((ptItem, i) => `<circle cx="${ptItem[0].toFixed(1)}" cy="${ptItem[1].toFixed(1)}" r="4.8" fill="${colorForScore(categories[i].score)}" stroke="${p.dotStroke}" stroke-width="1.6"/>`).join('');
 
     el.innerHTML = `
-      <svg viewBox="-26 2 382 252" width="100%" style="max-width:460px;display:block;margin:0 auto;">
+      <svg viewBox="-18 0 416 296" width="100%" style="max-width:520px;display:block;margin:0 auto;">
         ${rings}${axes}
-        <polygon points="${poly}" fill="rgba(56,189,248,0.24)" stroke="${p.accent}" stroke-width="2.4"/>
+        <polygon points="${poly}" fill="rgba(56,189,248,0.24)" stroke="${p.accent}" stroke-width="2.5"/>
         ${dots}${labels}
       </svg>`;
   }

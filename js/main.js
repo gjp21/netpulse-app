@@ -1,6 +1,6 @@
 /* NetPulse Studio v7 - Modern Minimalist Controller (Symmetrical + Semantic Dots) */
 (function () {
-  const APP_VERSION = 'v1.0';
+  const APP_VERSION = 'v1.1';
   const PLAY_SVG = '<svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="margin-left:2px;"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
   const STOP_SVG = '<svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>';
 
@@ -1002,14 +1002,17 @@
     const wifiCat = analysis.categories.find((c) => c.id === 'wifi');
     const roiDotCls = analysis.roi.status === 'balanced' ? 'dot-ok' : (analysis.roi.status === 'overpaying' ? 'dot-warn' : 'dot-bad');
     const highFixes = analysis.dos.filter((d) => d.priority === 'high').length;
-    $('healthPills').innerHTML = `
-      <button class="health-pill" data-jump-pill="plan" type="button"><span class="dot-ind ${roiDotCls}"></span>${ICONS.plan}<span>${es ? 'Plan ISP' : 'ISP Plan'}</span></button>
-      <button class="health-pill" data-jump-pill="walk" type="button"><span class="dot-ind ${dotClass(wifiCat ? wifiCat.score : 80)}"></span>${ICONS.pin}<span>${es ? 'Wi-Fi / Cuartos' : 'Wi-Fi / Rooms'}</span></button>
-      <button class="health-pill" data-jump-pill="tips" type="button"><span class="dot-ind ${highFixes ? 'dot-bad' : 'dot-ok'}"></span>${ICONS.check}<span>${analysis.dos.length} ${es ? (analysis.dos.length === 1 ? 'Consejo' : 'Consejos') : (analysis.dos.length === 1 ? 'Tip' : 'Tips')}</span></button>
-    `;
-    $('healthPills').querySelectorAll('[data-jump-pill]').forEach((b) => {
-      b.addEventListener('click', () => switchView(b.getAttribute('data-jump-pill')));
-    });
+    const hpEl = $('healthPills');
+    if (hpEl) {
+      hpEl.innerHTML = `
+        <button class="health-pill" data-jump-pill="plan" type="button"><span class="dot-ind ${roiDotCls}"></span>${ICONS.plan}<span>${es ? 'Plan ISP' : 'ISP Plan'}</span></button>
+        <button class="health-pill" data-jump-pill="walk" type="button"><span class="dot-ind ${dotClass(wifiCat ? wifiCat.score : 80)}"></span>${ICONS.pin}<span>${es ? 'Wi-Fi / Cuartos' : 'Wi-Fi / Rooms'}</span></button>
+        <button class="health-pill" data-jump-pill="tips" type="button"><span class="dot-ind ${highFixes ? 'dot-bad' : 'dot-ok'}"></span>${ICONS.check}<span>${analysis.dos.length} ${es ? (analysis.dos.length === 1 ? 'Consejo' : 'Consejos') : (analysis.dos.length === 1 ? 'Tip' : 'Tips')}</span></button>
+      `;
+      hpEl.querySelectorAll('[data-jump-pill]').forEach((b) => {
+        b.addEventListener('click', () => switchView(b.getAttribute('data-jump-pill')));
+      });
+    }
 
     if (state.system) {
       const sys = state.system; const w = sys.wifi || {};
