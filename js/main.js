@@ -119,7 +119,148 @@
 
   let livePctVal = 0;
   let smoothTimer = null;
+  let liveWaveSamples = [];
+  let liveWavePhase = 'ping';
   const ORB_CIRC = 477.52;
+  const LT_ARC_LEN = 360.6;
+
+  function renderLiveSparkline(samples, color) {
+    const line = $('ltSparkLine');
+    const area = $('ltSparkArea');
+    const dot = $('ltSparkDot');
+    const s1 = $('ltAreaStop1');
+    const s2 = $('ltAreaStop2');
+    if (!line || !area) return;
+    if (s1) s1.setAttribute('stop-color', color);
+    if (s2) s2.setAttribute('stop-color', color);
+    line.setAttribute('stroke', color);
+    if (dot) dot.setAttribute('fill', color);
+
+    if (!samples || !samples.length) {
+      line.setAttribute('d', '');
+      area.setAttribute('d', '');
+      if (dot) dot.style.display = 'none';
+      return;
+    }
+    const maxV = Math.max(20, ...samples) * 1.15;
+    const W = 320, H = 96, padTop = 8;
+    const n = samples.length;
+    const pts = samples.map((v, i) => {
+      const x = n === 1 ? W * 0.15 : (i / Math.max(1, n - 1)) * (W - 10) + 5;
+      const y = H - ((Math.max(0, v) / maxV) * (H - padTop));
+      return [x, y];
+    });
+    const dLine = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+    const dArea = `${dLine} L${pts[pts.length - 1][0].toFixed(1)},104 L${pts[0][0].toFixed(1)},104 Z`;
+    line.setAttribute('d', dLine);
+    area.setAttribute('d', dArea);
+    if (dot) {
+      const last = pts[pts.length - 1];
+      dot.setAttribute('cx', last[0].toFixed(1));
+      dot.setAttribute('cy', last[1].toFixed(1));
+      dot.style.display = 'block';
+    }
+  }
+
+  function resetLiveTelemetry(providerKey) {
+    const es = state.lang === 'es';
+    const provNames = { cloudflare: 'Cloudflare', mlab: 'M-Lab (Google)', fastly: 'Fastly CDN', multi: 'Cloudflare + M-Lab' };
+    liveWaveSamples = [];
+    liveWavePhase = 'ping';
+    $('liveTelemetryCard').style.display = 'block';
+    $('view-home').classList.add('has-results');
+    $('ltProviderChip').innerHTML = `${providerIconSvg(providerKey)}<span>${provNames[providerKey] || providerKey}</span>`;
+    $('ltPhasePill').className = 'lt-phase-pill phase-ping';
+    $('ltPhaseText').textContent = es ? 'Conectando...' : 'Connecting...';
+    $('ltBigVal').textContent = '...';
+    $('ltBigUnit').textContent = 'ms';
+    $('ltWaveLabel').textContent = es ? 'Telemetría en tiempo real' : 'Real-time telemetry';
+    $('ltGaugeArc').setAttribute('stroke-dasharray', `0 515.2`);
+    $('ltValDown').innerHTML = `--<em class="mpill-unit">Mbps</em>`;
+    $('ltValUp').innerHTML = `--<em class="mpill-unit">Mbps</em>`;
+    $('ltValPing').innerHTML = `--<em class="mpill-unit">ms</em>`;
+    ['ltTileDown', 'ltTileUp', 'ltTilePing'].forEach((id) => $(id).classList.remove('live-active'));
+    renderLiveSparkline([], '#a78bfa');
+  }
+
+  function updateLiveTelemetry(stage, live) {
+    if (!state.running) return;
+    const es = state.lang === 'es';
+    const isLt = state.theme === 'light';
+    const colDown = isLt ? '#0284c7' : '#38bdf8';
+    const colUp = isLt ? '#059669' : '#34d399';
+    const colPing = isLt ? '#7c3aed' : '#a78bfa';
+    const d = live || {};
+
+    if (d.pingMs !== undefined && d.pingMs !== null) {
+      $('ltValPing').innerHTML = `${d.pingMs}<em class="mpill-unit">ms</em>`;
+    }
+    if (d.downMbps !== undefined && d.downMbps !== null && d.downMbps > 0) {
+      $('ltValDown').innerHTML = `${d.downMbps}<em class="mpill-unit">Mbps</em>`;
+    }
+    if (d.upMbps !== undefined && d.upMbps !== null && d.upMbps > 0) {
+      $('ltValUp').innerHTML = `${d.upMbps}<em class="mpill-unit">Mbps</em>`;
+    }
+
+    ['ltTileDown', 'ltTileUp', 'ltTilePing'].forEach((id) => $(id).classList.remove('live-active'));
+
+    if (stage === 'ping') {
+      if (liveWavePhase !== 'ping') { liveWavePhase = 'ping'; liveWaveSamples = []; }
+      $('ltPhasePill').className = 'lt-phase-pill phase-ping';
+      $('ltPhaseText').textContent = es ? 'Midiendo Latencia' : 'Measuring Latency';
+      $('ltWaveLabel').textContent = es ? 'Latencia en tiempo real (ms)' : 'Live Latency (ms)';
+      $('ltTilePing').classList.add('live-active');
+      $('ltGaugeArc').setAttribute('stroke', 'url(#ltGradPing)');
+      if (d.pingMs !== undefined && d.pingMs !== null) {
+        $('ltBigVal').textContent = `${d.pingMs}`;
+        $('ltBigUnit').textContent = 'ms';
+        const frac = Math.min(1, Math.max(0.08, 1 - (d.pingMs / 160)));
+        $('ltGaugeArc').setAttribute('stroke-dasharray', `${(LT_ARC_LEN * frac).toFixed(1)} 515.2`);
+        liveWaveSamples.push(d.sample || d.pingMs);
+        if (liveWaveSamples.length > 24) liveWaveSamples.shift();
+        renderLiveSparkline(liveWaveSamples, colPing);
+      }
+    } else if (stage === 'download') {
+      if (liveWavePhase !== 'download') { liveWavePhase = 'download'; liveWaveSamples = []; }
+      $('ltPhasePill').className = 'lt-phase-pill phase-down';
+      $('ltPhaseText').textContent = es ? 'Midiendo Descarga' : 'Measuring Download';
+      $('ltWaveLabel').textContent = es ? 'Velocidad de descarga en vivo (Mbps)' : 'Live Download Speed (Mbps)';
+      $('ltTileDown').classList.add('live-active');
+      $('ltGaugeArc').setAttribute('stroke', 'url(#ltGradDown)');
+      const val = d.liveMbps ?? d.downMbps;
+      if (val !== undefined && val !== null) {
+        $('ltBigVal').textContent = val > 0 ? `${val}` : '...';
+        $('ltBigUnit').textContent = 'Mbps';
+        // Log-friendly scale so both 30 Mbps and 1000 Mbps look lively and expressive!
+        const frac = val > 0 ? Math.min(1, Math.log10(val + 1) / Math.log10(1001)) : 0.04;
+        $('ltGaugeArc').setAttribute('stroke-dasharray', `${(LT_ARC_LEN * frac).toFixed(1)} 515.2`);
+        if (val > 0) {
+          liveWaveSamples.push(val);
+          if (liveWaveSamples.length > 28) liveWaveSamples.shift();
+          renderLiveSparkline(liveWaveSamples, colDown);
+        }
+      }
+    } else if (stage === 'upload') {
+      if (liveWavePhase !== 'upload') { liveWavePhase = 'upload'; liveWaveSamples = []; }
+      $('ltPhasePill').className = 'lt-phase-pill phase-up';
+      $('ltPhaseText').textContent = es ? 'Midiendo Subida' : 'Measuring Upload';
+      $('ltWaveLabel').textContent = es ? 'Velocidad de subida en vivo (Mbps)' : 'Live Upload Speed (Mbps)';
+      $('ltTileUp').classList.add('live-active');
+      $('ltGaugeArc').setAttribute('stroke', 'url(#ltGradUp)');
+      const val = d.liveMbps ?? d.upMbps;
+      if (val !== undefined && val !== null) {
+        $('ltBigVal').textContent = val > 0 ? `${val}` : '...';
+        $('ltBigUnit').textContent = 'Mbps';
+        const frac = val > 0 ? Math.min(1, Math.log10(val + 1) / Math.log10(501)) : 0.04;
+        $('ltGaugeArc').setAttribute('stroke-dasharray', `${(LT_ARC_LEN * frac).toFixed(1)} 515.2`);
+        if (val > 0) {
+          liveWaveSamples.push(val);
+          if (liveWaveSamples.length > 28) liveWaveSamples.shift();
+          renderLiveSparkline(liveWaveSamples, colUp);
+        }
+      }
+    }
+  }
 
   function setOrbProgress(pct, visualState) {
     const arc = $('orbProgressArc');
@@ -294,6 +435,7 @@
     activeRunToken += 1; // invalidates in-flight promises immediately
     stopSmoothTicker();
     state.running = false;
+    $('liveTelemetryCard').style.display = 'none';
     setControlsLocked(false);
     $('btnRunFull').classList.remove('scanning');
     $('orbIco').innerHTML = PLAY_SVG;
@@ -320,15 +462,16 @@
 
     const useBrowserNative = !state.online || (state.isRemoteLan && key === 'speed') || (key === 'speed' && runProvider !== 'cloudflare');
 
-    const onSpeedStage = (stage, pct) => {
+    const onSpeedStage = (stage, pct, live = null) => {
       if (runToken !== activeRunToken) return;
+      updateLiveTelemetry(stage, live);
       if (stage === 'ping') {
         setLiveProgress(es ? 'Midiendo latencia en reposo...' : 'Measuring idle latency...', pct);
-        startSmoothTicker(56);
+        startSmoothTicker(55);
       } else if (stage === 'download') {
         setLiveStep('down', 'active');
         setLiveProgress(es ? 'Midiendo velocidad de descarga...' : 'Measuring download speed...', pct);
-        startSmoothTicker(76);
+        startSmoothTicker(75);
       } else if (stage === 'upload') {
         setLiveStep('down', 'done');
         setLiveStep('up', 'active');
@@ -398,7 +541,9 @@
     resetLiveSteps();
     setControlsLocked(true);
     $('resultSummaryCard').style.display = 'none';
+    $('accRunHistory').style.display = 'none';
     $('accTechSummary').style.display = 'none';
+    resetLiveTelemetry(lockedProvider);
     $('btnRunFull').classList.add('scanning');
     $('orbIco').innerHTML = STOP_SVG;
     $('orbLabel').textContent = '5%';
@@ -448,6 +593,7 @@
       if (myToken === activeRunToken) {
         stopSmoothTicker();
         state.running = false;
+        $('liveTelemetryCard').style.display = 'none';
         setControlsLocked(false);
         $('btnRunFull').disabled = false;
         $('btnRunFull').classList.remove('scanning');
@@ -633,7 +779,8 @@
     const analysis = window.NetPulseAnalyzer.evaluate(state, state.profile, state.lang);
     // Only reveal final Score Card once Speedtest actually completed AND we are not mid-scan!
     const hasCompleteResult = !state.running && !!state.speed;
-    $('view-home').classList.toggle('has-results', hasCompleteResult);
+    $('view-home').classList.toggle('has-results', hasCompleteResult || state.running);
+    if (!state.running) $('liveTelemetryCard').style.display = 'none';
 
     $('resultSummaryCard').style.display = hasCompleteResult ? 'block' : 'none';
     $('accTechSummary').style.display = hasCompleteResult ? 'block' : 'none';
