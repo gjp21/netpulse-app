@@ -840,7 +840,7 @@
     const shColor = gradeLetter === 'A'
       ? (isLt ? '#059669' : '#34d399')
       : (gradeLetter === 'B'
-        ? (isLt ? '#0284c7' : '#38bdf8')
+        ? (isLt ? '#0d9488' : '#2dd4bf')
         : (gradeLetter === 'C'
           ? (isLt ? '#d97706' : '#fbbf24')
           : (gradeLetter === 'D' ? (isLt ? '#ea580c' : '#fb923c') : (isLt ? '#dc2626' : '#f87171'))));
@@ -859,7 +859,6 @@
       <div class="sh-meta">
         <div class="sh-grade" style="color:${shColor};">${es ? 'Grado' : 'Grade'} ${analysis.grade}</div>
         <div class="sh-desc">${gradeDesc}</div>
-        <div class="sh-hint">${es ? 'Toca ⌄ ver fórmula' : 'Tap ⌄ breakdown'}</div>
       </div>`;
 
     if (sp) {
@@ -873,21 +872,50 @@
       const downUse = sp.downloadMbps >= 100
         ? (es ? '4+ TVs 4K' : '4+ 4K TVs')
         : (sp.downloadMbps >= 50 ? (es ? '2–3 TVs 4K' : '2–3 4K TVs') : (sp.downloadMbps >= 25 ? (es ? '1 TV 4K' : '1 4K TV') : (es ? 'Solo HD básico' : 'Basic HD only')));
+      const downTag = sp.downloadMbps >= 100
+        ? { cls: 'ms-ok', lbl: es ? 'Rápida' : 'Fast' }
+        : (sp.downloadMbps >= 50 ? { cls: 'ms-teal', lbl: es ? 'Buena' : 'Good' } : (sp.downloadMbps >= 25 ? { cls: 'ms-warn', lbl: es ? 'Media' : 'Fair' } : { cls: 'ms-bad', lbl: es ? 'Lenta' : 'Slow' }));
       const upUse = sp.uploadMbps >= 25
         ? (es ? '4+ llamadas / backups' : '4+ calls & backups')
         : (sp.uploadMbps >= 10 ? (es ? '2+ videollamadas' : '2+ video calls') : (es ? 'Subida ajustada' : 'Tight upload'));
+      const upTag = sp.uploadMbps >= 25
+        ? { cls: 'ms-ok', lbl: es ? 'Excelente' : 'Great' }
+        : (sp.uploadMbps >= 10 ? { cls: 'ms-teal', lbl: es ? 'Buena' : 'Good' } : { cls: 'ms-orange', lbl: es ? 'Baja' : 'Low' });
       const pingCtx = (sp.idlePingMs || 0) <= 30
-        ? (es ? 'Rápida · Gaming OK' : 'Fast · Gaming OK')
-        : ((sp.idlePingMs || 0) <= 65 ? (es ? 'Normal' : 'Normal') : (es ? 'Alta (se nota retraso)' : 'High (noticeable lag)'));
+        ? (es ? 'Ideal gaming y llamadas' : 'Great for gaming & calls')
+        : ((sp.idlePingMs || 0) <= 65 ? (es ? 'Respuesta normal' : 'Normal response') : (es ? 'Retraso perceptible' : 'Noticeable delay'));
+      const pingTag = (sp.idlePingMs || 0) <= 30
+        ? { cls: 'ms-ok', lbl: es ? 'Baja' : 'Low' }
+        : ((sp.idlePingMs || 0) <= 65 ? { cls: 'ms-teal', lbl: 'OK' } : ((sp.idlePingMs || 0) <= 110 ? { cls: 'ms-warn', lbl: es ? 'Media' : 'Mid' } : { cls: 'ms-bad', lbl: es ? 'Alta' : 'High' }));
+      const bLet = (sp.bufferbloatGrade || 'F').charAt(0);
+      const bloatTag = bLet === 'A'
+        ? { cls: 'ms-ok', lbl: es ? 'Fluida' : 'Smooth' }
+        : (bLet === 'B' ? { cls: 'ms-teal', lbl: es ? 'Buena' : 'Good' } : (bLet === 'C' ? { cls: 'ms-warn', lbl: es ? 'Media' : 'Fair' } : (bLet === 'D' ? { cls: 'ms-orange', lbl: es ? 'Baja' : 'Weak' } : { cls: 'ms-bad', lbl: es ? 'Crítica' : 'Poor' })));
       const bloatCtx = (sp.bufferbloatDeltaMs || 0) <= 45
-        ? (es ? 'Fluida bajo carga' : 'Smooth under load')
+        ? (es ? 'Sin lag bajo carga' : 'Smooth under load')
         : ((sp.bufferbloatDeltaMs || 0) <= 140 ? (es ? 'Lag leve bajo carga' : 'Mild lag under load') : (es ? 'Pico de lag bajo carga' : 'Lag spike under load'));
 
       $('summaryQuickPills').innerHTML = `
-        <span class="mpill mpill-down"><small class="mpill-lbl">${ICONS.down}<span>${t.kpiDown}</span></small><span class="mpill-val">${sp.downloadMbps}<em class="mpill-unit">Mbps</em></span><span class="mpill-ctx">${pctPlan}% ${es ? 'de' : 'of'} ${planDown}M · ${downUse}</span></span>
-        <span class="mpill mpill-up"><small class="mpill-lbl">${ICONS.up}<span>${t.kpiUp}</span></small><span class="mpill-val">${sp.uploadMbps}<em class="mpill-unit">Mbps</em></span><span class="mpill-ctx">${upUse}</span></span>
-        <span class="mpill mpill-ping"><small class="mpill-lbl">${ICONS.ping}<span>${t.kpiPing}</span></small><span class="mpill-val">${sp.idlePingMs ?? '-'}<em class="mpill-unit">ms</em>${sp.jitterMs !== undefined ? `<em class="mpill-sub">±${sp.jitterMs}</em>` : ''}</span><span class="mpill-ctx">${pingCtx}</span></span>
-        <span class="mpill ${bloatPillClass(sp.bufferbloatGrade)}"><small class="mpill-lbl">${ICONS.bloat}<span>${t.kpiBloat}</span></small><span class="mpill-val">${sp.bufferbloatGrade || '-'}${sp.bufferbloatDeltaMs !== undefined ? `<em class="mpill-sub">+${sp.bufferbloatDeltaMs}ms</em>` : ''}</span><span class="mpill-ctx">${bloatCtx}</span></span>
+        <span class="mpill mpill-down">
+          <span class="mpill-top"><small class="mpill-lbl">${ICONS.down}<span>${t.kpiDown}</span></small><span class="mpill-status ${downTag.cls}">${downTag.lbl}</span></span>
+          <span class="mpill-val">${sp.downloadMbps}<em class="mpill-unit">Mbps</em></span>
+          <span class="mpill-ctx">${pctPlan}% ${es ? 'de' : 'of'} ${planDown}M · ${downUse}</span>
+        </span>
+        <span class="mpill mpill-up">
+          <span class="mpill-top"><small class="mpill-lbl">${ICONS.up}<span>${t.kpiUp}</span></small><span class="mpill-status ${upTag.cls}">${upTag.lbl}</span></span>
+          <span class="mpill-val">${sp.uploadMbps}<em class="mpill-unit">Mbps</em></span>
+          <span class="mpill-ctx">${upUse}</span>
+        </span>
+        <span class="mpill mpill-ping">
+          <span class="mpill-top"><small class="mpill-lbl">${ICONS.ping}<span>${t.kpiPing}</span></small><span class="mpill-status ${pingTag.cls}">${pingTag.lbl}</span></span>
+          <span class="mpill-val">${sp.idlePingMs ?? '-'}<em class="mpill-unit">ms</em>${sp.jitterMs !== undefined ? `<em class="mpill-sub">±${sp.jitterMs}</em>` : ''}</span>
+          <span class="mpill-ctx">${pingCtx}</span>
+        </span>
+        <span class="mpill ${bloatPillClass(sp.bufferbloatGrade)}">
+          <span class="mpill-top"><small class="mpill-lbl">${ICONS.bloat}<span>${t.kpiBloat}</span></small><span class="mpill-status ${bloatTag.cls}">${bloatTag.lbl}</span></span>
+          <span class="mpill-val">${sp.bufferbloatGrade || '-'}${sp.bufferbloatDeltaMs !== undefined ? `<em class="mpill-sub">+${sp.bufferbloatDeltaMs}ms</em>` : ''}</span>
+          <span class="mpill-ctx">${bloatCtx}</span>
+        </span>
       `;
     } else {
       $('speedProviderBadge').innerHTML = '';

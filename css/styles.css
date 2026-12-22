@@ -610,16 +610,34 @@ details.acc-top > summary { padding: 16px 20px; }
 /* Symmetrical 2-Line Color-Coded Metric Tiles (always proportional, zero text wrapping) */
 .metric-pills { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .mpill {
-  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px;
-  min-height: 56px; padding: 8px 11px; border-radius: 11px;
+  display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; gap: 5px;
+  min-height: 76px; padding: 10px 13px; border-radius: 12px;
   border: 1px solid var(--border); font-variant-numeric: tabular-nums;
 }
+.mpill-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%;
+}
+.mpill-status {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 9.5px; font-weight: 750; letter-spacing: 0.03em; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 999px; line-height: 1.1; white-space: nowrap;
+}
+.ms-ok { background: rgba(52, 211, 153, 0.16); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.34); }
+.ms-teal { background: rgba(45, 212, 191, 0.16); color: #5eead4; border: 1px solid rgba(45, 212, 191, 0.36); }
+.ms-warn { background: rgba(251, 191, 36, 0.16); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.34); }
+.ms-orange { background: rgba(251, 146, 60, 0.17); color: #fdba74; border: 1px solid rgba(251, 146, 60, 0.36); }
+.ms-bad { background: rgba(248, 113, 113, 0.17); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.36); }
+html[data-theme="light"] .ms-ok { background: #d1fae5; color: #047857; border-color: #6ee7b7; }
+html[data-theme="light"] .ms-teal { background: #ccfbf1; color: #0f766e; border-color: #5eead4; }
+html[data-theme="light"] .ms-warn { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
+html[data-theme="light"] .ms-orange { background: #ffedd5; color: #c2410c; border-color: #fdba74; }
+html[data-theme="light"] .ms-bad { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
 .mpill small {
   font-size: 10px; font-weight: 700; opacity: 0.88;
   text-transform: uppercase; letter-spacing: 0.05em; line-height: 1; white-space: nowrap;
 }
 .mpill-val {
-  font-size: 14.5px; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; white-space: nowrap;
+  font-size: 17px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; white-space: nowrap;
 }
 .mpill-unit {
   font-style: normal; font-size: 11px; font-weight: 600; opacity: 0.78; margin-left: 3px;
@@ -631,8 +649,8 @@ svg.ico-xs { width: 13px; height: 13px; flex-shrink: 0; }
 .mpill-down { background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.3); color: #7dd3fc; }
 .mpill-up { background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.3); color: #6ee7b7; }
 .mpill-ping { background: rgba(167, 139, 250, 0.13); border-color: rgba(167, 139, 250, 0.32); color: #c4b5fd; }
-.mpill-bloat-ok { background: rgba(52, 211, 153, 0.11); border-color: rgba(52, 211, 153, 0.28); color: #6ee7b7; }
-.mpill-bloat-cyan { background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.32); color: #7dd3fc; }
+.mpill-bloat-ok { background: rgba(52, 211, 153, 0.11); border-color: rgba(52, 211, 153, 0.3); color: #6ee7b7; }
+.mpill-bloat-cyan { background: rgba(45, 212, 191, 0.12); border-color: rgba(45, 212, 191, 0.34); color: #5eead4; }
 .mpill-bloat-warn { background: rgba(251, 191, 36, 0.12); border-color: rgba(251, 191, 36, 0.32); color: #fde68a; }
 .mpill-bloat-orange { background: rgba(251, 146, 60, 0.13); border-color: rgba(251, 146, 60, 0.36); color: #fdba74; }
 .mpill-bloat-bad { background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.32); color: #fca5a5; }
@@ -719,7 +737,7 @@ html[data-theme="light"] .sum-next-btn.ai { background: #d1fae5; border-color: #
   box-shadow: var(--inset-top);
 }
 .score-hero-tile.sh-ok { border-color: rgba(52, 211, 153, 0.42); background: linear-gradient(180deg, rgba(52, 211, 153, 0.13), var(--surface-2)); }
-.score-hero-tile.sh-cyan { border-color: rgba(56, 189, 248, 0.42); background: linear-gradient(180deg, rgba(56, 189, 248, 0.13), var(--surface-2)); }
+.score-hero-tile.sh-cyan { border-color: rgba(45, 212, 191, 0.44); background: linear-gradient(180deg, rgba(45, 212, 191, 0.13), var(--surface-2)); }
 .score-hero-tile.sh-warn { border-color: rgba(251, 191, 36, 0.44); background: linear-gradient(180deg, rgba(251, 191, 36, 0.13), var(--surface-2)); }
 .score-hero-tile.sh-orange { border-color: rgba(251, 146, 60, 0.46); background: linear-gradient(180deg, rgba(251, 146, 60, 0.14), var(--surface-2)); }
 .score-hero-tile.sh-bad { border-color: rgba(248, 113, 113, 0.44); background: linear-gradient(180deg, rgba(248, 113, 113, 0.13), var(--surface-2)); }
@@ -1245,12 +1263,12 @@ html[data-theme="light"] .mpill-down { background: #e0f2fe; border-color: #7dd3f
 html[data-theme="light"] .mpill-up { background: #d1fae5; border-color: #6ee7b7; color: #047857; }
 html[data-theme="light"] .mpill-ping { background: #ede9fe; border-color: #c4b5fd; color: #6d28d9; }
 html[data-theme="light"] .mpill-bloat-ok { background: #d1fae5; border-color: #6ee7b7; color: #047857; }
-html[data-theme="light"] .mpill-bloat-cyan { background: #e0f2fe; border-color: #7dd3fc; color: #0369a1; }
+html[data-theme="light"] .mpill-bloat-cyan { background: #ccfbf1; border-color: #5eead4; color: #0f766e; }
 html[data-theme="light"] .mpill-bloat-warn { background: #fef3c7; border-color: #fcd34d; color: #b45309; }
 html[data-theme="light"] .mpill-bloat-orange { background: #ffedd5; border-color: #fdba74; color: #c2410c; }
 html[data-theme="light"] .mpill-bloat-bad { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
 html[data-theme="light"] .score-hero-tile.sh-ok { background: linear-gradient(180deg, #ecfdf5, #ffffff); border-color: #6ee7b7; }
-html[data-theme="light"] .score-hero-tile.sh-cyan { background: linear-gradient(180deg, #f0f9ff, #ffffff); border-color: #7dd3fc; }
+html[data-theme="light"] .score-hero-tile.sh-cyan { background: linear-gradient(180deg, #f0fdfa, #ffffff); border-color: #5eead4; }
 html[data-theme="light"] .score-hero-tile.sh-warn { background: linear-gradient(180deg, #fffbeb, #ffffff); border-color: #fcd34d; }
 html[data-theme="light"] .score-hero-tile.sh-orange { background: linear-gradient(180deg, #fff7ed, #ffffff); border-color: #fdba74; }
 html[data-theme="light"] .score-hero-tile.sh-bad { background: linear-gradient(180deg, #fef2f2, #ffffff); border-color: #fca5a5; }
