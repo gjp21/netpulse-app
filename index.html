@@ -24,7 +24,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="css/netpulse.css?v=26" />
+  <link rel="stylesheet" href="css/netpulse.css?v=27" />
 </head>
 <body>
   <!-- Slim Modern Header -->
@@ -43,33 +43,33 @@
         <button id="langEs" class="active" type="button">ES</button>
         <button id="langEn" type="button">EN</button>
       </div>
-      <button id="btnOpenGuide" class="icon-btn" type="button" aria-label="Guide">
-        <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <button id="btnOpenGuide" class="icon-btn icon-btn-guide" type="button" aria-label="Guide">
+        <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" fill="none"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
       </button>
     </div>
   </header>
 
-  <!-- Desktop Symmetrical Pill Navigation -->
+  <!-- Desktop Symmetrical Pill Navigation (Duotone + Signature Color per Tab) -->
   <nav class="desktop-nav no-print" aria-label="Main Navigation">
     <div class="desktop-nav-inner">
-      <button class="nav-item active" data-view="home" type="button">
-        <svg class="ico ico-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <button class="nav-item nav-home active" data-view="home" type="button">
+        <span class="nav-ico-badge"><svg class="ico ico-sm" width="16" height="16" viewBox="0 0 24 24" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22" fill="none"/></svg></span>
         <span data-i18n="navHome">Inicio</span>
       </button>
-      <button class="nav-item" data-view="walk" type="button">
-        <svg class="ico ico-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <button class="nav-item nav-walk" data-view="walk" type="button">
+        <span class="nav-ico-badge"><svg class="ico ico-sm" width="16" height="16" viewBox="0 0 24 24" fill="rgba(251,146,60,0.22)" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3" fill="#0b101d"/></svg></span>
         <span data-i18n="navWalk">Cuartos</span>
       </button>
-      <button class="nav-item" data-view="plan" type="button">
-        <svg class="ico ico-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <button class="nav-item nav-plan" data-view="plan" type="button">
+        <span class="nav-ico-badge"><svg class="ico ico-sm" width="16" height="16" viewBox="0 0 24 24" fill="rgba(52,211,153,0.22)" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v12" fill="none"/><path d="M15 9.5a2.5 2.5 0 0 0-5 0c0 2 5 2 5 4.5a2.5 2.5 0 0 1-5 0" fill="none"/></svg></span>
         <span data-i18n="navPlan">Plan</span>
       </button>
-      <button class="nav-item" data-view="tips" type="button">
-        <svg class="ico ico-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <button class="nav-item nav-tips" data-view="tips" type="button">
+        <span class="nav-ico-badge"><svg class="ico ico-sm" width="16" height="16" viewBox="0 0 24 24" fill="rgba(167,139,250,0.24)" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01" fill="none"/></svg></span>
         <span data-i18n="navTips">Consejos</span>
       </button>
-      <button class="nav-item" data-view="more" type="button">
-        <svg class="ico ico-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+      <button class="nav-item nav-more" data-view="more" type="button">
+        <span class="nav-ico-badge"><svg class="ico ico-sm" width="16" height="16" viewBox="0 0 24 24" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none"/></svg></span>
         <span data-i18n="navMore">Avanzado</span>
       </button>
     </div>
@@ -247,19 +247,19 @@
       <!-- Symmetrical 4-Tile Quick Navigation -->
       <div class="quick-grid no-print">
         <button class="quick-tile" id="qtScan" type="button">
-          <span class="q-badge qb-cyan"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+          <span class="q-badge qb-cyan"><svg class="ico" width="19" height="19" viewBox="0 0 24 24" fill="rgba(56,189,248,0.24)" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
           <span class="q-title" data-i18n="qScan">Diagnóstico</span>
         </button>
         <button class="quick-tile" data-jump="walk" type="button">
-          <span class="q-badge qb-orange"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+          <span class="q-badge qb-orange"><svg class="ico" width="19" height="19" viewBox="0 0 24 24" fill="rgba(251,146,60,0.24)" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3" fill="#0b101d"/></svg></span>
           <span class="q-title" data-i18n="qWalk">Por Cuartos</span>
         </button>
         <button class="quick-tile" data-jump="plan" type="button">
-          <span class="q-badge qb-green"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+          <span class="q-badge qb-green"><svg class="ico" width="19" height="19" viewBox="0 0 24 24" fill="rgba(52,211,153,0.24)" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v12" fill="none"/><path d="M15 9.5a2.5 2.5 0 0 0-5 0c0 2 5 2 5 4.5a2.5 2.5 0 0 1-5 0" fill="none"/></svg></span>
           <span class="q-title" data-i18n="qPlan">Mi Plan</span>
         </button>
         <button class="quick-tile" data-jump="tips" type="button">
-          <span class="q-badge qb-violet"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
+          <span class="q-badge qb-violet"><svg class="ico" width="19" height="19" viewBox="0 0 24 24" fill="rgba(167,139,250,0.25)" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01" fill="none"/></svg></span>
           <span class="q-title" data-i18n="qTips">Consejos</span>
         </button>
       </div>
@@ -589,26 +589,26 @@
     </section>
   </main>
 
-  <!-- Modern Symmetrical Mobile Dock -->
+  <!-- Modern Symmetrical Mobile Dock (Duotone + Vibrant Per-Tab Active Accent) -->
   <nav class="mobile-nav no-print" aria-label="Mobile Navigation">
-    <button class="mnav-btn active" data-view="home" type="button">
-      <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <button class="mnav-btn nav-home active" data-view="home" type="button">
+      <span class="mnav-ico"><svg class="ico" width="19" height="19" viewBox="0 0 24 24" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22" fill="none"/></svg></span>
       <span data-i18n="navHome">Inicio</span>
     </button>
-    <button class="mnav-btn" data-view="walk" type="button">
-      <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    <button class="mnav-btn nav-walk" data-view="walk" type="button">
+      <span class="mnav-ico"><svg class="ico" width="19" height="19" viewBox="0 0 24 24" fill="rgba(251,146,60,0.22)" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3" fill="#0b101d"/></svg></span>
       <span data-i18n="navWalk">Cuartos</span>
     </button>
-    <button class="mnav-btn" data-view="plan" type="button">
-      <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+    <button class="mnav-btn nav-plan" data-view="plan" type="button">
+      <span class="mnav-ico"><svg class="ico" width="19" height="19" viewBox="0 0 24 24" fill="rgba(52,211,153,0.22)" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v12" fill="none"/><path d="M15 9.5a2.5 2.5 0 0 0-5 0c0 2 5 2 5 4.5a2.5 2.5 0 0 1-5 0" fill="none"/></svg></span>
       <span data-i18n="navPlan">Plan</span>
     </button>
-    <button class="mnav-btn" data-view="tips" type="button">
-      <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    <button class="mnav-btn nav-tips" data-view="tips" type="button">
+      <span class="mnav-ico"><svg class="ico" width="19" height="19" viewBox="0 0 24 24" fill="rgba(167,139,250,0.24)" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01" fill="none"/></svg></span>
       <span data-i18n="navTips">Consejos</span>
     </button>
-    <button class="mnav-btn" data-view="more" type="button">
-      <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+    <button class="mnav-btn nav-more" data-view="more" type="button">
+      <span class="mnav-ico"><svg class="ico" width="19" height="19" viewBox="0 0 24 24" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none"/></svg></span>
       <span data-i18n="navMore">Avanzado</span>
     </button>
   </nav>
@@ -644,11 +644,11 @@
     </div>
   </div>
 
-  <script src="js/i18n.js?v=26"></script>
-  <script src="js/browser-probes.js?v=26"></script>
-  <script src="js/analyzer.js?v=26"></script>
-  <script src="js/charts.js?v=26"></script>
-  <script src="js/exporter.js?v=26"></script>
-  <script src="js/main.js?v=26"></script>
+  <script src="js/i18n.js?v=27"></script>
+  <script src="js/browser-probes.js?v=27"></script>
+  <script src="js/analyzer.js?v=27"></script>
+  <script src="js/charts.js?v=27"></script>
+  <script src="js/exporter.js?v=27"></script>
+  <script src="js/main.js?v=27"></script>
 </body>
 </html>

@@ -70,11 +70,11 @@ svg.ico-sm { width: 15px; height: 15px; }
 }
 .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
 .brand-mark {
-  width: 34px; height: 34px; border-radius: 10px;
-  background: linear-gradient(160deg, rgba(56, 189, 248, 0.2), rgba(59, 130, 246, 0.08));
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  box-shadow: var(--inset-top);
-  display: grid; place-items: center; color: var(--accent);
+  width: 35px; height: 35px; border-radius: 11px;
+  background: linear-gradient(145deg, rgba(56, 189, 248, 0.28), rgba(129, 140, 248, 0.2));
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  box-shadow: var(--inset-top), 0 0 14px rgba(56, 189, 248, 0.2);
+  display: grid; place-items: center; color: #7dd3fc;
 }
 .brand h1 { margin: 0; font-size: 15.5px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
 .brand-status { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-dim); margin-top: 1px; }
@@ -90,6 +90,14 @@ svg.ico-sm { width: 15px; height: 15px; }
   cursor: pointer; transition: all 0.16s ease; box-shadow: var(--inset-top);
 }
 .icon-btn:hover { color: var(--text); border-color: var(--border-hover); background: var(--surface-2); }
+.icon-btn-guide {
+  background: rgba(56, 189, 248, 0.11);
+  border-color: rgba(56, 189, 248, 0.32);
+}
+.icon-btn-guide:hover {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: rgba(56, 189, 248, 0.55);
+}
 
 .lang-toggle {
   display: inline-grid; grid-template-columns: 1fr 1fr; gap: 2px;
@@ -118,34 +126,57 @@ svg.ico-sm { width: 15px; height: 15px; }
 }
 .nav-item {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: 38px; padding: 0 16px; border-radius: 11px; border: 0;
+  height: 40px; padding: 0 15px; border-radius: 11px; border: 0;
   background: transparent; color: var(--text-dim); font-size: 13px; font-weight: 600;
   cursor: pointer; transition: all 0.16s ease;
 }
-.nav-item:hover { color: var(--text); background: rgba(255, 255, 255, 0.03); }
-.nav-item.active {
-  background: rgba(56, 189, 248, 0.14); color: #e0f2fe;
-  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.32);
+.nav-ico-badge {
+  width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center;
+  background: rgba(255, 255, 255, 0.04); transition: all 0.16s ease;
 }
-.nav-item.active svg.ico { color: var(--accent); }
+.nav-home .nav-ico-badge { background: rgba(56, 189, 248, 0.13); }
+.nav-walk .nav-ico-badge { background: rgba(251, 146, 60, 0.13); }
+.nav-plan .nav-ico-badge { background: rgba(52, 211, 153, 0.13); }
+.nav-tips .nav-ico-badge { background: rgba(167, 139, 250, 0.14); }
+.nav-more .nav-ico-badge { background: rgba(244, 114, 182, 0.14); }
+.nav-item:hover { color: var(--text); background: rgba(255, 255, 255, 0.04); }
+.nav-item.active.nav-home { background: rgba(56, 189, 248, 0.16); color: #e0f2fe; box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.38); }
+.nav-item.active.nav-walk { background: rgba(251, 146, 60, 0.16); color: #ffedd5; box-shadow: inset 0 0 0 1px rgba(251, 146, 60, 0.38); }
+.nav-item.active.nav-plan { background: rgba(52, 211, 153, 0.16); color: #d1fae5; box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.38); }
+.nav-item.active.nav-tips { background: rgba(167, 139, 250, 0.16); color: #ede9fe; box-shadow: inset 0 0 0 1px rgba(167, 139, 250, 0.38); }
+.nav-item.active.nav-more { background: rgba(244, 114, 182, 0.16); color: #fce7f3; box-shadow: inset 0 0 0 1px rgba(244, 114, 182, 0.38); }
 
-/* Mobile Dock Bar */
+/* Mobile Dock Bar (Duotone Colorful Icons + Matching Active Pill) */
 .mobile-nav {
   display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
-  background: rgba(12, 16, 26, 0.92);
+  background: rgba(11, 15, 25, 0.94);
   backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
   border-top: 1px solid var(--border);
-  padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
-  grid-template-columns: repeat(5, 1fr); gap: 6px;
+  padding: 7px 10px calc(9px + env(safe-area-inset-bottom));
+  grid-template-columns: repeat(5, 1fr); gap: 5px;
 }
 .mnav-btn {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  height: 50px; border: 0; border-radius: 13px;
-  background: transparent; color: var(--text-muted);
-  cursor: pointer; font-size: 10.5px; font-weight: 600; transition: all 0.16s ease;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  height: 54px; border: 0; border-radius: 13px;
+  background: transparent; color: var(--text-dim);
+  cursor: pointer; font-size: 10.5px; font-weight: 650; transition: all 0.16s ease;
 }
-.mnav-btn.active { color: #e0f2fe; background: rgba(56, 189, 248, 0.13); }
-.mnav-btn.active svg.ico { color: var(--accent); }
+.mnav-ico {
+  width: 30px; height: 26px; border-radius: 9px; display: grid; place-items: center;
+  transition: all 0.16s ease;
+}
+.mnav-btn.nav-home .mnav-ico { background: rgba(56, 189, 248, 0.12); }
+.mnav-btn.nav-walk .mnav-ico { background: rgba(251, 146, 60, 0.12); }
+.mnav-btn.nav-plan .mnav-ico { background: rgba(52, 211, 153, 0.12); }
+.mnav-btn.nav-tips .mnav-ico { background: rgba(167, 139, 250, 0.13); }
+.mnav-btn.nav-more .mnav-ico { background: rgba(244, 114, 182, 0.13); }
+
+.mnav-btn.active.nav-home { color: #7dd3fc; background: rgba(56, 189, 248, 0.15); box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.34); }
+.mnav-btn.active.nav-walk { color: #fdba74; background: rgba(251, 146, 60, 0.15); box-shadow: inset 0 0 0 1px rgba(251, 146, 60, 0.34); }
+.mnav-btn.active.nav-plan { color: #6ee7b7; background: rgba(52, 211, 153, 0.15); box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.34); }
+.mnav-btn.active.nav-tips { color: #c4b5fd; background: rgba(167, 139, 250, 0.16); box-shadow: inset 0 0 0 1px rgba(167, 139, 250, 0.34); }
+.mnav-btn.active.nav-more { color: #f9a8d4; background: rgba(244, 114, 182, 0.16); box-shadow: inset 0 0 0 1px rgba(244, 114, 182, 0.34); }
+.mnav-btn.active .mnav-ico { background: transparent; filter: drop-shadow(0 0 6px currentColor); }
 
 /* Generous Container Rhythm */
 .container { max-width: 780px; margin: 0 auto; padding: 22px 22px 56px; }
