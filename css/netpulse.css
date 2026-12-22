@@ -40,7 +40,10 @@ html, body {
   -webkit-font-smoothing: antialiased;
   line-height: 1.5;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+body {
+  padding-top: calc(62px + env(safe-area-inset-top));
 }
 code, pre, .mono { font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace; }
 .num, .kpi-val, .stat-box strong { font-variant-numeric: tabular-nums; }
@@ -53,13 +56,13 @@ svg.ico {
 svg.ico-lg { width: 22px; height: 22px; }
 svg.ico-sm { width: 15px; height: 15px; }
 
-/* Slim Header */
+/* Fixed Modern Header (stays pinned consistently like bottom dock) */
 .topbar {
-  position: sticky; top: 0; z-index: 50;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 65;
   display: flex; align-items: center; justify-content: space-between;
-  height: 62px; padding: 0 22px;
-  padding-top: env(safe-area-inset-top);
-  background: rgba(8, 11, 18, 0.82);
+  height: calc(62px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 22px 0;
+  background: rgba(8, 11, 18, 0.88);
   backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
   border-bottom: 1px solid var(--border);
 }
@@ -98,9 +101,13 @@ svg.ico-sm { width: 15px; height: 15px; }
 }
 .lang-toggle button.active { background: var(--surface-3); color: var(--text); box-shadow: var(--inset-top); }
 
-/* Desktop Pill Navigation */
+/* Desktop Sticky Pill Navigation */
 .desktop-nav {
-  display: flex; justify-content: center; padding: 16px 20px 6px;
+  position: sticky; top: calc(62px + env(safe-area-inset-top)); z-index: 55;
+  display: flex; justify-content: center; padding: 12px 20px;
+  background: rgba(8, 11, 18, 0.78);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.08);
 }
 .desktop-nav-inner {
   display: inline-grid; grid-template-columns: repeat(5, minmax(112px, 1fr)); gap: 6px;
