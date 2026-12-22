@@ -5,6 +5,7 @@
 
   const state = {
     lang: 'es',
+    theme: (localStorage.getItem('np_theme') === 'light' ? 'light' : 'dark'),
     online: false,
     isRemoteLan: false,
     lanUrls: [],
@@ -202,6 +203,18 @@
     const t = T();
     $('statusDot').className = state.online ? 'status-dot ok' : 'status-dot info';
     $('statusText').textContent = state.online ? `${t.statusLocal} · ${state.runtime}` : t.statusMobile;
+  }
+
+  function applyTheme(theme, persist = true) {
+    const next = theme === 'light' ? 'light' : 'dark';
+    state.theme = next;
+    document.documentElement.setAttribute('data-theme', next);
+    if ($('themeLight')) $('themeLight').classList.toggle('active', next === 'light');
+    if ($('themeDark')) $('themeDark').classList.toggle('active', next === 'dark');
+    const mc = $('metaThemeColor');
+    if (mc) mc.setAttribute('content', next === 'light' ? '#eef2f7' : '#080b12');
+    if (persist) { try { localStorage.setItem('np_theme', next); } catch {} }
+    renderAll();
   }
 
   function applyTranslations() {
@@ -636,7 +649,12 @@
     const sp = state.speed;
     // Prominent Visual Score Ring + Grade Hero right inside Summary!
     const shTile = $('summaryScoreHero');
-    const shColor = analysis.overall >= 82 ? '#34d399' : (analysis.overall >= 70 ? '#38bdf8' : (analysis.overall >= 55 ? '#fbbf24' : '#f87171'));
+    const isLt = state.theme === 'light';
+    const shColor = analysis.overall >= 82
+      ? (isLt ? '#059669' : '#34d399')
+      : (analysis.overall >= 70
+        ? (isLt ? '#0284c7' : '#38bdf8')
+        : (analysis.overall >= 55 ? (isLt ? '#d97706' : '#fbbf24') : (isLt ? '#dc2626' : '#f87171')));
     const shCls = analysis.overall >= 82 ? 'sh-ok' : (analysis.overall >= 70 ? 'sh-cyan' : (analysis.overall >= 55 ? 'sh-warn' : 'sh-bad'));
     const shCirc = 169.65; // 2 * PI * 27
     const shOff = (shCirc * (1 - Math.max(0, Math.min(100, analysis.overall)) / 100)).toFixed(2);
@@ -644,8 +662,8 @@
     shTile.innerHTML = `
       <div class="sh-ring-wrap">
         <svg class="sh-ring-svg" width="66" height="66" viewBox="0 0 64 64" aria-hidden="true">
-          <circle cx="32" cy="32" r="27" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="5.5" />
-          <circle cx="32" cy="32" r="27" fill="none" stroke="${shColor}" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="${shCirc}" stroke-dashoffset="${shOff}" style="filter:drop-shadow(0 0 5px ${shColor}66);" />
+          <circle cx="32" cy="32" r="27" fill="none" stroke="${isLt ? 'rgba(15,23,42,0.12)' : 'rgba(148,163,184,0.18)'}" stroke-width="5.5" />
+          <circle cx="32" cy="32" r="27" fill="none" stroke="${shColor}" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="${shCirc}" stroke-dashoffset="${shOff}" style="filter:drop-shadow(0 0 4px ${shColor}55);" />
         </svg>
         <span class="sh-num" style="color:${shColor};">${analysis.overall}</span>
       </div>
@@ -819,6 +837,8 @@
   }
 
   function wireEvents() {
+    $('themeLight').addEventListener('click', () => applyTheme('light'));
+    $('themeDark').addEventListener('click', () => applyTheme('dark'));
     $('langEs').addEventListener('click', () => { state.lang = 'es'; applyTranslations(); });
     $('langEn').addEventListener('click', () => { state.lang = 'en'; applyTranslations(); });
     $('brandHome').addEventListener('click', () => switchView('home'));
@@ -1037,6 +1057,7 @@
   document.addEventListener('DOMContentLoaded', async () => {
     restoreSession();
     wireEvents();
+    applyTheme(state.theme, false);
     syncProviderUI();
     syncProfileInputs();
     // Seed initial History entry so Back stays inside NetPulse

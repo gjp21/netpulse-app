@@ -1,9 +1,28 @@
 /* NetPulse Studio - Pure Inline SVG Charts & Dynamic Diagnostic Flowcharts (Zero CDN) */
 window.NetPulseCharts = (function () {
+  function isLight() {
+    return document.documentElement.getAttribute('data-theme') === 'light';
+  }
+  function pal() {
+    const lt = isLight();
+    return {
+      text: lt ? '#0f172a' : '#f1f5f9',
+      label: lt ? '#334155' : '#cbd5e1',
+      muted: lt ? '#64748b' : '#94a3b8',
+      track: lt ? 'rgba(15,23,42,0.1)' : 'rgba(148,163,184,0.14)',
+      grid: lt ? 'rgba(15,23,42,0.14)' : 'rgba(148,163,184,0.18)',
+      dotStroke: lt ? '#ffffff' : '#070d19',
+      accent: lt ? '#0284c7' : '#38bdf8',
+      green: lt ? '#059669' : '#34d399',
+      amber: lt ? '#d97706' : '#fbbf24',
+      red: lt ? '#dc2626' : '#f87171',
+    };
+  }
   function colorForScore(s) {
-    if (s >= 82) return '#34d399';
-    if (s >= 65) return '#fbbf24';
-    return '#f87171';
+    const p = pal();
+    if (s >= 82) return p.green;
+    if (s >= 65) return p.amber;
+    return p.red;
   }
 
   function esc(str) {
@@ -17,16 +36,17 @@ window.NetPulseCharts = (function () {
     const circ = 2 * Math.PI * r;
     const arcLen = circ * 0.75; // 270 deg
     const fillLen = arcLen * (Math.max(0, Math.min(100, score)) / 100);
+    const p = pal();
     const col = colorForScore(score);
     el.innerHTML = `
       <svg viewBox="0 0 200 185" width="100%" style="max-width:230px;display:block;margin:0 auto;">
-        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="14"
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${p.track}" stroke-width="14"
           stroke-dasharray="${arcLen} ${circ}" stroke-linecap="round" transform="rotate(135 ${cx} ${cy})" />
         <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="14"
           stroke-dasharray="${fillLen} ${circ}" stroke-linecap="round" transform="rotate(135 ${cx} ${cy})" />
         <text x="${cx}" y="${cy - 8}" text-anchor="middle" fill="${col}" font-size="38" font-weight="800">${score}</text>
-        <text x="${cx}" y="${cy + 16}" text-anchor="middle" fill="#f1f5f9" font-size="16" font-weight="700">Grade ${esc(grade)}</text>
-        <text x="${cx}" y="168" text-anchor="middle" fill="#94a3b8" font-size="11">${esc(subtitle)}</text>
+        <text x="${cx}" y="${cy + 16}" text-anchor="middle" fill="${p.text}" font-size="16" font-weight="700">Grade ${esc(grade)}</text>
+        <text x="${cx}" y="168" text-anchor="middle" fill="${p.muted}" font-size="11">${esc(subtitle)}</text>
       </svg>`;
   }
 
@@ -38,30 +58,31 @@ window.NetPulseCharts = (function () {
       const ang = (Math.PI * 2 * i) / n - Math.PI / 2;
       return [cx + Math.cos(ang) * R * frac, cy + Math.sin(ang) * R * frac];
     };
+    const p = pal();
     let rings = '';
     for (const f of [0.25, 0.5, 0.75, 1]) {
       const pts = categories.map((_, i) => pt(i, f).map((v) => v.toFixed(1)).join(',')).join(' ');
-      rings += `<polygon points="${pts}" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="1"/>`;
+      rings += `<polygon points="${pts}" fill="none" stroke="${p.grid}" stroke-width="1"/>`;
     }
     let axes = '';
     let labels = '';
     const dataPts = [];
     categories.forEach((c, i) => {
       const [x1, y1] = pt(i, 1);
-      axes += `<line x1="${cx}" y1="${cy}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="rgba(148,163,184,0.2)"/>`;
+      axes += `<line x1="${cx}" y1="${cy}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="${p.grid}"/>`;
       const [lx, ly] = pt(i, 1.24);
       const anchor = lx < cx - 12 ? 'end' : (lx > cx + 12 ? 'start' : 'middle');
       const shortLbl = (labelMap[c.id] || c.id).split(' ').slice(0, 2).join(' ');
-      labels += `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="${anchor}" fill="#cbd5e1" font-size="10.5" font-weight="600">${esc(shortLbl)} (${c.score})</text>`;
+      labels += `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="${anchor}" fill="${p.label}" font-size="10.5" font-weight="600">${esc(shortLbl)} (${c.score})</text>`;
       dataPts.push(pt(i, Math.max(0.08, c.score / 100)));
     });
-    const poly = dataPts.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ');
-    const dots = dataPts.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="${colorForScore(categories[i].score)}" stroke="#070d19" stroke-width="1.5"/>`).join('');
+    const poly = dataPts.map((ptItem) => ptItem.map((v) => v.toFixed(1)).join(',')).join(' ');
+    const dots = dataPts.map((ptItem, i) => `<circle cx="${ptItem[0].toFixed(1)}" cy="${ptItem[1].toFixed(1)}" r="4" fill="${colorForScore(categories[i].score)}" stroke="${p.dotStroke}" stroke-width="1.5"/>`).join('');
 
     el.innerHTML = `
       <svg viewBox="0 0 330 256" width="100%" style="max-width:360px;display:block;margin:0 auto;">
         ${rings}${axes}
-        <polygon points="${poly}" fill="rgba(56,189,248,0.24)" stroke="#38bdf8" stroke-width="2"/>
+        <polygon points="${poly}" fill="rgba(56,189,248,0.22)" stroke="${p.accent}" stroke-width="2"/>
         ${dots}${labels}
       </svg>`;
   }
@@ -77,15 +98,16 @@ window.NetPulseCharts = (function () {
       { label: es ? 'Subida Contratada' : 'Paid Upload Plan', val: roi.planUp, col: '#a78bfa' },
       { label: es ? 'Subida Real Medida' : 'Measured Upload', val: speed ? (speed.uploadMbps || 0) : 0, col: '#2dd4bf' },
     ];
+    const p = pal();
     let svgRows = '';
     rows.forEach((r, idx) => {
       const y = 14 + idx * 34;
       const w = Math.max(4, Math.round((r.val / maxVal) * 290));
       svgRows += `
-        <text x="6" y="${y + 12}" fill="#cbd5e1" font-size="11.5" font-weight="600">${esc(r.label)}</text>
-        <rect x="180" y="${y}" width="290" height="16" rx="5" fill="rgba(148,163,184,0.14)"/>
+        <text x="6" y="${y + 12}" fill="${p.label}" font-size="11.5" font-weight="600">${esc(r.label)}</text>
+        <rect x="180" y="${y}" width="290" height="16" rx="5" fill="${p.track}"/>
         <rect x="180" y="${y}" width="${w}" height="16" rx="5" fill="${r.col}"/>
-        <text x="478" y="${y + 12}" fill="#f1f5f9" font-size="11.5" font-weight="700">${r.val} Mbps</text>`;
+        <text x="478" y="${y + 12}" fill="${p.text}" font-size="11.5" font-weight="700">${r.val} Mbps</text>`;
     });
     el.innerHTML = `<svg viewBox="0 0 560 190" width="100%">${svgRows}</svg>`;
   }
@@ -102,16 +124,17 @@ window.NetPulseCharts = (function () {
       { label: es ? 'Bajo Descarga' : 'Download Load', val: speed.loadedDownPingMs || 0, col: (speed.loadedDownPingMs - speed.idlePingMs) > 120 ? '#f87171' : '#fbbf24' },
       { label: es ? 'Bajo Subida' : 'Upload Load', val: speed.loadedUpPingMs || 0, col: (speed.loadedUpPingMs - speed.idlePingMs) > 120 ? '#f87171' : '#fbbf24' },
     ];
+    const p = pal();
     const maxMs = Math.max(100, ...items.map((i) => i.val));
     let bars = '';
     items.forEach((it, i) => {
       const y = 16 + i * 38;
       const w = Math.max(8, Math.round((it.val / maxMs) * 290));
       bars += `
-        <text x="6" y="${y + 14}" fill="#cbd5e1" font-size="12" font-weight="600">${esc(it.label)}</text>
-        <rect x="125" y="${y}" width="290" height="20" rx="6" fill="rgba(148,163,184,0.14)"/>
+        <text x="6" y="${y + 14}" fill="${p.label}" font-size="12" font-weight="600">${esc(it.label)}</text>
+        <rect x="125" y="${y}" width="290" height="20" rx="6" fill="${p.track}"/>
         <rect x="125" y="${y}" width="${w}" height="20" rx="6" fill="${it.col}"/>
-        <text x="424" y="${y + 14}" fill="#f1f5f9" font-size="12" font-weight="700">${it.val} ms</text>`;
+        <text x="424" y="${y + 14}" fill="${p.text}" font-size="12" font-weight="700">${it.val} ms</text>`;
     });
     el.innerHTML = `<svg viewBox="0 0 500 132" width="100%">${bars}</svg>`;
   }
@@ -123,6 +146,7 @@ window.NetPulseCharts = (function () {
       el.innerHTML = `<div class="card-sub">${es ? 'Corre el benchmark DNS para comparar servidores.' : 'Run DNS benchmark to compare resolvers.'}</div>`;
       return;
     }
+    const p = pal();
     const rows = dnsData.results;
     const maxMs = Math.max(60, ...rows.map((r) => r.queryAvgMs || 0));
     let svg = '';
@@ -131,22 +155,28 @@ window.NetPulseCharts = (function () {
       const val = r.queryAvgMs !== null ? r.queryAvgMs : 0;
       const w = r.queryAvgMs !== null ? Math.max(6, Math.round((val / maxMs) * 235)) : 0;
       const isBest = dnsData.fastestRecommended && dnsData.fastestRecommended.id === r.id;
-      const col = r.queryAvgMs === null ? '#64748b' : (isBest ? '#34d399' : (val > 80 ? '#f87171' : '#38bdf8'));
+      const col = r.queryAvgMs === null ? '#64748b' : (isBest ? p.green : (val > 80 ? p.red : p.accent));
       const pop = r.cdnPop ? ` [${r.cdnPop}]` : '';
       svg += `
-        <text x="6" y="${y + 13}" fill="${isBest ? '#34d399' : '#cbd5e1'}" font-size="11.5" font-weight="600">${esc(r.label)}</text>
-        <rect x="225" y="${y}" width="235" height="18" rx="5" fill="rgba(148,163,184,0.14)"/>
+        <text x="6" y="${y + 13}" fill="${isBest ? p.green : p.label}" font-size="11.5" font-weight="600">${esc(r.label)}</text>
+        <rect x="225" y="${y}" width="235" height="18" rx="5" fill="${p.track}"/>
         <rect x="225" y="${y}" width="${w}" height="18" rx="5" fill="${col}"/>
-        <text x="468" y="${y + 13}" fill="#f1f5f9" font-size="11.5" font-weight="700">${r.queryAvgMs !== null ? val + ' ms' : 'FAIL'}${esc(pop)}</text>`;
+        <text x="468" y="${y + 13}" fill="${p.text}" font-size="11.5" font-weight="700">${r.queryAvgMs !== null ? val + ' ms' : 'FAIL'}${esc(pop)}</text>`;
     });
     el.innerHTML = `<svg viewBox="0 0 590 ${24 + rows.length * 36}" width="100%">${svg}</svg>`;
   }
 
   function boxStyle(status) {
-    if (status === 'ok') return { fill: 'rgba(16,185,129,0.18)', stroke: '#34d399', text: '#ecfdf5' };
-    if (status === 'warn') return { fill: 'rgba(245,158,11,0.18)', stroke: '#fbbf24', text: '#fffbeb' };
-    if (status === 'bad') return { fill: 'rgba(239,68,68,0.2)', stroke: '#f87171', text: '#fef2f2' };
-    return { fill: 'rgba(30,41,59,0.9)', stroke: '#475569', text: '#cbd5e1' };
+    if (isLight()) {
+      if (status === 'ok') return { fill: '#ecfdf5', stroke: '#059669', text: '#065f46', sub: '#047857' };
+      if (status === 'warn') return { fill: '#fffbeb', stroke: '#d97706', text: '#92400e', sub: '#b45309' };
+      if (status === 'bad') return { fill: '#fef2f2', stroke: '#dc2626', text: '#991b1b', sub: '#b91c1c' };
+      return { fill: '#ffffff', stroke: '#cbd5e1', text: '#0f172a', sub: '#475569' };
+    }
+    if (status === 'ok') return { fill: 'rgba(16,185,129,0.18)', stroke: '#34d399', text: '#ecfdf5', sub: '#94a3b8' };
+    if (status === 'warn') return { fill: 'rgba(245,158,11,0.18)', stroke: '#fbbf24', text: '#fffbeb', sub: '#94a3b8' };
+    if (status === 'bad') return { fill: 'rgba(239,68,68,0.2)', stroke: '#f87171', text: '#fef2f2', sub: '#94a3b8' };
+    return { fill: 'rgba(30,41,59,0.9)', stroke: '#475569', text: '#cbd5e1', sub: '#94a3b8' };
   }
 
   function drawNode(x, y, w, h, title, sub, status) {
@@ -154,7 +184,7 @@ window.NetPulseCharts = (function () {
     return `
       <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${st.fill}" stroke="${st.stroke}" stroke-width="2"/>
       <text x="${x + w / 2}" y="${y + 22}" text-anchor="middle" fill="${st.text}" font-size="12" font-weight="700">${esc(title)}</text>
-      <text x="${x + w / 2}" y="${y + 40}" text-anchor="middle" fill="#94a3b8" font-size="10.5">${esc(sub)}</text>`;
+      <text x="${x + w / 2}" y="${y + 40}" text-anchor="middle" fill="${st.sub}" font-size="10.5">${esc(sub)}</text>`;
   }
 
   function arrow(x1, y1, x2, y2, label) {
@@ -249,18 +279,19 @@ window.NetPulseCharts = (function () {
       el.innerHTML = `<div class="card-sub">${es ? 'Aún no has medido habitaciones. Escoge un cuarto y toca "Probar esta Habitación Ahora".' : 'No rooms tested yet. Pick a room and tap "Test This Room Now".'}</div>`;
       return;
     }
+    const p = pal();
     const maxVal = Math.max(planDown || 100, ...rooms.map((r) => r.downloadMbps || 0), 50);
     let rows = '';
     rooms.forEach((r, idx) => {
       const y = 16 + idx * 40;
       const w = Math.max(6, Math.round(((r.downloadMbps || 0) / maxVal) * 280));
       const pct = planDown ? Math.round(((r.downloadMbps || 0) / planDown) * 100) : 100;
-      const col = (r.downloadMbps || 0) < 25 || pct < 20 ? '#f87171' : (pct < 50 ? '#fbbf24' : '#34d399');
+      const col = (r.downloadMbps || 0) < 25 || pct < 20 ? p.red : (pct < 50 ? p.amber : p.green);
       rows += `
-        <text x="6" y="${y + 15}" fill="#f1f5f9" font-size="12" font-weight="700">${esc(r.room)}</text>
-        <rect x="165" y="${y}" width="280" height="22" rx="6" fill="rgba(148,163,184,0.14)"/>
+        <text x="6" y="${y + 15}" fill="${p.text}" font-size="12" font-weight="700">${esc(r.room)}</text>
+        <rect x="165" y="${y}" width="280" height="22" rx="6" fill="${p.track}"/>
         <rect x="165" y="${y}" width="${w}" height="22" rx="6" fill="${col}"/>
-        <text x="454" y="${y + 15}" fill="#f1f5f9" font-size="11.5" font-weight="700">${r.downloadMbps} ↓ / ${r.uploadMbps} ↑ Mbps | Bloat ${esc(r.bufferbloatGrade)}</text>`;
+        <text x="454" y="${y + 15}" fill="${p.text}" font-size="11.5" font-weight="700">${r.downloadMbps} ↓ / ${r.uploadMbps} ↑ Mbps | Bloat ${esc(r.bufferbloatGrade)}</text>`;
     });
     el.innerHTML = `<svg viewBox="0 0 670 ${26 + rooms.length * 40}" width="100%">${rows}</svg>`;
   }

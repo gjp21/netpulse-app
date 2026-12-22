@@ -99,17 +99,21 @@ svg.ico-xs { width: 13px; height: 13px; flex: 0 0 auto; }
   border-color: rgba(56, 189, 248, 0.55);
 }
 
-.lang-toggle {
+.lang-toggle, .theme-toggle {
   display: inline-grid; grid-template-columns: 1fr 1fr; gap: 2px;
   height: 36px; padding: 3px; border-radius: 11px;
   border: 1px solid var(--border); background: var(--surface);
 }
-.lang-toggle button {
-  padding: 0 11px; border: 0; border-radius: 8px; background: transparent;
+.lang-toggle button, .theme-toggle button {
+  padding: 0 10px; border: 0; border-radius: 8px; background: transparent;
   color: var(--text-dim); font-size: 11.5px; font-weight: 650; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
   transition: all 0.15s ease;
 }
-.lang-toggle button.active { background: var(--surface-3); color: var(--text); box-shadow: var(--inset-top); }
+.theme-toggle button { width: 32px; padding: 0; }
+.lang-toggle button.active, .theme-toggle button.active {
+  background: var(--surface-3); color: var(--text); box-shadow: var(--inset-top);
+}
 
 /* Desktop Sticky Pill Navigation */
 .desktop-nav {
@@ -902,7 +906,10 @@ th { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color
 @media (max-width: 760px) {
   .desktop-nav { display: none; }
   .mobile-nav { display: grid; }
-  .topbar { padding: 0 16px; }
+  .topbar { padding: 0 12px; }
+  .top-right { gap: 6px; }
+  .lang-toggle button { padding: 0 8px; }
+  .theme-toggle button { width: 29px; }
   .container { padding: 16px 16px calc(94px + env(safe-area-inset-bottom)); }
   .card { padding: 20px 18px; border-radius: 20px; margin-bottom: 18px; }
   .hero-stage { padding: 20px 14px; border-radius: 22px; margin-bottom: 18px; }
@@ -921,6 +928,194 @@ th { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color
   .score-hero-tile { flex-direction: row; justify-content: space-between; padding: 11px 16px; text-align: left; }
   .sh-meta { flex: 1; margin-left: 12px; }
 }
+
+/* ============================================================================
+   HIGH-CONTRAST LIGHT MODE (Alabaster-Slate Glass + AAA/AA Jewel Accents)
+   ============================================================================ */
+html[data-theme="light"] {
+  --bg: #eef2f7;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-3: #e2e8f0;
+  --glass: rgba(15, 23, 42, 0.04);
+  --border: rgba(15, 23, 42, 0.12);
+  --border-hover: rgba(15, 23, 42, 0.25);
+  --text: #0f172a;
+  --text-dim: #475569;
+  --text-muted: #64748b;
+  --accent: #0284c7;
+  --accent-2: #2563eb;
+  --accent-soft: rgba(2, 132, 199, 0.12);
+  --green: #059669;
+  --green-soft: rgba(5, 150, 105, 0.12);
+  --amber: #b45309;
+  --amber-soft: rgba(217, 119, 6, 0.13);
+  --violet: #6d28d9;
+  --violet-soft: rgba(124, 58, 237, 0.12);
+  --red: #dc2626;
+  --red-soft: rgba(220, 38, 38, 0.11);
+  --shadow: 0 10px 28px rgba(15, 23, 42, 0.07), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --inset-top: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+html[data-theme="light"], html[data-theme="light"] body {
+  background:
+    radial-gradient(760px 420px at 50% -90px, rgba(14, 165, 233, 0.13), transparent 72%),
+    var(--bg);
+}
+html[data-theme="light"] .topbar {
+  background: rgba(255, 255, 255, 0.9);
+  border-bottom-color: rgba(15, 23, 42, 0.1);
+}
+html[data-theme="light"] .desktop-nav {
+  background: rgba(241, 245, 249, 0.85);
+  border-bottom-color: rgba(15, 23, 42, 0.08);
+}
+html[data-theme="light"] .mobile-nav {
+  background: rgba(255, 255, 255, 0.95);
+  border-top-color: rgba(15, 23, 42, 0.11);
+}
+html[data-theme="light"] .brand-mark {
+  background: linear-gradient(145deg, rgba(2, 132, 199, 0.16), rgba(99, 102, 241, 0.12));
+  border-color: rgba(2, 132, 199, 0.34);
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.14);
+  color: #0284c7;
+}
+/* Deepen neon-pastel SVG strokes slightly so every colored icon pops crisply on white */
+html[data-theme="light"] svg.ico { filter: saturate(1.22) brightness(0.8); }
+html[data-theme="light"] .orb-btn svg.ico,
+html[data-theme="light"] .btn-primary svg.ico { filter: none; }
+
+html[data-theme="light"] .hero-stage {
+  background: linear-gradient(180deg, #ffffff, #f8fafc);
+  border-color: rgba(15, 23, 42, 0.11);
+}
+html[data-theme="light"] .orb-ring {
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.14), transparent 72%);
+}
+html[data-theme="light"] .orb-btn {
+  border-color: rgba(2, 132, 199, 0.65);
+  background: radial-gradient(circle at 50% 18%, #0ea5e9, #0369a1 78%);
+  color: #ffffff;
+  box-shadow: 0 14px 32px rgba(2, 132, 199, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+html[data-theme="light"] .orb-btn:hover:not(:disabled) {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 10px rgba(14, 165, 233, 0.12), 0 16px 36px rgba(2, 132, 199, 0.34);
+}
+html[data-theme="light"] .orb-ico-wrap {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.48);
+  color: #ffffff;
+}
+html[data-theme="light"] .orb-label { color: #ffffff; }
+html[data-theme="light"] .orb-btn.scanning {
+  border-color: #0284c7;
+  background: radial-gradient(circle at 50% 18%, #0284c7, #0c4a6e 80%);
+}
+html[data-theme="light"] .orb-sub { color: #bae6fd; }
+
+html[data-theme="light"] .server-rail {
+  background: #f1f5f9; border-color: rgba(15, 23, 42, 0.1);
+}
+html[data-theme="light"] .rail-opt { color: #334155; }
+html[data-theme="light"] .rail-opt:hover { color: #0f172a; background: rgba(15, 23, 42, 0.04); }
+html[data-theme="light"] .rail-opt.active {
+  background: #ffffff; border-color: rgba(2, 132, 199, 0.45); color: #0369a1;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+html[data-theme="light"] .rail-opt.active .rail-dot { background: #0284c7; box-shadow: 0 0 6px rgba(2, 132, 199, 0.5); }
+
+html[data-theme="light"] .live-bar {
+  background: #f8fafc; border-color: rgba(2, 132, 199, 0.32);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+html[data-theme="light"] .live-bar.state-done {
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.1), #f8fafc);
+  border-color: rgba(5, 150, 105, 0.4);
+}
+html[data-theme="light"] .live-bar.state-stopped {
+  background: linear-gradient(180deg, rgba(220, 38, 38, 0.08), #f8fafc);
+  border-color: rgba(220, 38, 38, 0.36);
+}
+html[data-theme="light"] .live-badge { background: #e0f2fe; border-color: #7dd3fc; color: #0369a1; }
+html[data-theme="light"] .live-badge.done { background: #d1fae5; border-color: #6ee7b7; color: #047857; }
+html[data-theme="light"] .live-badge.stopped { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+html[data-theme="light"] .live-pct-pill { background: #e0f2fe; border-color: #7dd3fc; color: #0369a1; box-shadow: none; }
+html[data-theme="light"] .live-bar.state-done .live-pct-pill { background: #d1fae5; border-color: #6ee7b7; color: #047857; }
+html[data-theme="light"] .live-bar.state-stopped .live-pct-pill { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+html[data-theme="light"] .progress-track { background: #e2e8f0; border-color: rgba(15, 23, 42, 0.06); }
+html[data-theme="light"] .lstep { background: #ffffff; border-color: rgba(15, 23, 42, 0.1); color: #475569; }
+html[data-theme="light"] .lstep.active { background: #e0f2fe; border-color: #7dd3fc; color: #0369a1; }
+html[data-theme="light"] .lstep.done { background: #d1fae5; border-color: #6ee7b7; color: #047857; }
+
+/* Light Mode Nav Active Tints (Deep Readable Text) */
+html[data-theme="light"] .nav-item:hover { background: rgba(15, 23, 42, 0.04); color: #0f172a; }
+html[data-theme="light"] .nav-item.active.nav-home,
+html[data-theme="light"] .mnav-btn.active.nav-home { background: #e0f2fe; color: #0369a1; box-shadow: inset 0 0 0 1px #7dd3fc; }
+html[data-theme="light"] .nav-item.active.nav-walk,
+html[data-theme="light"] .mnav-btn.active.nav-walk { background: #ffedd5; color: #c2410c; box-shadow: inset 0 0 0 1px #fdba74; }
+html[data-theme="light"] .nav-item.active.nav-plan,
+html[data-theme="light"] .mnav-btn.active.nav-plan { background: #d1fae5; color: #047857; box-shadow: inset 0 0 0 1px #6ee7b7; }
+html[data-theme="light"] .nav-item.active.nav-tips,
+html[data-theme="light"] .mnav-btn.active.nav-tips { background: #ede9fe; color: #6d28d9; box-shadow: inset 0 0 0 1px #c4b5fd; }
+html[data-theme="light"] .nav-item.active.nav-more,
+html[data-theme="light"] .mnav-btn.active.nav-more { background: #fce7f3; color: #be185d; box-shadow: inset 0 0 0 1px #f9a8d4; }
+html[data-theme="light"] .mnav-btn.active .mnav-ico { filter: none; }
+
+/* Light Mode High-Contrast Metric Pills & Score Hero */
+html[data-theme="light"] .mpill-down { background: #e0f2fe; border-color: #7dd3fc; color: #0369a1; }
+html[data-theme="light"] .mpill-up { background: #d1fae5; border-color: #6ee7b7; color: #047857; }
+html[data-theme="light"] .mpill-ping { background: #ede9fe; border-color: #c4b5fd; color: #6d28d9; }
+html[data-theme="light"] .mpill-bloat-ok { background: #d1fae5; border-color: #6ee7b7; color: #047857; }
+html[data-theme="light"] .mpill-bloat-warn { background: #fef3c7; border-color: #fcd34d; color: #b45309; }
+html[data-theme="light"] .mpill-bloat-bad { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+html[data-theme="light"] .score-hero-tile.sh-ok { background: linear-gradient(180deg, #ecfdf5, #ffffff); border-color: #6ee7b7; }
+html[data-theme="light"] .score-hero-tile.sh-cyan { background: linear-gradient(180deg, #f0f9ff, #ffffff); border-color: #7dd3fc; }
+html[data-theme="light"] .score-hero-tile.sh-warn { background: linear-gradient(180deg, #fffbeb, #ffffff); border-color: #fcd34d; }
+html[data-theme="light"] .score-hero-tile.sh-bad { background: linear-gradient(180deg, #fef2f2, #ffffff); border-color: #fca5a5; }
+
+/* Light Mode Buttons, Controls, Pills & Accordions */
+html[data-theme="light"] .btn { background: #ffffff; border-color: #cbd5e1; color: #0f172a; }
+html[data-theme="light"] .btn:hover:not(:disabled) { background: #f8fafc; border-color: #94a3b8; }
+html[data-theme="light"] .btn-primary {
+  background: linear-gradient(180deg, #0284c7, #0369a1);
+  border-color: #0369a1; color: #ffffff;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.24);
+}
+html[data-theme="light"] .btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #0ea5e9, #0284c7); color: #ffffff;
+}
+html[data-theme="light"] .btn-accent { background: #d1fae5; border-color: #6ee7b7; color: #047857; }
+html[data-theme="light"] .btn-accent:hover:not(:disabled) { background: #a7f3d0; }
+html[data-theme="light"] .btn-ghost { background: transparent; color: #475569; border-color: #cbd5e1; }
+html[data-theme="light"] .btn-ghost:hover:not(:disabled) { background: #f1f5f9; color: #0f172a; }
+html[data-theme="light"] .seg-btn.active,
+html[data-theme="light"] .opt-tile.active,
+html[data-theme="light"] .gcat-btn.active {
+  background: #e0f2fe; border-color: #38bdf8; color: #0369a1;
+  box-shadow: inset 0 0 0 1px rgba(2, 132, 199, 0.25);
+}
+html[data-theme="light"] .opt-tile { background: #f8fafc; color: #334155; }
+html[data-theme="light"] .opt-tile:hover { background: #f1f5f9; color: #0f172a; }
+html[data-theme="light"] .pill { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+html[data-theme="light"] .pill.info { background: #e0f2fe; border-color: #7dd3fc; color: #0369a1; }
+html[data-theme="light"] .pill.ok { background: #d1fae5; border-color: #6ee7b7; color: #047857; }
+html[data-theme="light"] .pill.warn { background: #fef3c7; border-color: #fcd34d; color: #b45309; }
+html[data-theme="light"] .pill.bad { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+html[data-theme="light"] .g-badge-speed { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+html[data-theme="light"] .g-badge-wifi { background: #ffedd5; color: #c2410c; border-color: #fdba74; }
+html[data-theme="light"] .g-badge-mesh { background: #d1fae5; color: #047857; border-color: #6ee7b7; }
+html[data-theme="light"] .g-badge-isp { background: #ede9fe; color: #6d28d9; border-color: #c4b5fd; }
+html[data-theme="light"] .tip-action { background: #f0f9ff; border-color: #bae6fd; color: #0369a1; }
+html[data-theme="light"] .health-pill { background: #f8fafc; color: #1e293b; }
+html[data-theme="light"] .health-pill:hover { background: #f1f5f9; }
+html[data-theme="light"] .raw-box { background: #f8fafc; color: #1e293b; border-color: #cbd5e1; }
+html[data-theme="light"] .field input, html[data-theme="light"] .field select { background: #ffffff; color: #0f172a; border-color: #cbd5e1; }
+html[data-theme="light"] .flow-wrap { background: #f8fafc; border-color: #cbd5e1; }
+html[data-theme="light"] .modal-backdrop { background: rgba(15, 23, 42, 0.45); }
+html[data-theme="light"] .icon-btn-guide { background: #e0f2fe; border-color: #7dd3fc; }
+html[data-theme="light"] .card-acc-chev { background: #f1f5f9; border-color: #cbd5e1; color: #475569; }
+html[data-theme="light"] details.card-acc[open] .card-acc-chev { color: #0284c7; border-color: #7dd3fc; }
 
 @media print {
   body { background: #fff !important; color: #0f172a !important; }
