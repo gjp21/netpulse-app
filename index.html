@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="NetPulse" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="icon.svg?v=46" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="icon.svg?v=46" />
+  <link rel="icon" href="icon.svg?v=47" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg?v=47" />
   <title>NetPulse</title>
   <!-- Purge any legacy Service Worker caches immediately so CSS/HTML never mismatch -->
   <script>
@@ -30,7 +30,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="css/netpulse.css?v=46" />
+  <link rel="stylesheet" href="css/netpulse.css?v=47" />
 </head>
 <body>
   <!-- Slim Modern Header -->
@@ -77,6 +77,33 @@
         <div class="brand-status"><span id="statusDot" class="status-dot"></span><span id="statusText">...</span></div>
       </div>
     </div>
+
+    <!-- Unified Fixed Topbar Navigation (Centered on Desktop, Dock on Mobile/Tablet) -->
+    <nav class="desktop-nav no-print" aria-label="Main Navigation">
+      <div class="desktop-nav-inner">
+        <button class="nav-item nav-home active" data-view="home" type="button">
+          <span class="nav-ico-badge"><svg class="ico ico-sm" width="16" height="16" viewBox="0 0 24 24" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22" fill="none"/></svg></span>
+          <span data-i18n="navHome">Inicio</span>
+        </button>
+        <button class="nav-item nav-walk" data-view="walk" type="button">
+          <span class="nav-ico-badge"><svg class="ico ico-sm" width="16" height="16" viewBox="0 0 24 24" fill="rgba(251,146,60,0.22)" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3" fill="var(--surface)"/></svg></span>
+          <span data-i18n="navWalk">Cuartos</span>
+        </button>
+        <button class="nav-item nav-plan" data-view="plan" type="button">
+          <span class="nav-ico-badge"><svg class="ico ico-sm" width="16" height="16" viewBox="0 0 24 24" fill="rgba(52,211,153,0.22)" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v12" fill="none"/><path d="M15 9.5a2.5 2.5 0 0 0-5 0c0 2 5 2 5 4.5a2.5 2.5 0 0 1-5 0" fill="none"/></svg></span>
+          <span data-i18n="navPlan">Plan</span>
+        </button>
+        <button class="nav-item nav-tips" data-view="tips" type="button">
+          <span class="nav-ico-badge"><svg class="ico ico-sm" width="16" height="16" viewBox="0 0 24 24" fill="rgba(167,139,250,0.24)" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01" fill="none"/></svg></span>
+          <span data-i18n="navTips">Consejos</span>
+        </button>
+        <button class="nav-item nav-more" data-view="more" type="button">
+          <span class="nav-ico-badge"><svg class="ico ico-sm" width="16" height="16" viewBox="0 0 24 24" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none"/></svg></span>
+          <span data-i18n="navMore">Avanzado</span>
+        </button>
+      </div>
+    </nav>
+
     <div class="top-right">
       <div class="theme-toggle" role="group" aria-label="Theme">
         <button id="themeLight" type="button" aria-label="Light mode" title="Light mode">
@@ -95,32 +122,6 @@
       </button>
     </div>
   </header>
-
-  <!-- Desktop Symmetrical Pill Navigation (Duotone + Signature Color per Tab) -->
-  <nav class="desktop-nav no-print" aria-label="Main Navigation">
-    <div class="desktop-nav-inner">
-      <button class="nav-item nav-home active" data-view="home" type="button">
-        <span class="nav-ico-badge"><svg class="ico ico-sm" width="16" height="16" viewBox="0 0 24 24" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22" fill="none"/></svg></span>
-        <span data-i18n="navHome">Inicio</span>
-      </button>
-      <button class="nav-item nav-walk" data-view="walk" type="button">
-        <span class="nav-ico-badge"><svg class="ico ico-sm" width="16" height="16" viewBox="0 0 24 24" fill="rgba(251,146,60,0.22)" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3" fill="var(--surface)"/></svg></span>
-        <span data-i18n="navWalk">Cuartos</span>
-      </button>
-      <button class="nav-item nav-plan" data-view="plan" type="button">
-        <span class="nav-ico-badge"><svg class="ico ico-sm" width="16" height="16" viewBox="0 0 24 24" fill="rgba(52,211,153,0.22)" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v12" fill="none"/><path d="M15 9.5a2.5 2.5 0 0 0-5 0c0 2 5 2 5 4.5a2.5 2.5 0 0 1-5 0" fill="none"/></svg></span>
-        <span data-i18n="navPlan">Plan</span>
-      </button>
-      <button class="nav-item nav-tips" data-view="tips" type="button">
-        <span class="nav-ico-badge"><svg class="ico ico-sm" width="16" height="16" viewBox="0 0 24 24" fill="rgba(167,139,250,0.24)" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01" fill="none"/></svg></span>
-        <span data-i18n="navTips">Consejos</span>
-      </button>
-      <button class="nav-item nav-more" data-view="more" type="button">
-        <span class="nav-ico-badge"><svg class="ico ico-sm" width="16" height="16" viewBox="0 0 24 24" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none"/></svg></span>
-        <span data-i18n="navMore">Avanzado</span>
-      </button>
-    </div>
-  </nav>
 
   <main class="container">
     <section id="lanBanner" class="lan-banner no-print">
@@ -771,12 +772,12 @@
     </div>
   </div>
 
-  <script src="js/i18n.js?v=46"></script>
-  <script src="js/glossary.js?v=46"></script>
-  <script src="js/browser-probes.js?v=46"></script>
-  <script src="js/analyzer.js?v=46"></script>
-  <script src="js/charts.js?v=46"></script>
-  <script src="js/exporter.js?v=46"></script>
-  <script src="js/main.js?v=46"></script>
+  <script src="js/i18n.js?v=47"></script>
+  <script src="js/glossary.js?v=47"></script>
+  <script src="js/browser-probes.js?v=47"></script>
+  <script src="js/analyzer.js?v=47"></script>
+  <script src="js/charts.js?v=47"></script>
+  <script src="js/exporter.js?v=47"></script>
+  <script src="js/main.js?v=47"></script>
 </body>
 </html>
