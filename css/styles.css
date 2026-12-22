@@ -204,14 +204,29 @@ svg.ico-sm { width: 15px; height: 15px; }
 }
 .orb-btn:active:not(:disabled) { transform: scale(0.97); }
 .orb-btn.scanning {
-  border-color: var(--accent);
-  background: radial-gradient(circle at 50% 18%, rgba(56, 189, 248, 0.32), rgba(15, 23, 42, 0.96) 75%);
+  border-color: rgba(248, 113, 113, 0.58);
+  background: radial-gradient(circle at 50% 18%, rgba(56, 189, 248, 0.24), rgba(15, 23, 42, 0.96) 75%);
+  gap: 3px;
   animation: orbPulse 1.5s infinite;
 }
-.orb-btn.scanning .orb-ico-wrap svg { animation: npSpin 1.15s linear infinite; }
+.orb-btn.scanning:hover {
+  border-color: rgba(248, 113, 113, 0.9);
+  background: radial-gradient(circle at 50% 18%, rgba(248, 113, 113, 0.24), rgba(15, 23, 42, 0.96) 75%);
+  box-shadow: 0 0 0 10px rgba(248, 113, 113, 0.1), 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+.orb-btn.scanning .orb-ico-wrap {
+  width: 34px; height: 34px;
+  background: rgba(248, 113, 113, 0.2);
+  border-color: rgba(248, 113, 113, 0.55);
+  color: #fca5a5;
+}
 .orb-btn.scanning .orb-label {
-  font-size: 20px; font-weight: 800; letter-spacing: 0.01em; color: #7dd3fc;
+  font-size: 19px; font-weight: 800; letter-spacing: 0.01em; color: #7dd3fc; line-height: 1.1;
   font-variant-numeric: tabular-nums;
+}
+.orb-sub {
+  font-size: 9.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+  color: #fca5a5; margin-top: 1px;
 }
 @keyframes npSpin { to { transform: rotate(360deg); } }
 @keyframes orbPulse {

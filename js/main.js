@@ -1,7 +1,7 @@
 /* NetPulse Studio v7 - Modern Minimalist Controller (Symmetrical + Semantic Dots) */
 (function () {
   const PLAY_SVG = '<svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="margin-left:2px;"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
-  const SPIN_SVG = '<svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>';
+  const STOP_SVG = '<svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>';
 
   const state = {
     lang: 'es',
@@ -208,6 +208,10 @@
       const k = el.getAttribute('data-i18n');
       if (t[k]) el.textContent = t[k];
     });
+    if (state.running) {
+      $('orbLabel').textContent = `${livePctVal}%`;
+      $('orbSub').textContent = state.lang === 'es' ? 'DETENER' : 'STOP';
+    }
     $('langEs').classList.toggle('active', state.lang === 'es');
     $('langEn').classList.toggle('active', state.lang === 'en');
     syncProviderUI();
@@ -266,8 +270,8 @@
     document.querySelectorAll('#view-plan input, #view-plan select').forEach((el) => {
       el.disabled = locked;
     });
-    $('liveStopRow').style.display = locked ? 'block' : 'none';
-    $('btnStopText').textContent = state.lang === 'es' ? 'Detener prueba' : 'Stop test';
+    $('orbSub').style.display = locked ? 'inline-block' : 'none';
+    $('orbSub').textContent = state.lang === 'es' ? 'DETENER' : 'STOP';
   }
 
   function stopActiveRun() {
@@ -276,7 +280,6 @@
     stopSmoothTicker();
     state.running = false;
     setControlsLocked(false);
-    $('btnRunFull').disabled = false;
     $('btnRunFull').classList.remove('scanning');
     $('orbIco').innerHTML = PLAY_SVG;
     $('orbLabel').textContent = T().orbStart;
@@ -381,9 +384,8 @@
     setControlsLocked(true);
     $('resultSummaryCard').style.display = 'none';
     $('accTechSummary').style.display = 'none';
-    $('btnRunFull').disabled = true;
     $('btnRunFull').classList.add('scanning');
-    $('orbIco').innerHTML = SPIN_SVG;
+    $('orbIco').innerHTML = STOP_SVG;
     $('orbLabel').textContent = '5%';
 
     try {
@@ -745,9 +747,11 @@
     document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => switchView(b.getAttribute('data-view'))));
     document.querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('click', () => switchView(b.getAttribute('data-jump'))));
     $('qtScan').addEventListener('click', runFullDiagnostic);
-    $('btnRunFull').addEventListener('click', runFullDiagnostic);
+    $('btnRunFull').addEventListener('click', () => {
+      if (state.running) stopActiveRun();
+      else runFullDiagnostic();
+    });
     $('btnQuickRescan').addEventListener('click', runFullDiagnostic);
-    $('btnStopRun').addEventListener('click', stopActiveRun);
     $('btnClearHistory').addEventListener('click', () => {
       state.runHistory = [];
       state.providerRuns = {};
