@@ -30,7 +30,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="css/netpulse.css?v=1.1.1" />
+  <link rel="stylesheet" href="css/netpulse.css?v=1.1.2" />
 </head>
 <body>
   <!-- Slim Modern Header -->
@@ -304,20 +304,20 @@
                 </div>
                 <div id="speedProviderBadge" class="provider-result-pill"></div>
               </div>
+              <div class="sum-top-actions no-print">
+                <button id="btnGoTips" class="sum-mini-btn" type="button">
+                  <svg class="ico ico-xs" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  <span id="btnGoTipsLabel">Consejos</span>
+                </button>
+                <button id="btnQuickExportAi" class="sum-mini-btn" type="button" title="Export AI Markdown report">
+                  <svg class="ico ico-xs" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span id="btnQuickExportAiLabel">AI .md</span>
+                </button>
+              </div>
             </div>
             <div class="sum-exec-grid">
               <div id="summaryScoreHero" class="score-hero-tile"></div>
               <div id="summaryQuickPills" class="metric-pills"></div>
-            </div>
-            <div class="sum-next-bar no-print">
-              <button id="btnGoTips" class="sum-next-btn primary" type="button">
-                <svg class="ico ico-xs" width="13" height="13" viewBox="0 0 24 24" fill="rgba(167,139,250,0.28)" stroke="#a78bfa" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01" fill="none"/></svg>
-                <span id="btnGoTipsLabel">Ver Consejos</span>
-              </button>
-              <button id="btnQuickExportAi" class="sum-next-btn ai" type="button">
-                <svg class="ico ico-xs" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                <span id="btnQuickExportAiLabel">Exportar para IA (.md)</span>
-              </button>
             </div>
           </div>
         </div>
@@ -812,6 +812,6 @@
   <script src="js/analyzer.js?v=1.1.0"></script>
   <script src="js/charts.js?v=1.1.0"></script>
   <script src="js/exporter.js?v=1.1.0"></script>
-  <script src="js/main.js?v=1.1.1"></script>
+  <script src="js/main.js?v=1.1.2"></script>
 </body>
 </html>

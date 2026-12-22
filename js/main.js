@@ -929,14 +929,11 @@
     if ($('btnGoTipsLabel')) {
       const nTips = (analysis.dos || []).length;
       $('btnGoTipsLabel').textContent = es
-        ? `Ver Consejos${nTips ? ` (${nTips})` : ''}`
-        : `View Tips${nTips ? ` (${nTips})` : ''}`;
+        ? `Consejos${nTips ? ` (${nTips})` : ''}`
+        : `Tips${nTips ? ` (${nTips})` : ''}`;
     }
     if ($('btnQuickExportAiLabel')) {
-      const nRuns = (state.runHistory || []).length;
-      $('btnQuickExportAiLabel').textContent = es
-        ? `Exportar para IA (.md${nRuns > 1 ? ` · ${nRuns} tests` : ''})`
-        : `Export for AI (.md${nRuns > 1 ? ` · ${nRuns} runs` : ''})`;
+      $('btnQuickExportAiLabel').textContent = es ? 'IA .md' : 'AI .md';
     }
 
     // Head-to-Head Provider Comparison with explicit "What vs What" verdict & winner badge
