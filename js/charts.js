@@ -72,7 +72,7 @@ window.NetPulseCharts = (function () {
       axes += `<line x1="${cx}" y1="${cy}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="${p.grid}"/>`;
       const [lx, ly] = pt(i, 1.24);
       const anchor = lx < cx - 12 ? 'end' : (lx > cx + 12 ? 'start' : 'middle');
-      const shortLbl = (labelMap[c.id] || c.id).split(' ').slice(0, 2).join(' ');
+      const shortLbl = labelMap[c.id] || c.id;
       labels += `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="${anchor}" fill="${p.label}" font-size="10.5" font-weight="600">${esc(shortLbl)} (${c.score})</text>`;
       dataPts.push(pt(i, Math.max(0.08, c.score / 100)));
     });

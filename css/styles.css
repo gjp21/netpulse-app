@@ -516,8 +516,8 @@ svg.ico-xs { width: 13px; height: 13px; flex: 0 0 auto; }
   font-style: normal; font-size: 11px; font-weight: 600; opacity: 0.78; margin-left: 3px;
 }
 .mpill-lbl { display: inline-flex; align-items: center; gap: 5px; }
-.pill-ico { display: inline-flex; align-items: center; gap: 5px; }
-.stat-lbl { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+.pill-ico { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex: 0 0 auto; }
+.stat-box small.stat-lbl { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 svg.ico-xs { width: 13px; height: 13px; flex-shrink: 0; }
 .mpill-down { background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.3); color: #7dd3fc; }
 .mpill-up { background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.3); color: #6ee7b7; }
@@ -542,7 +542,7 @@ svg.ico-xs { width: 13px; height: 13px; flex-shrink: 0; }
 .quick-tile .q-badge {
   width: 42px; height: 42px; border-radius: 13px;
   background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.28);
-  display: grid; place-items: center; color: var(--accent);
+  display: flex; align-items: center; justify-content: center; color: var(--accent);
 }
 .quick-tile .q-badge.qb-cyan { background: rgba(56, 189, 248, 0.13); border-color: rgba(56, 189, 248, 0.32); }
 .quick-tile .q-badge.qb-orange { background: rgba(251, 146, 60, 0.13); border-color: rgba(251, 146, 60, 0.32); }
