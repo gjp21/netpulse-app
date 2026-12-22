@@ -116,6 +116,43 @@
 
   let livePctVal = 0;
   let smoothTimer = null;
+  const ORB_CIRC = 477.52;
+
+  function setOrbProgress(pct, visualState) {
+    const arc = $('orbProgressArc');
+    const ring = $('orbRing');
+    if (arc) {
+      const clamped = Math.max(0, Math.min(100, pct));
+      arc.style.strokeDashoffset = (ORB_CIRC * (1 - clamped / 100)).toFixed(2);
+    }
+    if (ring && visualState) {
+      ring.classList.remove('state-running', 'state-done', 'state-stopped');
+      if (visualState !== 'idle') ring.classList.add(`state-${visualState}`);
+    }
+  }
+
+  function setLiveVisualState(visualState) {
+    const bar = $('liveBar');
+    const badge = $('liveStateBadge');
+    const txt = $('liveStateText');
+    const es = state.lang === 'es';
+    bar.classList.remove('state-running', 'state-done', 'state-stopped');
+    badge.classList.remove('running', 'done', 'stopped');
+    if (visualState === 'running') {
+      bar.classList.add('state-running');
+      badge.classList.add('running');
+      txt.textContent = es ? 'Analizando' : 'Testing';
+    } else if (visualState === 'done') {
+      bar.classList.add('state-done');
+      badge.classList.add('done');
+      txt.textContent = es ? 'Completado' : 'Completed';
+    } else if (visualState === 'stopped') {
+      bar.classList.add('state-stopped');
+      badge.classList.add('stopped');
+      txt.textContent = es ? 'Detenido' : 'Stopped';
+    }
+    setOrbProgress(livePctVal, visualState);
+  }
 
   function setLiveStep(stepId, status) {
     const el = document.querySelector(`#liveSteps .lstep[data-lstep="${stepId}"]`);
@@ -128,7 +165,7 @@
     document.querySelectorAll('#liveSteps .lstep').forEach((el) => el.classList.remove('active', 'done'));
   }
 
-  function setLiveProgress(doing, pct) {
+  function setLiveProgress(doing, pct, visualState = null) {
     $('liveBar').classList.add('show');
     $('liveDoing').textContent = doing;
     if (pct !== null && pct !== undefined) {
@@ -136,7 +173,9 @@
       $('progressFill').style.width = `${livePctVal}%`;
       $('livePct').textContent = `${livePctVal}%`;
       if (state.running) $('orbLabel').textContent = `${livePctVal}%`;
+      setOrbProgress(livePctVal, visualState || (state.running ? 'running' : undefined));
     }
+    if (visualState) setLiveVisualState(visualState);
   }
 
   function startSmoothTicker(capPct) {
@@ -148,6 +187,7 @@
         $('progressFill').style.width = `${livePctVal}%`;
         $('livePct').textContent = `${livePctVal}%`;
         $('orbLabel').textContent = `${livePctVal}%`;
+        setOrbProgress(livePctVal, 'running');
       }
     }, 320);
   }
@@ -226,8 +266,8 @@
     document.querySelectorAll('#view-plan input, #view-plan select').forEach((el) => {
       el.disabled = locked;
     });
-    $('btnStopRun').style.display = locked ? 'inline-flex' : 'none';
-    $('btnStopRun').textContent = state.lang === 'es' ? 'Detener' : 'Stop';
+    $('liveStopRow').style.display = locked ? 'block' : 'none';
+    $('btnStopText').textContent = state.lang === 'es' ? 'Detener prueba' : 'Stop test';
   }
 
   function stopActiveRun() {
@@ -240,7 +280,8 @@
     $('btnRunFull').classList.remove('scanning');
     $('orbIco').innerHTML = PLAY_SVG;
     $('orbLabel').textContent = T().orbStart;
-    $('liveDoing').textContent = state.lang === 'es' ? 'Prueba detenida — puedes cambiar servidor o ajustes' : 'Test stopped — safe to change server or settings';
+    setLiveVisualState('stopped');
+    $('liveDoing').textContent = state.lang === 'es' ? 'Prueba detenida — ya puedes cambiar servidor o ajustes' : 'Test stopped — safe to change server or settings';
     renderAll();
   }
 
@@ -347,7 +388,8 @@
 
     try {
       const provNames = { cloudflare: 'Cloudflare', mlab: 'M-Lab (Google)', fastly: 'Fastly CDN', multi: 'Cloudflare + M-Lab' };
-      setLiveProgress(`${provNames[lockedProvider] || lockedProvider} · ${T().stepsDoing.system}`, 5);
+      setLiveVisualState('running');
+      setLiveProgress(`${provNames[lockedProvider] || lockedProvider} · ${T().stepsDoing.system}`, 5, 'running');
       startSmoothTicker(18);
       await runModule('system', 10, 20, true, myToken, lockedProvider);
       if (myToken !== activeRunToken) return;
@@ -384,7 +426,7 @@
         state.runHistory = [entry, ...(state.runHistory || [])].slice(0, 10);
       }
       renderAll();
-      setLiveProgress(`${provNames[lockedProvider] || lockedProvider} · ${analysis.overall}/100 (${analysis.grade})`, 100);
+      setLiveProgress(`${provNames[lockedProvider] || lockedProvider} · ${analysis.overall}/100 (${analysis.grade})`, 100, 'done');
     } finally {
       if (myToken === activeRunToken) {
         stopSmoothTicker();
