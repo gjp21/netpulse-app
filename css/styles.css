@@ -429,10 +429,14 @@ svg.ico-xs { width: 13px; height: 13px; flex-shrink: 0; }
 }
 .quick-tile:hover { border-color: rgba(56, 189, 248, 0.38); background: var(--surface-2); transform: translateY(-2px); }
 .quick-tile .q-badge {
-  width: 40px; height: 40px; border-radius: 12px;
-  background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.22);
+  width: 42px; height: 42px; border-radius: 13px;
+  background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.28);
   display: grid; place-items: center; color: var(--accent);
 }
+.quick-tile .q-badge.qb-cyan { background: rgba(56, 189, 248, 0.13); border-color: rgba(56, 189, 248, 0.32); }
+.quick-tile .q-badge.qb-orange { background: rgba(251, 146, 60, 0.13); border-color: rgba(251, 146, 60, 0.32); }
+.quick-tile .q-badge.qb-green { background: rgba(52, 211, 153, 0.13); border-color: rgba(52, 211, 153, 0.32); }
+.quick-tile .q-badge.qb-violet { background: rgba(167, 139, 250, 0.14); border-color: rgba(167, 139, 250, 0.34); }
 .quick-tile .q-title { font-weight: 650; font-size: 13px; letter-spacing: -0.01em; }
 
 .guide-pill {
