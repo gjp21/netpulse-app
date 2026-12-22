@@ -193,9 +193,26 @@ window.NetPulseCharts = (function () {
 
   function arrow(x1, y1, x2, y2, label) {
     const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    const isVert = Math.abs(y2 - y1) > 10;
+    const isAct = label && /ACTI|SAVE|AHORRO|LAN|LAG|STALL/i.test(label);
+    const strokeCol = isAct ? '#38bdf8' : '#64748b';
+    const markerId = isAct ? 'npArrowAct' : 'npArrow';
+    const d = isVert
+      ? `M ${x1} ${y1} C ${x1} ${my}, ${x2} ${my}, ${x2} ${y2}`
+      : `M ${x1} ${y1} L ${x2} ${y2}`;
+    let lblSvg = '';
+    if (label) {
+      const pw = Math.max(40, label.length * 7.2 + 16);
+      const pillBg = isLight() ? (isAct ? '#e0f2fe' : '#f1f5f9') : (isAct ? '#0c2744' : '#0f172a');
+      const pillStroke = isAct ? '#38bdf8' : (isLight() ? '#cbd5e1' : '#334155');
+      const pillTxt = isAct ? (isLight() ? '#0369a1' : '#7dd3fc') : (isLight() ? '#475569' : '#94a3b8');
+      lblSvg = `
+        <rect x="${(mx - pw / 2).toFixed(1)}" y="${(my - 10).toFixed(1)}" width="${pw.toFixed(1)}" height="20" rx="10" fill="${pillBg}" stroke="${pillStroke}" stroke-width="1.2"/>
+        <text x="${mx.toFixed(1)}" y="${(my + 3.5).toFixed(1)}" text-anchor="middle" fill="${pillTxt}" font-size="9.5" font-weight="750">${esc(label)}</text>`;
+    }
     return `
-      <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#64748b" stroke-width="1.8" marker-end="url(#npArrow)"/>
-      ${label ? `<text x="${mx}" y="${my - 5}" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="600">${esc(label)}</text>` : ''}`;
+      <path d="${d}" fill="none" stroke="${strokeCol}" stroke-width="${isAct ? 2.2 : 1.7}" marker-end="url(#${markerId})"/>
+      ${lblSvg}`;
   }
 
   function renderFlowchart(el, flowId, state, analysis, lang) {
@@ -208,7 +225,10 @@ window.NetPulseCharts = (function () {
     const spd = state.speed || {};
     const roi = analysis.roi;
 
-    const defs = `<defs><marker id="npArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/></marker></defs>`;
+    const defs = `<defs>
+      <marker id="npArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/></marker>
+      <marker id="npArrowAct" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/></marker>
+    </defs>`;
 
     if (flowId === 'slow') {
       const gwAvg = sys.gatewayPing && sys.gatewayPing.avg !== null ? sys.gatewayPing.avg : null;

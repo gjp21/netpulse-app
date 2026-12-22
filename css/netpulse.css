@@ -273,14 +273,18 @@ svg.ico-xs { width: 13px; height: 13px; flex: 0 0 auto; }
   .desk-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 26px; }
   .desk-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
   .desk-grid-2 > .card { margin-bottom: 0; }
+  /* Independent 2-column masonry flow so collapsing one card never leaves orphan empty voids beneath it */
   #doList, #dontList, #glossaryList, #proPlaybookList {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start;
+    display: block; column-count: 2; column-gap: 12px;
   }
-  #doList details.tip-card, #dontList details.tip-card, #glossaryList details.tip-card, #proPlaybookList details.tip-card { margin-bottom: 0; }
-  #doList > details.tip-card:only-child,
-  #dontList > details.tip-card:only-child,
-  #glossaryList > details.tip-card:only-child {
-    grid-column: 1 / -1;
+  #doList:has(> details.tip-card:only-child),
+  #dontList:has(> details.tip-card:only-child),
+  #glossaryList:has(> details.tip-card:only-child) {
+    column-count: 1;
+  }
+  #doList details.tip-card, #dontList details.tip-card, #glossaryList details.tip-card, #proPlaybookList details.tip-card {
+    break-inside: avoid; -webkit-column-break-inside: avoid;
+    margin-bottom: 12px; display: block; width: 100%;
   }
   #view-plan .grid-4 { grid-template-columns: repeat(2, 1fr); }
 }
