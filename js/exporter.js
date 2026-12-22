@@ -95,11 +95,13 @@ window.NetPulseExporter = (function () {
 ${analysis.categories.map((c) => `| ${c.id.toUpperCase()} | **${c.score}/100** | ${c.note} |`).join('\n')}
 
 ## 2. Speedtest & Bufferbloat
+- **Provider / Server:** ${spd.providerLabel || 'Cloudflare Speed'} (${spd.serverColo || 'Auto'})
 - **Download:** ${spd.downloadMbps ?? 'Not run'} Mbps
 - **Upload:** ${spd.uploadMbps ?? 'Not run'} Mbps
 - **Idle Ping / Jitter:** ${spd.idlePingMs ?? 'N/A'} ms / ${spd.jitterMs ?? 'N/A'} ms
 - **Loaded Ping (Down / Up):** ${spd.loadedDownPingMs ?? 'N/A'} ms / ${spd.loadedUpPingMs ?? 'N/A'} ms
 - **Bufferbloat Delta / Grade:** +${spd.bufferbloatDeltaMs ?? 'N/A'} ms (**${spd.bufferbloatGrade || 'N/A'}**)
+${spd.comparison ? '\n### Multi-Provider Comparison\n' + spd.comparison.map((c) => `- **${c.name} (${c.colo || ''}):** ${c.down} ↓ / ${c.up} ↑ Mbps | Ping ${c.ping} ms | Bloat ${c.bloat}`).join('\n') : ''}
 
 ## 3. ISP Plan Efficiency & Household ROI Profile
 - **Paid Plan:** ${roi.planDown} Mbps Down / ${roi.planUp} Mbps Up ($${roi.cost}/mo, Technology: ${roi.ispType})

@@ -60,6 +60,17 @@
         <p class="hero-sub" data-i18n="heroSub">Mide velocidad real, estabilidad, zonas muertas y descubre si aprovechas tu plan de Internet. 100% seguro y de solo lectura.</p>
         <button id="btnRunFull" class="btn-hero" type="button" data-i18n="btnScanMain">▶ Analizar Mi Red Ahora</button>
 
+        <!-- Clean 1-Tap Speedtest Provider Selector -->
+        <div style="margin-top:12px;">
+          <div style="font-size:11px;color:var(--text-dim);margin-bottom:6px;font-weight:600;" id="lblProvider" data-i18n="lblProvider">Servidor Speedtest:</div>
+          <div class="chip-row" id="providerChips" style="justify-content:center;margin-bottom:0;">
+            <button class="chip active" data-provider="cloudflare" type="button">☁️ Cloudflare</button>
+            <button class="chip" data-provider="mlab" type="button">🌐 M-Lab (Google)</button>
+            <button class="chip" data-provider="fastly" type="button">⚡ Fastly CDN</button>
+            <button class="chip" data-provider="multi" type="button">🔀 Comparar</button>
+          </div>
+        </div>
+
         <!-- Compact Live Progress Strip -->
         <div id="liveStrip" class="live-strip">
           <div class="live-strip-top">
@@ -74,9 +85,13 @@
       <!-- Scan Results Summary Card (hidden until first scan or demo) -->
       <div id="resultSummaryCard" class="card" style="display:none;">
         <div class="card-header">
-          <h2 data-i18n="resHeading">Resultado de Tu Red</h2>
+          <div>
+            <h2 data-i18n="resHeading">Resultado de Tu Red</h2>
+            <div id="speedProviderBadge" class="card-sub"></div>
+          </div>
           <button id="btnQuickRescan" class="btn btn-sm" type="button">↻</button>
         </div>
+        <div id="providerCompareBox" style="display:none;margin-bottom:10px;"></div>
         <div class="summary-hero">
           <div id="gaugeWrap"></div>
           <div>
@@ -337,6 +352,19 @@
           <button id="btnImportJson" class="btn" type="button">📊 Comparar Antes / Después</button>
           <input id="jsonFileInput" type="file" accept=".json" style="display:none;" />
           <button id="btnDemo" class="btn btn-amber" type="button">✨ Cargar Ejemplo Demo</button>
+        </div>
+      </details>
+
+      <!-- External Cross-Check Speedtests (Ookla, Fast.com, Waveform) -->
+      <details class="acc">
+        <summary>🔗 Otros Medidores Externos (Ookla / Fast.com / Waveform)</summary>
+        <div class="acc-body">
+          <div class="card-sub" style="margin-bottom:10px;">Si deseas cruzar resultados contra sitios externos que bloquean ejecución embebida:</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="btn btn-sm" href="https://www.speedtest.net/" target="_blank" rel="noopener">🚀 Ookla Speedtest.net ↗</a>
+            <a class="btn btn-sm" href="https://fast.com/" target="_blank" rel="noopener">🎬 Fast.com (Netflix) ↗</a>
+            <a class="btn btn-sm" href="https://www.waveform.com/tools/bufferbloat" target="_blank" rel="noopener">📈 Waveform Bufferbloat ↗</a>
+          </div>
         </div>
       </details>
 

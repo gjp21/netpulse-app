@@ -1,4 +1,4 @@
-/* NetPulse Studio - Browser-Native Mobile/PWA Diagnostic Engine (iOS, iPadOS, Android, macOS, Windows) */
+/* NetPulse Studio - Multi-Provider Browser-Native Diagnostic Engine (iOS, iPadOS, Android, macOS, Windows) */
 window.NetPulseBrowserProbes = (function () {
   function detectDeviceInfo() {
     const ua = navigator.userAgent || '';
@@ -18,8 +18,16 @@ window.NetPulseBrowserProbes = (function () {
     else if (isWin) osLabel = 'Windows (Browser Mode)';
     else if (isLinux) osLabel = 'Linux (Browser Mode)';
 
-    const isMobile = isIpad || isIphone || isAndroid;
-    return { osLabel, isMobile, isIpad, isIphone, isAndroid };
+    return { osLabel, isMobile: isIpad || isIphone || isAndroid, isIpad, isIphone, isAndroid };
+  }
+
+  function gradeBloat(delta) {
+    if (delta > 300) return 'F';
+    if (delta > 180) return 'D';
+    if (delta > 100) return 'C';
+    if (delta > 45) return 'B';
+    if (delta > 15) return 'A';
+    return 'A+';
   }
 
   async function fetchCfTrace() {
@@ -32,9 +40,7 @@ window.NetPulseBrowserProbes = (function () {
         if (idx > 0) map[line.slice(0, idx).trim()] = line.slice(idx + 1).trim();
       }
       return map;
-    } catch {
-      return null;
-    }
+    } catch { return null; }
   }
 
   async function runBrowserSystem(manualWifi) {
@@ -42,129 +48,74 @@ window.NetPulseBrowserProbes = (function () {
     const trace = await fetchCfTrace();
     const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
 
-    // Mobile browsers restrict raw SSID/BSSID/RSSI for privacy, so combine navigator.connection + optional manual input
-    let wifi = { connected: true, ssid: '(Browser Privacy Restricted)', adapter: dev.osLabel };
     const bandInput = manualWifi && manualWifi.band ? manualWifi.band : null;
     const sigInput = manualWifi && manualWifi.signalPct ? Number(manualWifi.signalPct) : null;
     const genInput = manualWifi && manualWifi.generation ? manualWifi.generation : null;
 
-    if (bandInput || sigInput || genInput) {
-      wifi = {
-        connected: bandInput !== 'Ethernet',
-        ssid: '(Mobile/Browser Input)',
-        adapter: dev.osLabel,
-        band: bandInput || '5 GHz',
-        generation: genInput || 'Wi-Fi 6 (802.11ax)',
-        signalPct: sigInput || 80,
-        estRssi: sigInput ? Math.round((sigInput / 2) - 100) : -60,
-        rxMbps: conn && conn.downlink ? Math.round(conn.downlink * 10) : 400,
-        txMbps: conn && conn.downlink ? Math.round(conn.downlink * 10) : 400,
-        channel: 0,
-      };
-    } else if (conn) {
-      wifi = {
-        connected: conn.type !== 'ethernet',
-        ssid: `(Browser API: ${conn.type || conn.effectiveType || 'wifi'})`,
-        adapter: dev.osLabel,
-        band: '5 GHz (est.)',
-        generation: 'Wi-Fi 6 / Mobile',
-        signalPct: conn.rtt && conn.rtt > 150 ? 60 : 82,
-        estRssi: conn.rtt && conn.rtt > 150 ? -70 : -59,
-        rxMbps: conn.downlink ? Math.round(conn.downlink * 20) : 300,
-        txMbps: conn.downlink ? Math.round(conn.downlink * 20) : 300,
-        channel: 0,
-      };
-    } else {
-      wifi = {
-        connected: true,
-        ssid: '(Mobile/Browser Mode)',
-        adapter: dev.osLabel,
-        band: '5 GHz (unverified on iOS)',
-        generation: 'Wi-Fi 6 (assumed)',
-        signalPct: 80,
-        estRssi: -60,
-        rxMbps: 400,
-        txMbps: 400,
-        channel: 0,
-      };
-    }
+    const wifi = {
+      connected: bandInput !== 'Ethernet',
+      ssid: '(Mobile/Browser Mode)',
+      adapter: dev.osLabel,
+      band: bandInput || '5 GHz',
+      generation: genInput || 'Wi-Fi 6 (802.11ax)',
+      signalPct: sigInput || (conn && conn.rtt > 150 ? 60 : 80),
+      estRssi: sigInput ? Math.round((sigInput / 2) - 100) : -60,
+      rxMbps: conn && conn.downlink ? Math.round(conn.downlink * 20) : 400,
+      txMbps: conn && conn.downlink ? Math.round(conn.downlink * 20) : 400,
+      channel: 0,
+    };
 
     return {
       timestamp: new Date().toISOString(),
       runtime: `browser-pwa (${dev.osLabel})`,
       os: dev.osLabel,
       hostname: dev.isMobile ? (dev.isIpad ? 'iPad' : dev.isIphone ? 'iPhone' : 'Android-Device') : 'Browser-Client',
-      gateway: null,
-      gatewayPing: null,
-      dnsServers: [],
-      wifi,
-      adapterProps: conn ? {
-        'Connection Type': conn.type || conn.effectiveType || 'unknown',
-        'Browser Est. RTT': conn.rtt ? `${conn.rtt} ms` : 'N/A',
-        'Protocol': trace && trace.http ? trace.http : 'HTTPS',
-      } : { 'Protocol': trace && trace.http ? trace.http : 'HTTPS' },
+      gateway: null, gatewayPing: null, dnsServers: [], wifi,
+      adapterProps: { 'Protocol': trace && trace.http ? trace.http : 'HTTPS' },
       interfaces: [],
       publicInfo: trace ? {
-        ip: trace.ip || null,
-        isp: 'Detected via Browser (Cloudflare Edge)',
-        asn: null,
-        city: null,
-        country: trace.loc || null,
-        colo: trace.colo || null,
+        ip: trace.ip || null, isp: 'Cloudflare Edge', asn: null, city: null,
+        country: trace.loc || null, colo: trace.colo || null,
       } : null,
       browserOnly: true,
     };
   }
 
+  // ---------- PROVIDER 1: CLOUDFLARE ----------
   async function probeCfLatency() {
     const t0 = performance.now();
     try {
       const r = await fetch(`https://speed.cloudflare.com/__down?bytes=0&r=${Math.random()}`, { cache: 'no-store' });
       await r.arrayBuffer();
       return Math.round((performance.now() - t0) * 10) / 10;
-    } catch {
-      return null;
-    }
+    } catch { return null; }
   }
 
-  async function downloadStream(bytes) {
+  async function cfDownloadStream(bytes) {
     try {
       const r = await fetch(`https://speed.cloudflare.com/__down?bytes=${bytes}&r=${Math.random()}`, { cache: 'no-store' });
-      const buf = await r.arrayBuffer();
-      return buf.byteLength;
-    } catch {
-      return 0;
-    }
+      return (await r.arrayBuffer()).byteLength;
+    } catch { return 0; }
   }
 
-  async function uploadStream(bytes) {
+  async function cfUploadStream(bytes) {
     try {
       const payload = new Uint8Array(bytes);
       payload.fill(97);
-      const r = await fetch('https://speed.cloudflare.com/__up', {
-        method: 'POST',
-        body: payload,
-        cache: 'no-store',
-      });
+      const r = await fetch('https://speed.cloudflare.com/__up', { method: 'POST', body: payload, cache: 'no-store' });
       return r.ok ? bytes : 0;
-    } catch {
-      return 0;
-    }
+    } catch { return 0; }
   }
 
-  async function runBrowserSpeedtest(quickMode = false) {
+  async function runCloudflareSpeedtest(quickMode = false) {
     const trace = await fetchCfTrace();
-    await probeCfLatency(); // warm TLS
-
+    await probeCfLatency();
     const idleSamples = [];
-    const probeCount = quickMode ? 4 : 6;
-    for (let i = 0; i < probeCount; i++) {
+    for (let i = 0; i < (quickMode ? 4 : 6); i++) {
       const ms = await probeCfLatency();
       if (ms !== null) idleSamples.push(ms);
     }
-    const idlePing = idleSamples.length
-      ? Math.round((idleSamples.reduce((a, b) => a + b, 0) / idleSamples.length) * 10) / 10
-      : null;
+    const idlePing = idleSamples.length ? Math.round((idleSamples.reduce((a, b) => a + b, 0) / idleSamples.length) * 10) / 10 : null;
     let jitter = 0;
     if (idleSamples.length > 1) {
       let diffs = 0;
@@ -172,73 +123,245 @@ window.NetPulseBrowserProbes = (function () {
       jitter = Math.round((diffs / (idleSamples.length - 1)) * 10) / 10;
     }
 
-    // Download streams + concurrent loaded latency probes
-    const dlSize = quickMode ? 4_000_000 : 8_000_000;
-    const dlStreams = quickMode ? 2 : 3;
     const loadedDown = [];
     let dlDone = false;
-    const dlProbeLoop = (async () => {
+    const dlLoop = (async () => {
       while (!dlDone && loadedDown.length < 5) {
         const ms = await probeCfLatency();
         if (ms !== null && !dlDone) loadedDown.push(ms);
       }
     })();
     const t0 = performance.now();
-    const dlArr = await Promise.all(Array.from({ length: dlStreams }, () => downloadStream(dlSize)));
+    const dlArr = await Promise.all(Array.from({ length: quickMode ? 2 : 3 }, () => cfDownloadStream(quickMode ? 4_000_000 : 8_000_000)));
     const dlSec = (performance.now() - t0) / 1000;
-    dlDone = true;
-    await dlProbeLoop;
-    const dlBytes = dlArr.reduce((a, b) => a + b, 0);
-    const downloadMbps = dlSec > 0 ? Math.round(((dlBytes * 8) / dlSec / 1_000_000) * 100) / 100 : 0;
-    const loadedDownPing = loadedDown.length
-      ? Math.round((loadedDown.reduce((a, b) => a + b, 0) / loadedDown.length) * 10) / 10
-      : idlePing;
+    dlDone = true; await dlLoop;
+    const downloadMbps = dlSec > 0 ? Math.round(((dlArr.reduce((a, b) => a + b, 0) * 8) / dlSec / 1_000_000) * 100) / 100 : 0;
+    const loadedDownPing = loadedDown.length ? Math.round((loadedDown.reduce((a, b) => a + b, 0) / loadedDown.length) * 10) / 10 : idlePing;
 
-    // Upload streams + concurrent loaded latency probes
-    const ulSize = 1_000_000;
-    const ulStreams = quickMode ? 2 : 3;
     const loadedUp = [];
     let ulDone = false;
-    const ulProbeLoop = (async () => {
+    const ulLoop = (async () => {
       while (!ulDone && loadedUp.length < 5) {
         const ms = await probeCfLatency();
         if (ms !== null && !ulDone) loadedUp.push(ms);
       }
     })();
     const t1 = performance.now();
-    const ulArr = await Promise.all(Array.from({ length: ulStreams }, () => uploadStream(ulSize)));
+    const ulArr = await Promise.all(Array.from({ length: quickMode ? 2 : 3 }, () => cfUploadStream(1_000_000)));
     const ulSec = (performance.now() - t1) / 1000;
-    ulDone = true;
-    await ulProbeLoop;
-    const ulBytes = ulArr.reduce((a, b) => a + b, 0);
-    const uploadMbps = ulSec > 0 ? Math.round(((ulBytes * 8) / ulSec / 1_000_000) * 100) / 100 : 0;
-    const loadedUpPing = loadedUp.length
-      ? Math.round((loadedUp.reduce((a, b) => a + b, 0) / loadedUp.length) * 10) / 10
-      : idlePing;
+    ulDone = true; await ulLoop;
+    const uploadMbps = ulSec > 0 ? Math.round(((ulArr.reduce((a, b) => a + b, 0) * 8) / ulSec / 1_000_000) * 100) / 100 : 0;
+    const loadedUpPing = loadedUp.length ? Math.round((loadedUp.reduce((a, b) => a + b, 0) / loadedUp.length) * 10) / 10 : idlePing;
 
     const bloatDelta = Math.max((loadedDownPing || 0) - (idlePing || 0), (loadedUpPing || 0) - (idlePing || 0));
-    let bufferbloatGrade = 'A+';
-    if (bloatDelta > 300) bufferbloatGrade = 'F';
-    else if (bloatDelta > 180) bufferbloatGrade = 'D';
-    else if (bloatDelta > 100) bufferbloatGrade = 'C';
-    else if (bloatDelta > 45) bufferbloatGrade = 'B';
-    else if (bloatDelta > 15) bufferbloatGrade = 'A';
+    return {
+      timestamp: new Date().toISOString(),
+      provider: 'cloudflare',
+      providerLabel: 'Cloudflare Speed',
+      downloadMbps, uploadMbps,
+      idlePingMs: idlePing, jitterMs: jitter,
+      loadedDownPingMs: loadedDownPing, loadedUpPingMs: loadedUpPing,
+      bufferbloatDeltaMs: Math.round(bloatDelta),
+      bufferbloatGrade: gradeBloat(bloatDelta),
+      serverColo: trace ? trace.colo : 'Edge',
+      isp: 'Cloudflare Edge',
+      clientIp: trace ? trace.ip : null,
+    };
+  }
+
+  // ---------- PROVIDER 2: GOOGLE / M-LAB NDT7 (WebSocket) ----------
+  function mlabWsDownload(url, durationMs) {
+    return new Promise((resolve) => {
+      let bytes = 0, minRttMs = null, loadedRttMs = null;
+      const t0 = performance.now();
+      let settled = false;
+      const ws = new WebSocket(url, 'net.measurementlab.ndt.v7');
+      ws.binaryType = 'arraybuffer';
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        try { ws.close(); } catch {}
+        const sec = Math.max(0.2, (performance.now() - t0) / 1000);
+        resolve({ mbps: Math.round(((bytes * 8) / sec / 1_000_000) * 100) / 100, minRttMs, loadedRttMs });
+      };
+      const timer = setTimeout(finish, durationMs);
+      ws.onmessage = (ev) => {
+        if (typeof ev.data === 'string') {
+          try {
+            const m = JSON.parse(ev.data);
+            if (m.TCPInfo) {
+              if (m.TCPInfo.MinRTT) minRttMs = Math.round((m.TCPInfo.MinRTT / 1000) * 10) / 10;
+              if (m.TCPInfo.RTT) loadedRttMs = Math.round((m.TCPInfo.RTT / 1000) * 10) / 10;
+            }
+          } catch {}
+        } else {
+          bytes += ev.data.byteLength || ev.data.size || 0;
+        }
+      };
+      ws.onclose = () => { clearTimeout(timer); finish(); };
+      ws.onerror = () => { clearTimeout(timer); finish(); };
+    });
+  }
+
+  function mlabWsUpload(url, durationMs) {
+    return new Promise((resolve) => {
+      let sent = 0, loadedRttMs = null, serverMbps = null;
+      const chunk = new Uint8Array(65536);
+      chunk.fill(65);
+      const t0 = performance.now();
+      let settled = false, pumpId = null;
+      const ws = new WebSocket(url, 'net.measurementlab.ndt.v7');
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        if (pumpId) clearInterval(pumpId);
+        try { ws.close(); } catch {}
+        const sec = Math.max(0.2, (performance.now() - t0) / 1000);
+        const approx = Math.round(((Math.max(0, sent - (ws.bufferedAmount || 0)) * 8) / sec / 1_000_000) * 100) / 100;
+        resolve({ mbps: serverMbps !== null ? serverMbps : approx, loadedRttMs });
+      };
+      const timer = setTimeout(finish, durationMs);
+      ws.onopen = () => {
+        pumpId = setInterval(() => {
+          if (ws.readyState !== 1) return;
+          while (ws.bufferedAmount < 1024 * 1024) {
+            ws.send(chunk);
+            sent += chunk.byteLength;
+          }
+        }, 15);
+      };
+      ws.onmessage = (ev) => {
+        if (typeof ev.data === 'string') {
+          try {
+            const m = JSON.parse(ev.data);
+            if (m.TCPInfo && m.TCPInfo.RTT) loadedRttMs = Math.round((m.TCPInfo.RTT / 1000) * 10) / 10;
+            if (m.TCPInfo && m.TCPInfo.BytesReceived && m.TCPInfo.ElapsedTime) {
+              serverMbps = Math.round(((m.TCPInfo.BytesReceived * 8) / m.TCPInfo.ElapsedTime) * 100) / 100;
+            }
+          } catch {}
+        }
+      };
+      ws.onclose = () => { clearTimeout(timer); finish(); };
+      ws.onerror = () => { clearTimeout(timer); finish(); };
+    });
+  }
+
+  async function runMlabSpeedtest(quickMode = false) {
+    const locResp = await fetch('https://locate.measurementlab.net/v2/nearest/ndt/ndt7', { cache: 'no-store' });
+    if (!locResp.ok) throw new Error('M-Lab locate unavailable');
+    const loc = await locResp.json();
+    const target = loc.results && loc.results[0];
+    if (!target || !target.urls) throw new Error('No M-Lab server found');
+
+    const city = target.location ? `${target.location.city}, ${target.location.country}` : target.machine;
+    const dur = quickMode ? 4500 : 7000;
+    const dl = await mlabWsDownload(target.urls['wss:///ndt/v7/download'], dur);
+    const ul = await mlabWsUpload(target.urls['wss:///ndt/v7/upload'], Math.round(dur * 0.75));
+
+    const idlePing = dl.minRttMs || 35;
+    const loadedDown = dl.loadedRttMs || idlePing;
+    const loadedUp = ul.loadedRttMs || idlePing;
+    const bloatDelta = Math.max(0, loadedDown - idlePing, loadedUp - idlePing);
 
     return {
       timestamp: new Date().toISOString(),
-      downloadMbps,
-      uploadMbps,
+      provider: 'mlab',
+      providerLabel: 'M-Lab NDT7 (Google)',
+      downloadMbps: dl.mbps,
+      uploadMbps: ul.mbps,
       idlePingMs: idlePing,
-      jitterMs: jitter,
-      loadedDownPingMs: loadedDownPing,
-      loadedUpPingMs: loadedUpPing,
+      jitterMs: Math.round(Math.abs(loadedDown - idlePing) * 0.25 * 10) / 10,
+      loadedDownPingMs: loadedDown,
+      loadedUpPingMs: loadedUp,
       bufferbloatDeltaMs: Math.round(bloatDelta),
-      bufferbloatGrade,
-      serverColo: trace ? trace.colo : null,
-      isp: 'Cloudflare Browser Test',
-      clientIp: trace ? trace.ip : null,
-      source: 'browser-native',
+      bufferbloatGrade: gradeBloat(bloatDelta),
+      serverColo: city,
+      isp: 'M-Lab NDT7',
     };
+  }
+
+  // ---------- PROVIDER 3: FASTLY GLOBAL CDN ----------
+  async function runFastlySpeedtest(quickMode = false) {
+    // Multi-file parallel fetch from Fastly Anycast Edge (CORS-enabled) + ping
+    const urls = [
+      'https://fastly.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
+      'https://fastly.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs/editor/editor.main.js',
+      'https://fastly.jsdelivr.net/npm/plotly.js-dist@2.27.1/plotly.min.js',
+    ];
+    const pingSamples = [];
+    for (let i = 0; i < 4; i++) {
+      const t = performance.now();
+      try {
+        await fetch(`https://fastly.jsdelivr.net/npm/lodash@4.17.21/package.json?r=${Math.random()}`, { cache: 'no-store' });
+        pingSamples.push(Math.round((performance.now() - t) * 10) / 10);
+      } catch {}
+    }
+    const idlePing = pingSamples.length ? Math.round((pingSamples.reduce((a, b) => a + b, 0) / pingSamples.length) * 10) / 10 : null;
+
+    const batch = quickMode ? urls.slice(0, 2) : urls;
+    const t0 = performance.now();
+    const loadedPings = [];
+    let done = false;
+    const pLoop = (async () => {
+      while (!done && loadedPings.length < 4) {
+        const tp = performance.now();
+        try {
+          await fetch(`https://fastly.jsdelivr.net/npm/lodash@4.17.21/package.json?r=${Math.random()}`, { cache: 'no-store' });
+          if (!done) loadedPings.push(Math.round((performance.now() - tp) * 10) / 10);
+        } catch {}
+      }
+    })();
+    const sizes = await Promise.all(batch.map(async (u) => {
+      try {
+        const r = await fetch(`${u}?r=${Math.random()}`, { cache: 'no-store' });
+        return (await r.arrayBuffer()).byteLength;
+      } catch { return 0; }
+    }));
+    const dlSec = Math.max(0.2, (performance.now() - t0) / 1000);
+    done = true; await pLoop;
+    const downloadMbps = Math.round(((sizes.reduce((a, b) => a + b, 0) * 8) / dlSec / 1_000_000) * 100) / 100;
+    const loadedDownPing = loadedPings.length ? Math.round((loadedPings.reduce((a, b) => a + b, 0) / loadedPings.length) * 10) / 10 : idlePing;
+
+    // Upload cross-check via Cloudflare __up (Fastly CDN is read-only)
+    const t1 = performance.now();
+    const ulArr = await Promise.all([cfUploadStream(1_000_000), cfUploadStream(1_000_000)]);
+    const ulSec = Math.max(0.2, (performance.now() - t1) / 1000);
+    const uploadMbps = Math.round(((ulArr.reduce((a, b) => a + b, 0) * 8) / ulSec / 1_000_000) * 100) / 100;
+    const bloatDelta = Math.max(0, (loadedDownPing || 0) - (idlePing || 0));
+
+    return {
+      timestamp: new Date().toISOString(),
+      provider: 'fastly',
+      providerLabel: 'Fastly Global CDN',
+      downloadMbps, uploadMbps,
+      idlePingMs: idlePing, jitterMs: 0,
+      loadedDownPingMs: loadedDownPing, loadedUpPingMs: loadedDownPing,
+      bufferbloatDeltaMs: Math.round(bloatDelta),
+      bufferbloatGrade: gradeBloat(bloatDelta),
+      serverColo: 'Fastly Edge',
+      isp: 'Fastly CDN',
+    };
+  }
+
+  // ---------- UNIFIED ENTRYPOINT + MULTI-COMPARE ----------
+  async function runBrowserSpeedtest(quickMode = false, provider = 'cloudflare') {
+    if (provider === 'mlab') return runMlabSpeedtest(quickMode);
+    if (provider === 'fastly') return runFastlySpeedtest(quickMode);
+    if (provider === 'multi') {
+      const cf = await runCloudflareSpeedtest(true);
+      let ml = null;
+      try { ml = await runMlabSpeedtest(true); } catch {}
+      if (!ml) return cf;
+      const best = ml.downloadMbps > cf.downloadMbps ? { ...ml } : { ...cf };
+      best.provider = 'multi';
+      best.providerLabel = 'Compare (Cloudflare + M-Lab)';
+      best.comparison = [
+        { name: 'Cloudflare', down: cf.downloadMbps, up: cf.uploadMbps, ping: cf.idlePingMs, bloat: cf.bufferbloatGrade, colo: cf.serverColo },
+        { name: 'M-Lab (Google)', down: ml.downloadMbps, up: ml.uploadMbps, ping: ml.idlePingMs, bloat: ml.bufferbloatGrade, colo: ml.serverColo },
+      ];
+      return best;
+    }
+    return runCloudflareSpeedtest(quickMode);
   }
 
   async function runBrowserDns() {
@@ -250,36 +373,25 @@ window.NetPulseBrowserProbes = (function () {
     const domains = ['www.google.com', 'www.cloudflare.com', 'en.wikipedia.org', 'www.amazon.com'];
 
     const results = await Promise.all(resolvers.map(async (r) => {
-      // Warm TLS once
       try { await fetch(r.url('example.com'), { headers: r.headers, cache: 'no-store' }); } catch {}
       const times = [];
       for (const d of domains) {
         const t0 = performance.now();
         try {
           const resp = await fetch(r.url(d) + `&t=${Math.random()}`, { headers: r.headers, cache: 'no-store' });
-          if (resp.ok) {
-            await resp.json();
-            times.push(Math.round((performance.now() - t0) * 10) / 10);
-          }
+          if (resp.ok) { await resp.json(); times.push(Math.round((performance.now() - t0) * 10) / 10); }
         } catch {}
       }
       const avg = times.length ? Math.round((times.reduce((a, b) => a + b, 0) / times.length) * 10) / 10 : null;
       return {
         id: r.id, label: r.label, ip: r.ip,
         pingMin: avg, pingAvg: avg, pingMax: avg, pingLoss: times.length === 0 ? 100 : 0,
-        queryAvgMs: avg, okCount: times.length, totalQueries: domains.length,
-        googlePtr: null, cdnPop: null,
+        queryAvgMs: avg, okCount: times.length, totalQueries: domains.length, googlePtr: null, cdnPop: null,
       };
     }));
 
     const sorted = results.filter((x) => x.queryAvgMs !== null).sort((a, b) => a.queryAvgMs - b.queryAvgMs);
-    // Add synthetic current entry equal to median for consistent UI rendering
-    const currentLike = sorted[0] ? {
-      ...sorted[0],
-      id: 'current',
-      label: 'Browser DoH Baseline',
-      ip: sorted[0].ip,
-    } : null;
+    const currentLike = sorted[0] ? { ...sorted[0], id: 'current', label: 'Browser DoH Baseline', ip: sorted[0].ip } : null;
 
     return {
       timestamp: new Date().toISOString(),

@@ -10,6 +10,7 @@
     activeView: 'home',
     activeSeg: 'do',
     activeFlow: 'slow',
+    speedProvider: (localStorage.getItem('np_speed_provider') || 'cloudflare'),
     running: false,
     system: null,
     dns: null,
@@ -129,14 +130,14 @@
   async function runModule(key, pctStart, pctEnd) {
     const nar = T().stepsNarration[key];
     setLiveProgress(nar.doing, nar.takeaway, pctStart);
-    const useBrowserNative = !state.online || (state.isRemoteLan && key === 'speed');
+    const useBrowserNative = !state.online || (state.isRemoteLan && key === 'speed') || (key === 'speed' && state.speedProvider !== 'cloudflare');
 
     if (useBrowserNative) {
       try {
         const bp = window.NetPulseBrowserProbes;
         if (key === 'system') state.system = await bp.runBrowserSystem(getManualMobileWifi());
         else if (key === 'dns') state.dns = await bp.runBrowserDns();
-        else if (key === 'speed') state.speed = await bp.runBrowserSpeedtest(false);
+        else if (key === 'speed') state.speed = await bp.runBrowserSpeedtest(false, state.speedProvider);
         else {
           setLiveProgress(
             state.lang === 'es' ? `${key.toUpperCase()} profundo requiere servidor local PC/Mac.` : `Deep ${key.toUpperCase()} requires PC/Mac local server.`,
@@ -351,6 +352,18 @@
     }).join('');
 
     const sp = state.speed;
+    $('speedProviderBadge').textContent = sp ? `${sp.providerLabel || 'Cloudflare Speed'}${sp.serverColo ? ' · ' + sp.serverColo : ''}` : '';
+    const cmpBox = $('providerCompareBox');
+    if (sp && sp.comparison && sp.comparison.length) {
+      cmpBox.style.display = 'flex';
+      cmpBox.style.gap = '8px';
+      cmpBox.style.flexWrap = 'wrap';
+      cmpBox.innerHTML = sp.comparison.map((c) =>
+        `<span class="pill info">${c.name} (${c.colo || 'Edge'}): <strong>${c.down}↓ / ${c.up}↑ Mbps</strong> · ${c.ping}ms · Bloat ${c.bloat}</span>`
+      ).join('');
+    } else {
+      cmpBox.style.display = 'none';
+    }
     $('kpiDownVal').textContent = sp ? `${sp.downloadMbps}` : '--';
     $('kpiUpVal').textContent = sp ? `${sp.uploadMbps}` : '--';
     $('kpiPingVal').textContent = sp ? `${sp.idlePingMs ?? '--'} ms` : '--';
@@ -490,6 +503,16 @@
       });
     });
 
+    // 1-Tap Speedtest Provider Chips
+    document.querySelectorAll('#providerChips .chip').forEach((ch) => {
+      ch.classList.toggle('active', ch.getAttribute('data-provider') === state.speedProvider);
+      ch.addEventListener('click', () => {
+        state.speedProvider = ch.getAttribute('data-provider');
+        try { localStorage.setItem('np_speed_provider', state.speedProvider); } catch {}
+        document.querySelectorAll('#providerChips .chip').forEach((c) => c.classList.toggle('active', c === ch));
+      });
+    });
+
     // 1-Tap Room Chips
     document.querySelectorAll('#roomChips .chip').forEach((ch) => {
       ch.addEventListener('click', () => {
@@ -506,7 +529,7 @@
       $('btnRunWalk').disabled = true;
       $('walkStatus').textContent = state.lang === 'es' ? `⏳ Midiendo "${room}" (~10 seg)...` : `⏳ Testing "${room}" (~10 sec)...`;
       try {
-        const res = await window.NetPulseBrowserProbes.runBrowserSpeedtest(true);
+        const res = await window.NetPulseBrowserProbes.runBrowserSpeedtest(true, state.speedProvider);
         const dev = window.NetPulseBrowserProbes.detectDeviceInfo();
         state.roomTests.push({
           room, notes, device: dev.osLabel,
