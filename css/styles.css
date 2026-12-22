@@ -246,7 +246,10 @@ svg.ico-xs { width: 13px; height: 13px; flex: 0 0 auto; }
     margin-bottom: 18px;
   }
   #view-home.has-results .home-bento .hero-stage {
-    max-width: none; margin: 0; height: 100%; justify-content: center;
+    max-width: none; margin: 0; height: 100%; padding: 20px 22px; justify-content: space-between;
+  }
+  #view-home.has-results .home-bento .hero-row {
+    flex: 1; align-items: center;
   }
   #view-home.has-results .home-results-col {
     height: 100%;
@@ -254,8 +257,11 @@ svg.ico-xs { width: 13px; height: 13px; flex: 0 0 auto; }
   #view-home.has-results .home-results-col > .live-telemetry-card,
   #view-home.has-results .home-results-col > .summary-exec-card,
   #view-home.has-results .home-results-col > details.card-acc {
-    margin-bottom: 0 !important; flex: 1; height: 100%;
+    margin-bottom: 0 !important; flex: 1; height: 100%; padding: 20px 22px;
     display: flex; flex-direction: column; justify-content: space-between; gap: 14px; width: 100%;
+  }
+  #view-home.has-results .home-results-col > .summary-exec-card .sum-exec-grid {
+    flex: 1; align-items: stretch;
   }
   #view-home.has-results .home-results-col > .live-telemetry-card { justify-content: space-between; }
   #view-home.has-results .home-results-col > details.card-acc:not([open]) > summary.card-acc-sum {
@@ -297,7 +303,7 @@ svg.ico-xs { width: 13px; height: 13px; flex: 0 0 auto; }
   margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; color: var(--text);
 }
 .hero-title-row {
-  width: 100%; justify-content: flex-start; margin-bottom: 14px;
+  width: 100%; justify-content: flex-start; margin-bottom: 10px;
 }
 .card-ico-badge {
   width: 28px; height: 28px; border-radius: 9px; flex: 0 0 28px;
