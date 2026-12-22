@@ -1,6 +1,6 @@
 /* NetPulse Studio v7 - Modern Minimalist Controller (Symmetrical + Semantic Dots) */
 (function () {
-  const APP_VERSION = 'v1.1';
+  const APP_VERSION = 'v1.2';
   const PLAY_SVG = '<svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="margin-left:2px;"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
   const STOP_SVG = '<svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>';
 
@@ -18,6 +18,8 @@
     activeFlow: 'slow',
     glossaryCat: 'all',
     glossaryQuery: '',
+    devCat: 'all',
+    devQuery: '',
     speedProvider: (['cloudflare', 'mlab', 'fastly'].includes(localStorage.getItem('np_speed_provider')) ? localStorage.getItem('np_speed_provider') : 'cloudflare'),
     running: false,
     system: null,
@@ -70,7 +72,7 @@
   }
 
   function applyViewDOM(viewId) {
-    const valid = ['home', 'walk', 'plan', 'tips', 'more'].includes(viewId) ? viewId : 'home';
+    const valid = ['home', 'walk', 'plan', 'tips', 'devices', 'more'].includes(viewId) ? viewId : 'home';
     state.activeView = valid;
     document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${valid}`));
     document.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-view') === valid));
@@ -78,7 +80,7 @@
   }
 
   function switchView(viewId, pushHist = true) {
-    const valid = ['home', 'walk', 'plan', 'tips', 'more'].includes(viewId) ? viewId : 'home';
+    const valid = ['home', 'walk', 'plan', 'tips', 'devices', 'more'].includes(viewId) ? viewId : 'home';
     if (pushHist && valid !== state.activeView) {
       try {
         history.pushState({ view: valid, seg: state.activeSeg }, '', `#${valid}`);
@@ -328,6 +330,7 @@
 
   function updateStatusHeader() {
     const t = T();
+    document.documentElement.setAttribute('data-mode', state.online ? 'local' : 'web');
     $('statusDot').className = state.online ? 'status-dot ok' : 'status-dot info';
     $('statusText').textContent = state.online ? `${t.statusLocal} · ${APP_VERSION}` : `Web · ${APP_VERSION}`;
     if ($('appVersionBadge')) $('appVersionBadge').textContent = APP_VERSION;
@@ -853,6 +856,134 @@
     listEl.innerHTML = items.map(renderTermCard).join('');
   }
 
+  function renderDevicesView(devs, es) {
+    const kpiEl = $('devKpiGrid');
+    const advEl = $('devAdviceList');
+    const tbEl = $('devFullTableBody');
+    if (!kpiEl || !advEl || !tbEl) return;
+
+    const list = Array.isArray(devs) ? devs : [];
+    const isIot = (d) => /iot|appliance|smart_speaker/i.test(d.category || '') || /hue|espressif|tizen|smartthings|kasa|tp-link|ac|nest|google home/i.test(d.vendor || '');
+    const isMedia = (d) => /audio|streaming|tv_appliance|iot_media/i.test(d.category || '') || /sonos|shield|tv|hue sync/i.test(d.vendor || '');
+    const isBind = (d) => !!d.stationaryCandidate && !/router|isp_gateway/i.test(d.category || '');
+    const isMobile = (d) => !d.stationaryCandidate;
+
+    const nTotal = list.length;
+    const nBind = list.filter(isBind).length;
+    const nIot = list.filter(isIot).length;
+    const nMedia = list.filter(isMedia).length;
+    const nMob = list.filter(isMobile).length;
+
+    kpiEl.innerHTML = `
+      <div class="mpill">
+        <span class="mpill-top"><small class="mpill-lbl">${ICONS.layers}<span>${es ? 'Total LAN' : 'Total LAN'}</span></small><span class="mpill-status ms-teal">${es ? 'Activos' : 'Active'}</span></span>
+        <span class="mpill-val">${nTotal}</span>
+        <span class="mpill-ctx">${es ? 'Detectados en tu red' : 'Detected on your LAN'}</span>
+      </div>
+      <div class="mpill">
+        <span class="mpill-top"><small class="mpill-lbl">${ICONS.lock}<span>${es ? 'Fijos / Bind' : 'Stationary / Bind'}</span></small><span class="mpill-status ms-ok">${es ? 'Fijar' : 'Bind'}</span></span>
+        <span class="mpill-val">${nBind}</span>
+        <span class="mpill-ctx">${es ? 'TVs, Sonos, Hubs, IoT' : 'TVs, Sonos, Hubs, IoT'}</span>
+      </div>
+      <div class="mpill">
+        <span class="mpill-top"><small class="mpill-lbl">${ICONS.radio}<span>IoT / 2.4 GHz</span></small><span class="mpill-status ${nIot >= 10 ? 'ms-warn' : 'ms-teal'}">${nIot >= 10 ? (es ? 'Denso' : 'Dense') : 'OK'}</span></span>
+        <span class="mpill-val">${nIot}</span>
+        <span class="mpill-ctx">${es ? 'Usar 20 MHz en 2.4 GHz' : 'Keep 2.4 GHz at 20 MHz'}</span>
+      </div>
+      <div class="mpill">
+        <span class="mpill-top"><small class="mpill-lbl">${ICONS.phone}<span>${es ? 'Móviles / PC' : 'Mobile / PC'}</span></small><span class="mpill-status ms-teal">${es ? 'Libre' : 'Free'}</span></span>
+        <span class="mpill-val">${nMob}</span>
+        <span class="mpill-ctx">${es ? 'Nunca fijar (roaming)' : 'Never bind (roaming)'}</span>
+      </div>`;
+
+    // Tailored LAN recommendations based on actually detected hardware
+    const advice = [];
+    const hasHue = list.some((d) => /hue|signify/i.test(d.vendor || ''));
+    const hasSonosOrTv = nMedia >= 2;
+    const hasIspGw = list.some((d) => /isp_gateway|t-mobile|sercomm/i.test(`${d.category} ${d.vendor}`));
+
+    if (hasHue) {
+      advice.push({
+        cls: 'tip-high', pillCls: 'warn', pillLbl: 'Hue / Zigbee',
+        title: es ? 'Philips Hue detectado: protege tus switches Zigbee' : 'Philips Hue detected: protect Zigbee switches',
+        desc: es ? 'Los switches de Hue hablan por Zigbee (2.4 GHz). Si el Wi-Fi 2.4 GHz choca con Zigbee o usa 40 MHz / APSD, los botones fallan.' : 'Hue switches run on 2.4 GHz Zigbee. Overlapping 2.4 GHz Wi-Fi channels, 40 MHz width, or APSD cause missed button presses.',
+        act: es ? 'Deja Wi-Fi 2.4 GHz en Canal 1 (20 MHz), Implicit Beamforming OFF, APSD OFF y Zigbee en Canal 25 (en la app de Hue).' : 'Set 2.4 GHz Wi-Fi to Channel 1 (20 MHz), Implicit Beamforming OFF, APSD OFF, and Hue Zigbee to Channel 25.',
+      });
+    }
+    if (hasSonosOrTv) {
+      advice.push({
+        cls: 'tip-ok', pillCls: 'info', pillLbl: `${nMedia} Media`,
+        title: es ? `Fija tus ${nMedia} equipos de Audio/TV al nodo más cercano` : `Bind your ${nMedia} Audio/TV devices to their nearest node`,
+        desc: es ? 'Sonos, NVIDIA Shield y Smart TVs nunca se mueven. Fijarlos (AiMesh Bind) evita que se peguen a un nodo lejano tras un reinicio.' : 'Sonos, NVIDIA Shield, and Smart TVs never move. Binding them to the nearest Mesh node prevents slow far-node lockups after reboots.',
+        act: es ? 'Si alguno está junto a un nodo Mesh, conéctalo por cable Ethernet para máxima estabilidad y liberar aire Wi-Fi.' : 'If any sits right next to a Mesh node, wire it with Ethernet for rock-solid playback and cleaner Wi-Fi airtime.',
+      });
+    }
+    if (nIot >= 8) {
+      advice.push({
+        cls: 'tip-med', pillCls: 'warn', pillLbl: `${nIot} IoT`,
+        title: es ? `Alta densidad IoT (${nIot} equipos): optimiza 2.4 GHz` : `High IoT density (${nIot} devices): optimize 2.4 GHz`,
+        desc: es ? 'Muchos equipos 2.4 GHz compiten por el mismo aire. 40 MHz o Airtime Fairness causan desconexiones en aires, enchufes y sensores.' : 'Many 2.4 GHz devices share limited airtime. 40 MHz width or Airtime Fairness cause drops on smart ACs, plugs, and sensors.',
+        act: es ? 'Usa estrictamente 20 MHz en 2.4 GHz, canal fijo (1, 6 u 11), Airtime Fairness OFF y Roaming Assistant OFF en 2.4 GHz.' : 'Use strict 20 MHz on 2.4 GHz, fixed channel (1, 6, or 11), Airtime Fairness OFF, and Roaming Assistant OFF on 2.4 GHz.',
+      });
+    }
+    if (hasIspGw) {
+      advice.push({
+        cls: 'tip-med', pillCls: 'bad', pillLbl: 'ISP Modem',
+        title: es ? 'Módem ISP detectado en tu red: confirma su Wi-Fi apagado' : 'ISP Gateway detected: verify its built-in Wi-Fi is OFF',
+        desc: es ? 'Si el módem del proveedor transmite Wi-Fi al lado de tu router/Mesh, genera interferencia constante en 2.4 y 5 GHz.' : 'If your ISP modem broadcasts Wi-Fi next to your router/Mesh, it causes constant co-channel interference.',
+        act: es ? 'Apaga el Wi-Fi del módem ISP (ej. con HINT Control en T-Mobile G4SE) y deja solo tu sistema Mesh transmitiendo.' : 'Disable the ISP modem Wi-Fi (e.g. via HINT Control on T-Mobile G4SE) so only your Mesh broadcasts.',
+      });
+    }
+
+    advEl.innerHTML = advice.length ? advice.map((a) => `
+      <details class="tip-card ${a.cls}" open>
+        <summary><span class="tip-title-wrap"><span class="pill ${a.pillCls}" style="font-size:10px;padding:2px 8px;">${a.pillLbl}</span><span>${a.title}</span></span></summary>
+        <div class="tip-body"><div class="tip-desc">${a.desc}</div><div class="tip-action-box"><div class="tip-step-single">${a.act}</div></div></div>
+      </details>`).join('') : `<div class="card-sub">${es ? 'Corre un diagnóstico en Inicio o toca Re-escanear para analizar los equipos de tu red.' : 'Run a scan on Home or click Rescan to analyze your LAN devices.'}</div>`;
+
+    // Update filter chip labels & counts
+    const fLabels = {
+      all: `${es ? 'Todos' : 'All'} (${nTotal})`,
+      bind: `${es ? 'Fijos / Bind' : 'Stationary / Bind'} (${nBind})`,
+      iot: `IoT / 2.4 GHz (${nIot})`,
+      media: `TV / Audio (${nMedia})`,
+      mobile: `${es ? 'Móviles / PC' : 'Mobile / PC'} (${nMob})`,
+    };
+    document.querySelectorAll('#devFilterCats .gcat-btn').forEach((b) => {
+      const k = b.getAttribute('data-dcat');
+      const sp = b.querySelector('span');
+      if (sp && fLabels[k]) sp.textContent = fLabels[k];
+    });
+    if ($('devSearchInput')) {
+      $('devSearchInput').placeholder = es
+        ? 'Buscar por IP, MAC o fabricante (ej. Sonos, Hue, Samsung...)'
+        : 'Search by IP, MAC or vendor (e.g. Sonos, Hue, Samsung...)';
+    }
+
+    const q = (state.devQuery || '').trim().toLowerCase();
+    const cat = state.devCat || 'all';
+    const filtered = list.filter((d) => {
+      if (cat === 'bind' && !isBind(d)) return false;
+      if (cat === 'iot' && !isIot(d)) return false;
+      if (cat === 'media' && !isMedia(d)) return false;
+      if (cat === 'mobile' && !isMobile(d)) return false;
+      if (!q) return true;
+      return `${d.ip} ${d.mac} ${d.vendor} ${d.category}`.toLowerCase().includes(q);
+    });
+
+    tbEl.innerHTML = filtered.length ? filtered.map((d) => {
+      const bandRec = /router|isp_gateway|iot_hub/i.test(d.category || '')
+        ? 'Ethernet'
+        : (isIot(d) ? '2.4 GHz (20 MHz)' : '5 GHz');
+      const actRec = /router|isp_gateway/i.test(d.category || '')
+        ? `<span class="pill info">${es ? 'Infraestructura' : 'Core Network'}</span>`
+        : (isBind(d)
+          ? `<span class="pill ok pill-ico">${ICONS.lock}<span>${es ? 'Fijar al nodo (Bind)' : 'Bind to nearest node'}</span></span>`
+          : `<span class="pill pill-ico">${ICONS.phone}<span>${es ? 'Roaming libre (No fijar)' : 'Free roaming (Do not bind)'}</span></span>`);
+      return `<tr><td class="mono">${d.ip}</td><td class="mono">${d.mac}</td><td><strong>${d.vendor}</strong></td><td><span class="pill">${bandRec}</span></td><td>${actRec}</td></tr>`;
+    }).join('') : `<tr><td colspan="5" class="card-sub" style="text-align:center;padding:18px;">${es ? 'No hay equipos para este filtro. Toca Re-escanear.' : 'No matching devices. Click Rescan.'}</td></tr>`;
+  }
+
   function renderAll() {
     const t = T();
     const es = state.lang === 'es';
@@ -1183,6 +1314,7 @@
     const devs = state.devices ? state.devices.devices : [];
     $('devCountBadge').textContent = devs.length;
     $('devTableBody').innerHTML = devs.length ? devs.map((d) => `<tr><td class="mono">${d.ip}</td><td class="mono">${d.mac}</td><td>${d.vendor}</td><td><span class="pill pill-ico ${d.stationaryCandidate ? 'info' : ''}">${d.stationaryCandidate ? ICONS.lock : ICONS.phone}<span>${d.stationaryCandidate ? 'Bind' : 'Mobile'}</span></span></td></tr>`).join('') : `<tr><td colspan="4" class="card-sub">-</td></tr>`;
+    renderDevicesView(devs, es);
 
     const b = $('deltaBanner');
     if (state.baselineSnapshot && state.speed) {
@@ -1369,6 +1501,21 @@
     $('btnRerunDns').addEventListener('click', () => runModule('dns', 50, 100));
     $('btnRerunMtu').addEventListener('click', () => runModule('mtu', 50, 100));
     $('btnRerunDev').addEventListener('click', () => runModule('devices', 50, 100));
+    if ($('btnScanDevicesView')) $('btnScanDevicesView').addEventListener('click', () => runModule('devices', 50, 100));
+    if ($('devSearchInput')) {
+      $('devSearchInput').addEventListener('input', (e) => {
+        state.devQuery = e.target.value || '';
+        renderDevicesView(state.devices ? state.devices.devices : [], state.lang === 'es');
+      });
+    }
+    document.querySelectorAll('#devFilterCats .gcat-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('#devFilterCats .gcat-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        state.devCat = b.getAttribute('data-dcat') || 'all';
+        renderDevicesView(state.devices ? state.devices.devices : [], state.lang === 'es');
+      });
+    });
 
     let toastTimer = null;
     window.showTipsToast = function (count) {

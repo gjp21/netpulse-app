@@ -139,13 +139,20 @@ svg.ico-xs { width: 13px; height: 13px; flex: 0 0 auto; }
 .nav-walk .nav-ico-badge { background: rgba(251, 146, 60, 0.13); }
 .nav-plan .nav-ico-badge { background: rgba(52, 211, 153, 0.13); }
 .nav-tips .nav-ico-badge { background: rgba(167, 139, 250, 0.14); }
+.nav-devices .nav-ico-badge { background: rgba(45, 212, 191, 0.14); }
 .nav-more .nav-ico-badge { background: rgba(244, 114, 182, 0.14); }
 .nav-item:hover { color: var(--text); background: rgba(255, 255, 255, 0.04); }
 .nav-item.active.nav-home { background: rgba(56, 189, 248, 0.16); color: #e0f2fe; box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.38); }
 .nav-item.active.nav-walk { background: rgba(251, 146, 60, 0.16); color: #ffedd5; box-shadow: inset 0 0 0 1px rgba(251, 146, 60, 0.38); }
 .nav-item.active.nav-plan { background: rgba(52, 211, 153, 0.16); color: #d1fae5; box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.38); }
 .nav-item.active.nav-tips { background: rgba(167, 139, 250, 0.16); color: #ede9fe; box-shadow: inset 0 0 0 1px rgba(167, 139, 250, 0.38); }
+.nav-item.active.nav-devices { background: rgba(45, 212, 191, 0.16); color: #ccfbf1; box-shadow: inset 0 0 0 1px rgba(45, 212, 191, 0.38); }
 .nav-item.active.nav-more { background: rgba(244, 114, 182, 0.16); color: #fce7f3; box-shadow: inset 0 0 0 1px rgba(244, 114, 182, 0.38); }
+.local-only { display: none !important; }
+html[data-mode="local"] .local-only { display: inline-flex !important; }
+html[data-mode="local"] .mobile-nav .local-only { display: flex !important; }
+html[data-mode="local"] .desktop-nav-inner { grid-template-columns: repeat(6, auto); }
+html[data-mode="local"] .mobile-nav { grid-template-columns: repeat(6, 1fr); }
 
 /* Mobile Dock Bar (Duotone Colorful Icons + Matching Active Pill) */
 .mobile-nav {
@@ -329,6 +336,17 @@ svg.ico-xs { width: 13px; height: 13px; flex: 0 0 auto; }
 .cib-orange { background: rgba(251, 146, 60, 0.14); border-color: rgba(251, 146, 60, 0.34); }
 .cib-amber { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.34); }
 .cib-pink { background: rgba(244, 114, 182, 0.14); border-color: rgba(244, 114, 182, 0.34); }
+.cib-teal { background: rgba(45, 212, 191, 0.14); border-color: rgba(45, 212, 191, 0.34); }
+html[data-theme="light"] .cib-teal { background: #ccfbf1; border-color: #5eead4; }
+.dev-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.dev-advice-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.dev-advice-list > details.tip-card:only-child { grid-column: 1 / -1; }
+@media (max-width: 820px) {
+  .dev-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .dev-advice-list { grid-template-columns: 1fr; }
+}
+html[data-theme="light"] .nav-item.active.nav-devices,
+html[data-theme="light"] .mnav-btn.active.nav-devices { background: #ccfbf1; color: #0f766e; box-shadow: inset 0 0 0 1px #5eead4; }
 html[data-theme="light"] .cib-cyan { background: #e0f2fe; border-color: #7dd3fc; }
 html[data-theme="light"] .cib-green { background: #d1fae5; border-color: #6ee7b7; }
 html[data-theme="light"] .cib-violet { background: #ede9fe; border-color: #c4b5fd; }
