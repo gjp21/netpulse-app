@@ -24,7 +24,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="css/netpulse.css?v=23" />
+  <link rel="stylesheet" href="css/netpulse.css?v=24" />
 </head>
 <body>
   <!-- Slim Modern Header -->
@@ -148,10 +148,22 @@
             <div id="progressFill" class="progress-fill"></div>
           </div>
           <div class="live-steps" id="liveSteps">
-            <span class="lstep" data-lstep="wifi"><span class="ldot"></span>Wi-Fi</span>
-            <span class="lstep" data-lstep="dns"><span class="ldot"></span>DNS</span>
-            <span class="lstep" data-lstep="down"><span class="ldot"></span>Down</span>
-            <span class="lstep" data-lstep="up"><span class="ldot"></span>Up</span>
+            <span class="lstep" data-lstep="wifi">
+              <svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+              <span>Wi-Fi</span>
+            </span>
+            <span class="lstep" data-lstep="dns">
+              <svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              <span>DNS</span>
+            </span>
+            <span class="lstep" data-lstep="down">
+              <svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><polyline points="19 12 12 19 5 12"/></svg>
+              <span>Down</span>
+            </span>
+            <span class="lstep" data-lstep="up">
+              <svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/></svg>
+              <span>Up</span>
+            </span>
           </div>
           <div id="liveStopRow" class="live-stop-row" style="display:none;">
             <button id="btnStopRun" class="btn-stop" type="button">
@@ -177,10 +189,38 @@
         <div class="summary-hero">
           <div id="gaugeWrap"></div>
           <div class="kpi-grid">
-            <div class="kpi kpi-down"><div class="kpi-label c-cyan">↓ <span data-i18n="kpiDown">Descarga</span></div><div id="kpiDownVal" class="kpi-val c-cyan">--</div><div class="kpi-sub">Mbps</div></div>
-            <div class="kpi kpi-up"><div class="kpi-label c-ok">↑ <span data-i18n="kpiUp">Subida</span></div><div id="kpiUpVal" class="kpi-val c-ok">--</div><div class="kpi-sub">Mbps</div></div>
-            <div class="kpi kpi-ping"><div class="kpi-label c-violet">● <span data-i18n="kpiPing">Latencia</span></div><div id="kpiPingVal" class="kpi-val c-violet">--</div><div id="kpiPingSub" class="kpi-sub">ms</div></div>
-            <div class="kpi kpi-bloat"><div class="kpi-label" data-i18n="kpiBloat">Estabilidad</div><div id="kpiBloatVal" class="kpi-val">--</div><div id="kpiBloatSub" class="kpi-sub">Bloat</div></div>
+            <div class="kpi kpi-down">
+              <div class="kpi-label c-cyan">
+                <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="8 12 12 16 16 12"/><line x1="12" y1="8" x2="12" y2="16"/></svg>
+                <span data-i18n="kpiDown">Descarga</span>
+              </div>
+              <div id="kpiDownVal" class="kpi-val c-cyan">--</div>
+              <div class="kpi-sub">Mbps</div>
+            </div>
+            <div class="kpi kpi-up">
+              <div class="kpi-label c-ok">
+                <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg>
+                <span data-i18n="kpiUp">Subida</span>
+              </div>
+              <div id="kpiUpVal" class="kpi-val c-ok">--</div>
+              <div class="kpi-sub">Mbps</div>
+            </div>
+            <div class="kpi kpi-ping">
+              <div class="kpi-label c-violet">
+                <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                <span data-i18n="kpiPing">Latencia</span>
+              </div>
+              <div id="kpiPingVal" class="kpi-val c-violet">--</div>
+              <div id="kpiPingSub" class="kpi-sub">ms</div>
+            </div>
+            <div class="kpi kpi-bloat">
+              <div class="kpi-label c-warn">
+                <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                <span data-i18n="kpiBloat">Estabilidad</span>
+              </div>
+              <div id="kpiBloatVal" class="kpi-val">--</div>
+              <div id="kpiBloatSub" class="kpi-sub">Bloat</div>
+            </div>
           </div>
         </div>
         <div id="healthPills" class="health-pills no-print"></div>
@@ -238,12 +278,30 @@
         <h2 data-i18n="walkTitle" style="margin-bottom:16px;">Prueba Wi-Fi por Cuartos</h2>
 
         <div class="room-grid" id="roomChips">
-          <button class="opt-tile active" data-room="Sala" type="button">Sala</button>
-          <button class="opt-tile" data-room="Cuarto Principal" type="button">Cuarto</button>
-          <button class="opt-tile" data-room="Cocina" type="button">Cocina</button>
-          <button class="opt-tile" data-room="Oficina" type="button">Oficina</button>
-          <button class="opt-tile" data-room="Cuarto 2" type="button">Cuarto 2</button>
-          <button class="opt-tile" data-room="Patio" type="button">Patio</button>
+          <button class="opt-tile active" data-room="Sala" type="button">
+            <svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="12" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="19" x2="12" y2="21"/></svg>
+            <span>Sala</span>
+          </button>
+          <button class="opt-tile" data-room="Cuarto Principal" type="button">
+            <svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span>Cuarto</span>
+          </button>
+          <button class="opt-tile" data-room="Cocina" type="button">
+            <svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/></svg>
+            <span>Cocina</span>
+          </button>
+          <button class="opt-tile" data-room="Oficina" type="button">
+            <svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
+            <span>Oficina</span>
+          </button>
+          <button class="opt-tile" data-room="Cuarto 2" type="button">
+            <svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Cuarto 2</span>
+          </button>
+          <button class="opt-tile" data-room="Patio" type="button">
+            <svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+            <span>Patio</span>
+          </button>
         </div>
 
         <div class="btn-row-action" style="margin-bottom:14px;">
@@ -251,14 +309,17 @@
             <svg class="ico ico-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
             <span data-i18n="walkBtn">Medir Habitación</span>
           </button>
-          <button id="btnClearWalk" class="btn btn-ghost" type="button" data-i18n="walkClear">Limpiar</button>
+          <button id="btnClearWalk" class="btn btn-ghost" type="button">
+            <svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            <span data-i18n="walkClear">Limpiar</span>
+          </button>
         </div>
 
         <div id="walkStatus" class="card-sub" style="margin-bottom:12px;"></div>
         <div id="walkChart" style="margin-bottom:14px;"></div>
 
         <details class="acc">
-          <summary>Nombre personalizado / nota</summary>
+          <summary><span class="sum-left"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Nombre personalizado / nota</span></span></summary>
           <div class="acc-body form-grid">
             <div class="field"><label>Cuarto</label><input id="inWalkRoom" value="Sala" /></div>
             <div class="field"><label>Nota</label><input id="inWalkNotes" placeholder="Opcional..." /></div>
@@ -266,7 +327,7 @@
         </details>
 
         <details class="acc" id="walkTableAcc" style="display:none;margin-bottom:0;">
-          <summary>Ver tabla técnica</summary>
+          <summary><span class="sum-left"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg><span>Ver tabla técnica</span></span></summary>
           <div class="acc-body table-wrap">
             <table>
               <thead><tr><th>Cuarto</th><th>Down</th><th>Up</th><th>Ping</th><th>Bloat</th></tr></thead>
@@ -285,9 +346,18 @@
         <h2 data-i18n="planTitle" style="margin-bottom:16px;">Eficiencia de tu Plan</h2>
 
         <div class="stat-strip">
-          <div class="stat-box"><small data-i18n="lblPaid">Pagas</small><strong id="statPaid" class="c-cyan">500M</strong></div>
-          <div class="stat-box"><small data-i18n="lblNeed">Necesitas</small><strong id="statNeed" class="c-ok">~115M</strong></div>
-          <div class="stat-box"><small data-i18n="lblGot">Recibes</small><strong id="statGot">--</strong></div>
+          <div class="stat-box">
+            <small class="stat-lbl"><svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg><span data-i18n="lblPaid">Pagas</span></small>
+            <strong id="statPaid" class="c-cyan">500M</strong>
+          </div>
+          <div class="stat-box">
+            <small class="stat-lbl"><svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i18n="lblNeed">Necesitas</span></small>
+            <strong id="statNeed" class="c-ok">~115M</strong>
+          </div>
+          <div class="stat-box">
+            <small class="stat-lbl"><svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span data-i18n="lblGot">Recibes</span></small>
+            <strong id="statGot">--</strong>
+          </div>
         </div>
 
         <div id="roiBadge" class="verdict-badge" style="margin-bottom:16px;"></div>
@@ -305,8 +375,14 @@
             </div>
 
             <div class="seg-ctrl seg-ctrl-2" id="wallTypeBar" style="margin-bottom:16px;">
-              <button class="seg-btn active" data-wall="concrete" type="button">Hormigón / Bloque</button>
-              <button class="seg-btn" data-wall="drywall" type="button">Drywall / Madera</button>
+              <button class="seg-btn active" data-wall="concrete" type="button">
+                <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="12" y1="3" x2="12" y2="9"/><line x1="8" y1="9" x2="8" y2="15"/><line x1="16" y1="15" x2="16" y2="21"/></svg>
+                <span>Hormigón / Bloque</span>
+              </button>
+              <button class="seg-btn" data-wall="drywall" type="button">
+                <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                <span>Drywall / Madera</span>
+              </button>
             </div>
 
             <div class="form-grid">
@@ -335,7 +411,7 @@
         </details>
 
         <details class="acc" style="margin-bottom:0;">
-          <summary data-i18n="accWhyRoi">Ver explicación detallada</summary>
+          <summary><span class="sum-left"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span data-i18n="accWhyRoi">Ver explicación detallada</span></span></summary>
           <div class="acc-body"><div id="roiExplainText" style="font-size:13px;color:var(--text-dim);"></div></div>
         </details>
       </div>
@@ -344,7 +420,7 @@
         <h2 data-i18n="wifiTitle" style="margin-bottom:14px;">Recomendación Wi-Fi 6 / 7</h2>
         <div id="wifiBadge" class="verdict-badge" style="margin-bottom:14px;"></div>
         <details class="acc" style="margin-bottom:0;">
-          <summary data-i18n="accWifiWhy">Ver detalle y comparativa Wi-Fi 5 / 6 / 6E / 7</summary>
+          <summary><span class="sum-left"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><span data-i18n="accWifiWhy">Ver detalle y comparativa Wi-Fi 5 / 6 / 6E / 7</span></span></summary>
           <div class="acc-body">
             <div id="wifiExplainText" style="font-size:13px;color:var(--text-dim);margin-bottom:14px;"></div>
             <div id="wifiGrid" class="grid-4"></div>
@@ -358,9 +434,18 @@
          ====================================================== -->
     <section id="view-tips" class="view">
       <div class="seg-ctrl no-print" id="tipsSegBar">
-        <button class="seg-btn active" data-seg="do" type="button" data-i18n="segDo">Qué Hacer</button>
-        <button class="seg-btn" data-seg="dont" type="button" data-i18n="segDont">Evitar</button>
-        <button class="seg-btn" data-seg="flow" type="button" data-i18n="segFlow">Diagrama</button>
+        <button class="seg-btn active" data-seg="do" type="button">
+          <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <span data-i18n="segDo">Qué Hacer</span>
+        </button>
+        <button class="seg-btn" data-seg="dont" type="button">
+          <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+          <span data-i18n="segDont">Evitar</span>
+        </button>
+        <button class="seg-btn" data-seg="flow" type="button">
+          <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span data-i18n="segFlow">Diagrama</span>
+        </button>
       </div>
 
       <div id="seg-do" class="seg-panel">
@@ -396,8 +481,14 @@
           <div class="acc-body">
             <div class="card-sub" style="margin-bottom:14px;" data-i18n="advAiNote">Genera un archivo .md con todas tus métricas listo para cualquier IA.</div>
             <div class="btn-row-2" style="margin-bottom:12px;">
-              <button id="btnCopyAi" class="btn btn-primary" type="button" data-i18n="aiCopyBtn">Copiar para IA</button>
-              <button id="btnDownloadAi" class="btn btn-accent" type="button" data-i18n="aiDownBtn">Descargar .md</button>
+              <button id="btnCopyAi" class="btn btn-primary" type="button">
+                <svg class="ico ico-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span data-i18n="aiCopyBtn">Copiar para IA</span>
+              </button>
+              <button id="btnDownloadAi" class="btn btn-accent" type="button">
+                <svg class="ico ico-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span data-i18n="aiDownBtn">Descargar .md</span>
+              </button>
             </div>
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
               <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text-dim);cursor:pointer;">
@@ -412,9 +503,18 @@
         <details class="acc" style="margin-bottom:0;">
           <summary><span class="sum-left"><svg class="ico ico-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span>Imprimir PDF y Comparar Antes / Después</span></span></summary>
           <div class="acc-body btn-row-3">
-            <button id="btnPrint" class="btn btn-sm" type="button">Imprimir PDF</button>
-            <button id="btnExportJson" class="btn btn-sm" type="button">Guardar JSON</button>
-            <button id="btnImportJson" class="btn btn-sm" type="button">Comparar JSON</button>
+            <button id="btnPrint" class="btn btn-sm" type="button">
+              <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span>Imprimir PDF</span>
+            </button>
+            <button id="btnExportJson" class="btn btn-sm" type="button">
+              <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+              <span>Guardar JSON</span>
+            </button>
+            <button id="btnImportJson" class="btn btn-sm" type="button">
+              <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
+              <span>Comparar JSON</span>
+            </button>
             <input id="jsonFileInput" type="file" accept=".json" style="display:none;" />
           </div>
         </details>
@@ -442,9 +542,18 @@
         <details class="acc">
           <summary><span class="sum-left"><svg class="ico ico-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span>Otros Medidores (Ookla / Fast.com / Waveform)</span></span></summary>
           <div class="acc-body btn-row-3">
-            <a class="btn btn-sm" href="https://www.speedtest.net/" target="_blank" rel="noopener">Ookla ↗</a>
-            <a class="btn btn-sm" href="https://fast.com/" target="_blank" rel="noopener">Fast.com ↗</a>
-            <a class="btn btn-sm" href="https://www.waveform.com/tools/bufferbloat" target="_blank" rel="noopener">Waveform ↗</a>
+            <a class="btn btn-sm" href="https://www.speedtest.net/" target="_blank" rel="noopener">
+              <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+              <span>Ookla</span>
+            </a>
+            <a class="btn btn-sm" href="https://fast.com/" target="_blank" rel="noopener">
+              <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span>Fast.com</span>
+            </a>
+            <a class="btn btn-sm" href="https://www.waveform.com/tools/bufferbloat" target="_blank" rel="noopener">
+              <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              <span>Waveform</span>
+            </a>
           </div>
         </details>
 
@@ -456,7 +565,10 @@
               <div class="field"><label>Wi-Fi</label><select id="mobGen"><option value="Wi-Fi 6 (802.11ax)">Wi-Fi 6</option><option value="Wi-Fi 6E (802.11ax 6GHz)">Wi-Fi 6E</option><option value="Wi-Fi 7 (802.11be)">Wi-Fi 7</option><option value="Wi-Fi 5 (802.11ac)">Wi-Fi 5</option></select></div>
               <div class="field"><label>Señal</label><select id="mobSig"><option value="90">Fuerte (-55 dBm)</option><option value="74" selected>Media (-63 dBm)</option><option value="52">Débil (-74 dBm)</option></select></div>
             </div>
-            <button id="btnDemo" class="btn btn-sm btn-accent" type="button">Cargar Ejemplo Demo</button>
+            <button id="btnDemo" class="btn btn-sm btn-accent" type="button">
+              <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>Cargar Ejemplo Demo</span>
+            </button>
           </div>
         </details>
 
@@ -470,7 +582,10 @@
               <div class="field"><label>User</label><input id="sshUser" placeholder="admin" /></div>
               <div class="field"><label>Key</label><input id="sshKey" placeholder="~/.ssh/router_key" /></div>
             </div>
-            <button id="btnSshAudit" class="btn btn-primary btn-sm" type="button" style="margin-bottom:12px;">Auditar (Solo Lectura)</button>
+            <button id="btnSshAudit" class="btn btn-primary btn-sm" type="button" style="margin-bottom:12px;">
+              <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>Auditar (Solo Lectura)</span>
+            </button>
             <pre id="sshOutput" class="raw-box">Localhost PC/Mac only.</pre>
             <div id="sshPresetsBox" style="margin-top:12px;"></div>
           </div>
@@ -534,11 +649,11 @@
     </div>
   </div>
 
-  <script src="js/i18n.js?v=23"></script>
-  <script src="js/browser-probes.js?v=23"></script>
-  <script src="js/analyzer.js?v=23"></script>
-  <script src="js/charts.js?v=23"></script>
-  <script src="js/exporter.js?v=23"></script>
-  <script src="js/main.js?v=23"></script>
+  <script src="js/i18n.js?v=24"></script>
+  <script src="js/browser-probes.js?v=24"></script>
+  <script src="js/analyzer.js?v=24"></script>
+  <script src="js/charts.js?v=24"></script>
+  <script src="js/exporter.js?v=24"></script>
+  <script src="js/main.js?v=24"></script>
 </body>
 </html>

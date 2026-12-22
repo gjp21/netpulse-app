@@ -503,6 +503,35 @@
     return 'mpill-bloat-bad';
   }
 
+  const ICONS = {
+    down: '<svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="8 12 12 16 16 12"/><line x1="12" y1="8" x2="12" y2="16"/></svg>',
+    up: '<svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg>',
+    ping: '<svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+    bloat: '<svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    award: '<svg class="ico ico-xs" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    clock: '<svg class="ico ico-xs" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+    wifi: '<svg class="ico ico-xs" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>',
+    plan: '<svg class="ico ico-xs" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
+    pin: '<svg class="ico ico-xs" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+    check: '<svg class="ico ico-xs" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+    warn: '<svg class="ico ico-xs" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    ban: '<svg class="ico ico-xs" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>',
+    radio: '<svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49"/><path d="M7.76 16.24a6 6 0 0 1 0-8.49"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M4.93 19.07a10 10 0 0 1 0-14.14"/></svg>',
+    lock: '<svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+    phone: '<svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>',
+    sliders: '<svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+    globe: '<svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+    layers: '<svg class="ico ico-xs" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+  };
+
+  function playbookTagIcon(tag) {
+    if (/dBm|Señal|Signal/i.test(tag)) return ICONS.wifi;
+    if (/RF|Banda|Canal|Band/i.test(tag)) return ICONS.radio;
+    if (/Bind|Mesh|Wi-Fi 6/i.test(tag)) return ICONS.lock;
+    if (/App|ISP|Router/i.test(tag)) return ICONS.phone;
+    return ICONS.sliders;
+  }
+
   function renderRunCard(r, isCurrent, badgeText) {
     return `
       <div class="cmp-card ${isCurrent ? 'current' : ''}">
@@ -510,16 +539,16 @@
           <span style="display:inline-flex;align-items:center;gap:6px;">${providerIconSvg(r.provider)}<span>${r.label}</span></span>
           <span style="display:inline-flex;align-items:center;gap:6px;">
             ${badgeText ? `<span class="pill info">${badgeText}</span>` : ''}
-            ${r.score !== undefined ? `<span class="pill">${r.score}/100</span>` : ''}
+            ${r.score !== undefined ? `<span class="pill pill-ico">${ICONS.award}<span>${r.score}/100</span></span>` : ''}
           </span>
         </div>
         <div class="metric-pills">
-          <span class="mpill mpill-down"><small>↓ Down</small><span>${r.down} Mbps</span></span>
-          <span class="mpill mpill-up"><small>↑ Up</small><span>${r.up} Mbps</span></span>
-          <span class="mpill mpill-ping"><small>Ping</small><span>${r.ping ?? '-'} ms</span></span>
-          <span class="mpill ${bloatPillClass(r.bloat)}"><small>Bloat</small><span>${r.bloat || '-'}</span></span>
+          <span class="mpill mpill-down"><small class="mpill-lbl">${ICONS.down}<span>Down</span></small><span>${r.down} Mbps</span></span>
+          <span class="mpill mpill-up"><small class="mpill-lbl">${ICONS.up}<span>Up</span></small><span>${r.up} Mbps</span></span>
+          <span class="mpill mpill-ping"><small class="mpill-lbl">${ICONS.ping}<span>Ping</span></small><span>${r.ping ?? '-'} ms</span></span>
+          <span class="mpill ${bloatPillClass(r.bloat)}"><small class="mpill-lbl">${ICONS.bloat}<span>Bloat</span></small><span>${r.bloat || '-'}</span></span>
         </div>
-        <div class="cmp-meta">${[r.colo, r.time].filter(Boolean).join(' · ')}</div>
+        <div class="cmp-meta" style="display:inline-flex;align-items:center;gap:5px;">${ICONS.clock}<span>${[r.colo, r.time].filter(Boolean).join(' · ')}</span></div>
       </div>`;
   }
 
@@ -584,14 +613,14 @@
     $('kpiBloatSub').textContent = sp ? `+${sp.bufferbloatDeltaMs} ms` : 'Bloat';
     window.NetPulseCharts.renderBufferbloatChart($('bloatChart'), sp, state.lang);
 
-    // Symmetrical 3-Column Health Drill-Down Pills with Clean Status Dots
+    // Symmetrical 3-Column Health Drill-Down Pills with Icons + Status Dots
     const wifiCat = analysis.categories.find((c) => c.id === 'wifi');
     const roiDotCls = analysis.roi.status === 'balanced' ? 'dot-ok' : (analysis.roi.status === 'overpaying' ? 'dot-warn' : 'dot-bad');
     const highFixes = analysis.dos.filter((d) => d.priority === 'high').length;
     $('healthPills').innerHTML = `
-      <button class="health-pill" data-jump-pill="plan" type="button"><span class="dot-ind ${roiDotCls}"></span>${es ? 'Plan ISP' : 'ISP Plan'}</button>
-      <button class="health-pill" data-jump-pill="walk" type="button"><span class="dot-ind ${dotClass(wifiCat ? wifiCat.score : 80)}"></span>${es ? 'Wi-Fi / Cuartos' : 'Wi-Fi / Rooms'}</button>
-      <button class="health-pill" data-jump-pill="tips" type="button"><span class="dot-ind ${highFixes ? 'dot-bad' : 'dot-ok'}"></span>${analysis.dos.length} ${es ? 'Consejos' : 'Tips'}</button>
+      <button class="health-pill" data-jump-pill="plan" type="button"><span class="dot-ind ${roiDotCls}"></span>${ICONS.plan}<span>${es ? 'Plan ISP' : 'ISP Plan'}</span></button>
+      <button class="health-pill" data-jump-pill="walk" type="button"><span class="dot-ind ${dotClass(wifiCat ? wifiCat.score : 80)}"></span>${ICONS.pin}<span>${es ? 'Wi-Fi / Cuartos' : 'Wi-Fi / Rooms'}</span></button>
+      <button class="health-pill" data-jump-pill="tips" type="button"><span class="dot-ind ${highFixes ? 'dot-bad' : 'dot-ok'}"></span>${ICONS.check}<span>${analysis.dos.length} ${es ? 'Consejos' : 'Tips'}</span></button>
     `;
     $('healthPills').querySelectorAll('[data-jump-pill]').forEach((b) => {
       b.addEventListener('click', () => switchView(b.getAttribute('data-jump-pill')));
@@ -626,8 +655,8 @@
             : (es ? 'Plan bien equilibrado' : 'Well-Balanced Plan');
 
     $('roiBadge').innerHTML = `
-      <span class="verdict-left"><span class="dot-ind ${roiDotCls}"></span><span>${shortRoi}</span></span>
-      <span class="pill info">${es ? 'Ideal' : 'Ideal'}: ${roi.idealTier}–500M</span>`;
+      <span class="verdict-left"><span class="dot-ind ${roiDotCls}"></span>${ICONS.plan}<span>${shortRoi}</span></span>
+      <span class="pill info pill-ico">${ICONS.award}<span>${es ? 'Ideal' : 'Ideal'}: ${roi.idealTier}–500M</span></span>`;
     $('roiExplainText').textContent = `${roi.headline}. ${roi.explanation}`;
     const wallLbl = roi.walls === 'concrete' ? (es ? 'Hormigón' : 'Concrete') : 'Drywall';
     $('planCustomizeSummary').textContent = `${es ? 'Personalizar' : 'Customize'} · ${roi.planDown}M · ${wallLbl} · ${state.profile.people} ${es ? 'pers.' : 'ppl'}`;
@@ -640,7 +669,7 @@
       : wa.recommendedGen === 'wifi7'
         ? (es ? 'Wi-Fi 7 ideal para planes ≥1 Gbps (y 5 GHz fuerte en hormigón)' : 'Wi-Fi 7 ideal for ≥1 Gbps plans (strong 5 GHz + 6 GHz)')
         : 'Wi-Fi OK';
-    $('wifiBadge').innerHTML = `<span class="verdict-left"><span class="dot-ind dot-ok"></span><span>${shortWifi}</span></span>`;
+    $('wifiBadge').innerHTML = `<span class="verdict-left"><span class="dot-ind dot-ok"></span>${ICONS.wifi}<span>${shortWifi}</span></span>`;
     $('wifiExplainText').textContent = `${wa.verdictTitle}. ${wa.verdictBody}`;
 
     const gens = [
@@ -651,30 +680,30 @@
     ];
     $('wifiGrid').innerHTML = gens.map((g) => `
       <div class="wifi-card ${wa.recommendedGen === g.id ? 'recommended' : ''}">
-        ${wa.recommendedGen === g.id ? `<span class="wifi-tag" style="background:var(--green-soft);color:var(--green);">IDEAL</span>` : ''}
-        <div style="font-weight:700;font-size:13.5px;margin-bottom:2px;">${g.name}</div>
+        ${wa.recommendedGen === g.id ? `<span class="wifi-tag pill-ico" style="background:var(--green-soft);color:var(--green);">${ICONS.award}<span>IDEAL</span></span>` : ''}
+        <div style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:13.5px;margin-bottom:3px;color:var(--text);">${ICONS.wifi}<span>${g.name}</span></div>
         <div style="font-size:11.5px;color:var(--text-dim);">${g.s} · ${g.w}</div>
       </div>`).join('');
 
-    // Sleek Semantic-Dot Tip Cards + Pro Engineering Playbook
+    // Sleek Semantic-Icon Tip Cards + Pro Engineering Playbook
     $('doList').innerHTML = analysis.dos.map((d) => {
-      const cls = d.priority === 'high' ? 'dot-bad' : (d.priority === 'med' ? 'dot-warn' : 'dot-info');
+      const ico = d.priority === 'high' ? `<span class="c-bad">${ICONS.warn}</span>` : (d.priority === 'med' ? `<span class="c-warn">${ICONS.sliders}</span>` : `<span class="c-cyan">${ICONS.check}</span>`);
       return `
         <details class="tip-card">
-          <summary><span class="tip-title-wrap"><span class="dot-ind ${cls}"></span><span>${d.title}</span></span></summary>
+          <summary><span class="tip-title-wrap">${ico}<span>${d.title}</span></span></summary>
           <div class="tip-body">${d.desc}<div class="tip-action">${d.action}</div></div>
         </details>`;
     }).join('');
 
     $('proPlaybookList').innerHTML = (analysis.proPlaybook || []).map((p) => `
       <details class="tip-card">
-        <summary><span class="tip-title-wrap"><span class="pill info">${p.tag}</span><span>${p.title}</span></span></summary>
+        <summary><span class="tip-title-wrap"><span class="pill info pill-ico">${playbookTagIcon(p.tag)}<span>${p.tag}</span></span><span>${p.title}</span></span></summary>
         <div class="tip-body" style="white-space:pre-line;padding-left:18px;">${p.body}</div>
       </details>`).join('');
 
     $('dontList').innerHTML = analysis.donts.map((d) => `
       <details class="tip-card">
-        <summary><span class="tip-title-wrap"><span class="dot-ind dot-bad"></span><span>${d.title}</span></span></summary>
+        <summary><span class="tip-title-wrap"><span class="c-bad">${ICONS.ban}</span><span>${d.title}</span></span></summary>
         <div class="tip-body">${d.desc}</div>
       </details>`).join('');
 
@@ -683,12 +712,12 @@
     // Deep Technical
     window.NetPulseCharts.renderDnsChart($('dnsChart'), state.dns, state.lang);
     $('mtuBox').innerHTML = state.mtu
-      ? `<div style="display:flex;gap:8px;flex-wrap:wrap;"><span class="pill ${state.mtu.mtuMismatch ? 'warn' : 'ok'}">MTU ${state.mtu.maxPassingMtu}</span><span class="pill ${state.mtu.ipv6Status === 'broken' ? 'bad' : 'ok'}">IPv6 ${state.mtu.ipv6Status}</span><span class="pill ${state.mtu.doubleNat ? 'warn' : 'ok'}">2xNAT: ${state.mtu.doubleNat ? 'YES' : 'NO'}</span></div>`
+      ? `<div style="display:flex;gap:8px;flex-wrap:wrap;"><span class="pill pill-ico ${state.mtu.mtuMismatch ? 'warn' : 'ok'}">${ICONS.layers}<span>MTU ${state.mtu.maxPassingMtu}</span></span><span class="pill pill-ico ${state.mtu.ipv6Status === 'broken' ? 'bad' : 'ok'}">${ICONS.globe}<span>IPv6 ${state.mtu.ipv6Status}</span></span><span class="pill pill-ico ${state.mtu.doubleNat ? 'warn' : 'ok'}">${ICONS.bloat}<span>2xNAT: ${state.mtu.doubleNat ? 'YES' : 'NO'}</span></span></div>`
       : `<div class="card-sub">${es ? 'Disponible con servidor local PC / Mac.' : 'Available on PC / Mac local server.'}</div>`;
 
     const devs = state.devices ? state.devices.devices : [];
     $('devCountBadge').textContent = devs.length;
-    $('devTableBody').innerHTML = devs.length ? devs.map((d) => `<tr><td class="mono">${d.ip}</td><td class="mono">${d.mac}</td><td>${d.vendor}</td><td><span class="pill ${d.stationaryCandidate ? 'info' : ''}">${d.stationaryCandidate ? 'Bind' : 'Mobile'}</span></td></tr>`).join('') : `<tr><td colspan="4" class="card-sub">-</td></tr>`;
+    $('devTableBody').innerHTML = devs.length ? devs.map((d) => `<tr><td class="mono">${d.ip}</td><td class="mono">${d.mac}</td><td>${d.vendor}</td><td><span class="pill pill-ico ${d.stationaryCandidate ? 'info' : ''}">${d.stationaryCandidate ? ICONS.lock : ICONS.phone}<span>${d.stationaryCandidate ? 'Bind' : 'Mobile'}</span></span></td></tr>`).join('') : `<tr><td colspan="4" class="card-sub">-</td></tr>`;
 
     const b = $('deltaBanner');
     if (state.baselineSnapshot && state.speed) {

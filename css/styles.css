@@ -364,11 +364,11 @@ svg.ico-sm { width: 15px; height: 15px; }
 .lstep.active {
   color: #e0f2fe; background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.4);
 }
-.lstep.active .ldot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.lstep.active svg { color: var(--accent); }
 .lstep.done {
   color: #a7f3d0; background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.34);
 }
-.lstep.done .ldot { background: var(--green); }
+.lstep.done svg { color: var(--green); }
 .live-stop-row {
   margin-top: 12px; padding-top: 11px; border-top: 1px solid rgba(255, 255, 255, 0.07);
 }
@@ -403,7 +403,11 @@ svg.ico-sm { width: 15px; height: 15px; }
   padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 700;
   border: 1px solid var(--border); font-variant-numeric: tabular-nums;
 }
-.mpill small { font-size: 10px; font-weight: 650; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.03em; }
+.mpill small { font-size: 10px; font-weight: 650; opacity: 0.9; text-transform: uppercase; letter-spacing: 0.03em; }
+.mpill-lbl { display: inline-flex; align-items: center; gap: 5px; }
+.pill-ico { display: inline-flex; align-items: center; gap: 5px; }
+.stat-lbl { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+svg.ico-xs { width: 13px; height: 13px; flex-shrink: 0; }
 .mpill-down { background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.3); color: #7dd3fc; }
 .mpill-up { background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.3); color: #6ee7b7; }
 .mpill-ping { background: rgba(167, 139, 250, 0.13); border-color: rgba(167, 139, 250, 0.32); color: #c4b5fd; }
