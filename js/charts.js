@@ -84,9 +84,9 @@ window.NetPulseCharts = (function () {
     const dots = dataPts.map((ptItem, i) => `<circle cx="${ptItem[0].toFixed(1)}" cy="${ptItem[1].toFixed(1)}" r="4" fill="${colorForScore(categories[i].score)}" stroke="${p.dotStroke}" stroke-width="1.5"/>`).join('');
 
     el.innerHTML = `
-      <svg viewBox="-22 0 374 256" width="100%" style="max-width:380px;display:block;margin:0 auto;">
+      <svg viewBox="-26 2 382 252" width="100%" style="max-width:460px;display:block;margin:0 auto;">
         ${rings}${axes}
-        <polygon points="${poly}" fill="rgba(56,189,248,0.22)" stroke="${p.accent}" stroke-width="2"/>
+        <polygon points="${poly}" fill="rgba(56,189,248,0.24)" stroke="${p.accent}" stroke-width="2.4"/>
         ${dots}${labels}
       </svg>`;
   }
