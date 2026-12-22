@@ -30,7 +30,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="css/netpulse.css?v=1.1.6" />
+  <link rel="stylesheet" href="css/netpulse.css?v=1.1.7" />
 </head>
 <body>
   <!-- Slim Modern Header -->
@@ -305,6 +305,10 @@
                 </div>
                 <div id="speedProviderBadge" class="provider-result-pill"></div>
               </div>
+              <button id="btnQuickExportAi" class="ai-dl-pill no-print" type="button" title="Download AI diagnostic bundle (.md)">
+                <svg class="ico ico-xs" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>AI .md</span>
+              </button>
             </div>
             <div class="sum-exec-grid">
               <div id="summaryScoreHero" class="score-hero-tile"></div>
@@ -345,7 +349,7 @@
                 </div>
               </div>
             </div>
-            <div id="sysSummary" style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border);font-size:12px;color:var(--text-dim);"></div>
+            <div id="sysSummary" class="sys-pills-bar"></div>
           </div>
         </details>
 
@@ -819,6 +823,6 @@
   <script src="js/analyzer.js?v=1.1.0"></script>
   <script src="js/charts.js?v=1.1.0"></script>
   <script src="js/exporter.js?v=1.1.0"></script>
-  <script src="js/main.js?v=1.1.3"></script>
+  <script src="js/main.js?v=1.1.7"></script>
 </body>
 </html>

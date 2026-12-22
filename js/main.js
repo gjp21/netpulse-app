@@ -1016,7 +1016,15 @@
 
     if (state.system) {
       const sys = state.system; const w = sys.wifi || {};
-      $('sysSummary').textContent = `${sys.hostname} · ${w.connected ? `${w.generation} (${w.band} ${w.signalPct}%)` : 'Ethernet'}${sys.gateway ? ' · GW ' + sys.gateway : ''}`;
+      const hostLbl = sys.hostname === 'Browser-Client' ? (es ? 'Navegador Web' : 'Web Browser') : sys.hostname;
+      const wifiPill = w.connected
+        ? `<span class="pill pill-ico">${ICONS.wifi}<span>${w.generation.replace(/\s*\([^)]*\)/, '')} · ${w.band} · ${w.signalPct}%</span></span>`
+        : `<span class="pill pill-ico">${ICONS.layers}<span>Ethernet</span></span>`;
+      const gwPill = sys.gateway ? `<span class="pill pill-ico">${ICONS.globe}<span>GW ${sys.gateway}</span></span>` : '';
+      $('sysSummary').innerHTML = `
+        <span class="pill pill-ico">${ICONS.phone}<span>${hostLbl}</span></span>
+        ${wifiPill}${gwPill}
+      `;
     }
 
     // Room Walk Test
@@ -1346,6 +1354,13 @@
     }
     if ($('npToastClose')) {
       $('npToastClose').addEventListener('click', () => $('npToast').classList.remove('show'));
+    }
+
+    if ($('btnQuickExportAi')) {
+      $('btnQuickExportAi').addEventListener('click', () => {
+        const ts = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+        window.NetPulseExporter.downloadText(`NetPulse-AI-Report-${ts}.md`, getAiMarkdown());
+      });
     }
 
     $('btnDownloadAi').addEventListener('click', () => {
