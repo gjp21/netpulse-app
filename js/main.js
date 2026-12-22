@@ -44,20 +44,12 @@
 
   function saveSession() {
     try {
+      // Persist only user preferences (language, server, ISP plan profile); never stale test results across full page refresh
       const payload = {
         savedAt: Date.now(),
         lang: state.lang,
         speedProvider: state.speedProvider,
         profile: state.profile,
-        system: state.system,
-        dns: state.dns,
-        mtu: state.mtu,
-        speed: state.speed,
-        devices: state.devices,
-        roomTests: state.roomTests,
-        providerRuns: state.providerRuns,
-        runHistory: state.runHistory,
-        baselineSnapshot: state.baselineSnapshot,
       };
       localStorage.setItem(SESSION_KEY, JSON.stringify(payload));
     } catch {}
@@ -68,20 +60,10 @@
       const raw = localStorage.getItem(SESSION_KEY);
       if (!raw) return;
       const saved = JSON.parse(raw);
-      // Keep session fresh for 24 hours
-      if (!saved || (Date.now() - (saved.savedAt || 0)) > 24 * 60 * 60 * 1000) return;
+      if (!saved) return;
       if (saved.lang === 'es' || saved.lang === 'en') state.lang = saved.lang;
       if (saved.speedProvider) state.speedProvider = saved.speedProvider;
       if (saved.profile) state.profile = { ...state.profile, ...saved.profile };
-      if (saved.system) state.system = saved.system;
-      if (saved.dns) state.dns = saved.dns;
-      if (saved.mtu) state.mtu = saved.mtu;
-      if (saved.speed) state.speed = saved.speed;
-      if (saved.devices) state.devices = saved.devices;
-      if (Array.isArray(saved.roomTests)) state.roomTests = saved.roomTests;
-      if (saved.providerRuns && typeof saved.providerRuns === 'object') state.providerRuns = saved.providerRuns;
-      if (Array.isArray(saved.runHistory)) state.runHistory = saved.runHistory;
-      if (saved.baselineSnapshot) state.baselineSnapshot = saved.baselineSnapshot;
     } catch {}
   }
 
