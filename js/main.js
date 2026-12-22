@@ -7,6 +7,7 @@
   const state = {
     lang: 'es',
     theme: (localStorage.getItem('np_theme') === 'light' ? 'light' : 'dark'),
+    layout: (localStorage.getItem('np_layout') === 'mobile' ? 'mobile' : 'desktop'),
     online: false,
     isRemoteLan: false,
     lanUrls: [],
@@ -330,6 +331,15 @@
     $('statusDot').className = state.online ? 'status-dot ok' : 'status-dot info';
     $('statusText').textContent = state.online ? `${t.statusLocal} · ${APP_VERSION}` : APP_VERSION;
     if ($('appVersionBadge')) $('appVersionBadge').textContent = APP_VERSION;
+  }
+
+  function applyLayout(layout, persist = true) {
+    const next = layout === 'mobile' ? 'mobile' : 'desktop';
+    state.layout = next;
+    document.documentElement.setAttribute('data-layout', next);
+    if ($('layoutDesktop')) $('layoutDesktop').classList.toggle('active', next === 'desktop');
+    if ($('layoutMobile')) $('layoutMobile').classList.toggle('active', next === 'mobile');
+    if (persist) { try { localStorage.setItem('np_layout', next); } catch {} }
   }
 
   function applyTheme(theme, persist = true) {
@@ -1179,6 +1189,8 @@
   }
 
   function wireEvents() {
+    if ($('layoutDesktop')) $('layoutDesktop').addEventListener('click', () => applyLayout('desktop'));
+    if ($('layoutMobile')) $('layoutMobile').addEventListener('click', () => applyLayout('mobile'));
     $('themeLight').addEventListener('click', () => applyTheme('light'));
     $('themeDark').addEventListener('click', () => applyTheme('dark'));
     $('langEs').addEventListener('click', () => { state.lang = 'es'; applyTranslations(); });
@@ -1429,6 +1441,7 @@
   document.addEventListener('DOMContentLoaded', async () => {
     restoreSession();
     wireEvents();
+    applyLayout(state.layout, false);
     applyTheme(state.theme, false);
     syncProviderUI();
     syncProfileInputs();
