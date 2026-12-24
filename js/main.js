@@ -1024,8 +1024,8 @@
       if (down < 12 || ping > 400) return { g: 'F', col: isLt ? '#dc2626' : '#f87171', lbl: es ? 'Crítica' : 'Poor' };
       if (down >= 120 && ping <= 65 && !bloatF) return { g: 'A', col: isLt ? '#059669' : '#34d399', lbl: es ? 'Excelente' : 'Great' };
       if (down >= 60 && ping <= 95 && !bloatF) return { g: 'B', col: isLt ? '#0d9488' : '#2dd4bf', lbl: es ? 'Buena' : 'Good' };
-      if (down >= 25 && ping <= 160) return { g: 'C', col: isLt ? '#d97706' : '#fbbf24', lbl: es ? 'Media' : 'Fair' };
-      return { g: 'D', col: isLt ? '#ea580c' : '#fb923c', lbl: es ? 'Débil' : 'Weak' };
+      if (down >= 25 && ping <= 160) return { g: 'C', col: isLt ? '#d97706' : '#fbbf24', lbl: es ? 'Regular' : 'Fair' };
+      return { g: 'D', col: isLt ? '#ea580c' : '#fb923c', lbl: es ? 'Lenta' : 'Slow' };
     };
 
     const roomIconBadge = (name) => {
@@ -1426,7 +1426,7 @@
       const bloatCol = bLet === 'A' ? (isLt ? '#059669' : '#34d399') : (bLet === 'B' ? (isLt ? '#0d9488' : '#2dd4bf') : (bLet === 'C' ? (isLt ? '#d97706' : '#fbbf24') : (bLet === 'D' ? (isLt ? '#ea580c' : '#fb923c') : (isLt ? '#dc2626' : '#f87171'))));
       const bloatTag = bLet === 'A'
         ? { cls: 'ms-ok', lbl: es ? 'Fluida' : 'Smooth' }
-        : (bLet === 'B' ? { cls: 'ms-teal', lbl: es ? 'Buena' : 'Good' } : (bLet === 'C' ? { cls: 'ms-warn', lbl: es ? 'Media' : 'Fair' } : (bLet === 'D' ? { cls: 'ms-orange', lbl: es ? 'Baja' : 'Weak' } : { cls: 'ms-bad', lbl: es ? 'Crítica' : 'Poor' })));
+        : (bLet === 'B' ? { cls: 'ms-teal', lbl: es ? 'Buena' : 'Good' } : (bLet === 'C' ? { cls: 'ms-warn', lbl: es ? 'Regular' : 'Fair' } : (bLet === 'D' ? { cls: 'ms-orange', lbl: es ? 'Con lag' : 'Laggy' } : { cls: 'ms-bad', lbl: es ? 'Crítica' : 'Poor' })));
       const bloatCtx = (sp.bufferbloatDeltaMs || 0) <= 45
         ? (es ? 'Sin lag bajo carga' : 'Smooth under load')
         : ((sp.bufferbloatDeltaMs || 0) <= 140 ? (es ? 'Lag leve bajo carga' : 'Mild lag under load') : (es ? 'Pico de lag bajo carga' : 'Lag spike under load'));
