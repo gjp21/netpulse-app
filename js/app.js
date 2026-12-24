@@ -1634,7 +1634,16 @@
       <span class="pill info pill-ico">${ICONS.award}<span>${es ? 'Ideal' : 'Ideal'}: ${roi.idealTier}–500M</span></span>`;
     $('roiExplainText').textContent = `${roi.headline}. ${roi.explanation}`;
     const wallLbl = roi.walls === 'concrete' ? (es ? 'Hormigón' : 'Concrete') : 'Drywall';
-    $('planCustomizeSummary').textContent = `${es ? 'Personalizar' : 'Customize'} · ${roi.planDown}M · ${wallLbl} · ${state.profile.people} ${es ? 'pers.' : 'ppl'}`;
+    if ($('planSubtitle')) {
+      $('planSubtitle').textContent = es
+        ? 'Elige tu plan y tipo de internet para ver si pagas de más o si tu Wi-Fi lo frena.'
+        : 'Pick your current plan & connection type to check if you are overpaying or Wi-Fi limited.';
+    }
+    document.querySelectorAll('#ispQuickBar .seg-btn').forEach((b) => {
+      const k = b.getAttribute('data-isp');
+      b.classList.toggle('active', k === '5g' ? state.profile.ispType === '5g' : state.profile.ispType !== '5g');
+    });
+    $('planCustomizeSummary').textContent = `${es ? 'Detalles del hogar' : 'Household details'} · ${roi.planDown}M · ${wallLbl} · ${state.profile.people} ${es ? 'pers.' : 'ppl'}`;
     window.NetPulseCharts.renderSpeedVsRoi($('roiChart'), sp, roi, state.lang);
 
     // Wi-Fi 6/7 Verdict
@@ -1959,6 +1968,23 @@
         state.profile.planDown = Number(ch.getAttribute('data-plan'));
         state.profile.planUp = Number(ch.getAttribute('data-up'));
         $('inPlanDown').value = state.profile.planDown; $('inPlanUp').value = state.profile.planUp;
+        renderAll();
+      });
+    });
+    document.querySelectorAll('#ispQuickBar .seg-btn').forEach((ch) => {
+      ch.addEventListener('click', () => {
+        document.querySelectorAll('#ispQuickBar .seg-btn').forEach((c) => c.classList.remove('active'));
+        ch.classList.add('active');
+        const isp = ch.getAttribute('data-isp');
+        state.profile.ispType = isp;
+        if ($('inIspType')) $('inIspType').value = isp;
+        if (isp === '5g' && Number(state.profile.planDown) >= 500) {
+          state.profile.planDown = 250;
+          state.profile.planUp = 25;
+          if ($('inPlanDown')) $('inPlanDown').value = 250;
+          if ($('inPlanUp')) $('inPlanUp').value = 25;
+          document.querySelectorAll('#planTierBar .seg-btn').forEach((b) => b.classList.toggle('active', Number(b.getAttribute('data-plan')) === 250));
+        }
         renderAll();
       });
     });
