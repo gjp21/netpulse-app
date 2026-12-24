@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="NetPulse" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="icon.svg?v=1.2.17" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="icon.svg?v=1.2.17" />
+  <link rel="icon" href="icon.svg?v=1.2.18" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg?v=1.2.18" />
   <title>NetPulse</title>
   <!-- Purge any legacy Service Worker caches immediately so CSS/HTML never mismatch -->
   <script>
@@ -30,7 +30,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="css/netpulse.css?v=1.2.17" />
+  <link rel="stylesheet" href="css/netpulse.css?v=1.2.18" />
 </head>
 <body>
   <!-- Slim Modern Header -->
@@ -478,6 +478,27 @@
           </div>
         </div>
 
+        <div class="plan-step-lbl" id="lblPlanStep1">1. ¿Cuántas personas y equipos hay en casa?</div>
+        <div class="hh-preset-grid" id="householdPresetBar">
+          <button class="opt-tile" data-hh="solo" type="button">
+            <span class="room-ico-pill ri-cyan"><svg class="ico ico-xs" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+            <span class="hh-lbl" data-es="Solo yo" data-en="Just me">Solo yo</span>
+          </button>
+          <button class="opt-tile active" data-hh="couple" type="button">
+            <span class="room-ico-pill ri-green"><svg class="ico ico-xs" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            <span class="hh-lbl" data-es="2–3 pers." data-en="2–3 people">2–3 pers.</span>
+          </button>
+          <button class="opt-tile" data-hh="family" type="button">
+            <span class="room-ico-pill ri-amber"><svg class="ico ico-xs" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
+            <span class="hh-lbl" data-es="Familia 4+" data-en="Family 4+">Familia 4+</span>
+          </button>
+          <button class="opt-tile" data-hh="smart" type="button">
+            <span class="room-ico-pill ri-violet"><svg class="ico ico-xs" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+            <span class="hh-lbl" data-es="Casa Smart" data-en="Smart Home">Casa Smart</span>
+          </button>
+        </div>
+
+        <div class="plan-step-lbl" id="lblPlanStep2">2. Tu proveedor y velocidad contratada</div>
         <div class="isp-picker-row">
           <input id="inIspSearch" class="walk-room-input isp-search-input" list="ispCatalogList" placeholder="Buscar o escribir tu ISP (ej. T-Mobile, Liberty, Claro, AT&T...)" autocomplete="off" />
           <datalist id="ispCatalogList"></datalist>
@@ -496,7 +517,7 @@
         </div>
         <div class="seg-ctrl seg-ctrl-2" id="ispQuickBar" style="margin-bottom:14px;">
           <button class="seg-btn active" data-isp="fiber" type="button">Fiber / Cable</button>
-          <button class="seg-btn" data-isp="5g" type="button">5G Home (T-Mobile / Verizon)</button>
+          <button class="seg-btn" data-isp="5g" type="button">5G Home</button>
         </div>
 
         <div class="stat-strip">
@@ -935,12 +956,12 @@
     <button id="npToastClose" class="np-toast-x" type="button" aria-label="Close">×</button>
   </div>
 
-  <script src="js/i18n.js?v=1.2.17"></script>
-  <script src="js/glossary.js?v=1.2.17"></script>
-  <script src="js/browser-probes.js?v=1.2.17"></script>
-  <script src="js/analyzer.js?v=1.2.17"></script>
-  <script src="js/charts.js?v=1.2.17"></script>
-  <script src="js/exporter.js?v=1.2.17"></script>
-  <script src="js/main.js?v=1.2.17"></script>
+  <script src="js/i18n.js?v=1.2.18"></script>
+  <script src="js/glossary.js?v=1.2.18"></script>
+  <script src="js/browser-probes.js?v=1.2.18"></script>
+  <script src="js/analyzer.js?v=1.2.18"></script>
+  <script src="js/charts.js?v=1.2.18"></script>
+  <script src="js/exporter.js?v=1.2.18"></script>
+  <script src="js/main.js?v=1.2.18"></script>
 </body>
 </html>

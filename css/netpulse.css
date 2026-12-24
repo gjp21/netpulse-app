@@ -1653,6 +1653,11 @@ html[data-theme="light"] .walk-room-card { background: #ffffff; border-color: rg
 html[data-theme="light"] .walk-empty-state { background: #f8fafc; border-color: rgba(15, 23, 42, 0.22); }
 html[data-theme="light"] .stab-kpi, html[data-theme="light"] .stab-timeline-box, html[data-theme="light"] .walk-rc-kpi { background: #eef3f9; border-color: rgba(15, 23, 42, 0.16); }
 
+.plan-step-lbl { font-size: 11.5px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.04em; margin: 4px 0 7px; }
+.hh-preset-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.hh-preset-grid .opt-tile { height: 42px; padding: 0 8px; font-size: 12.5px; white-space: nowrap; }
+@media (max-width: 600px) { .hh-preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+html[data-layout="mobile"] .hh-preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 .isp-picker-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin-bottom: 8px; }
 .isp-search-input { height: 38px; font-size: 12.5px; }
 .isp-auto-btn { height: 38px; padding: 0 13px; white-space: nowrap; }

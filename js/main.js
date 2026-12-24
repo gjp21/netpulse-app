@@ -1727,6 +1727,11 @@
         ? 'Buscar o escribir tu ISP (ej. T-Mobile, Liberty, Claro, AT&T...)'
         : 'Search or type your ISP (e.g. T-Mobile, Liberty, AT&T, Xfinity...)';
     }
+    if ($('lblPlanStep1')) $('lblPlanStep1').textContent = es ? '1. ¿Cuántas personas y equipos hay en casa?' : '1. Who uses internet at home?';
+    if ($('lblPlanStep2')) $('lblPlanStep2').textContent = es ? '2. Tu proveedor y velocidad contratada' : '2. Your ISP & current plan';
+    document.querySelectorAll('#householdPresetBar .hh-lbl').forEach((sp) => {
+      sp.textContent = es ? sp.getAttribute('data-es') : sp.getAttribute('data-en');
+    });
     if ($('btnAutoDetectIspLbl')) $('btnAutoDetectIspLbl').textContent = es ? 'Detectar ISP' : 'Detect ISP';
     if ($('lblWallConcrete')) $('lblWallConcrete').textContent = es ? 'Hormigón / Bloque' : 'Concrete / Block';
     if ($('lblWallDrywall')) $('lblWallDrywall').textContent = es ? 'Drywall / Madera' : 'Drywall / Wood';
@@ -1746,7 +1751,7 @@
       const k = b.getAttribute('data-isp');
       b.classList.toggle('active', k === '5g' ? state.profile.ispType === '5g' : state.profile.ispType !== '5g');
     });
-    $('planCustomizeSummary').textContent = `${es ? 'Detalles del hogar' : 'Household details'} · ${roi.planDown}M · ${wallLbl} · ${state.profile.people} ${es ? 'pers.' : 'ppl'}`;
+    $('planCustomizeSummary').textContent = `${es ? 'Ajuste fino (opcional)' : 'Fine-tune (optional)'} · ${roi.planDown}M · ${wallLbl} · ${state.profile.people} ${es ? 'pers.' : 'ppl'}`;
     window.NetPulseCharts.renderSpeedVsRoi($('roiChart'), sp, roi, state.lang);
 
     // Wi-Fi 6/7 Verdict
@@ -2062,6 +2067,26 @@
       }
     });
     $('btnClearWalk').addEventListener('click', () => { state.roomTests = []; $('walkStatus').textContent = ''; renderAll(); });
+
+    // 1-Tap Household Lifestyle Presets (replaces manual 11-field form for 95% of users!)
+    const HH_PRESETS = {
+      solo:   { people: 1, streams4k: 1, videoCalls: 1, gamers: 0, smartDevices: 6 },
+      couple: { people: 3, streams4k: 2, videoCalls: 1, gamers: 1, smartDevices: 18 },
+      family: { people: 5, streams4k: 3, videoCalls: 2, gamers: 2, smartDevices: 28 },
+      smart:  { people: 4, streams4k: 3, videoCalls: 2, gamers: 2, smartDevices: 45 },
+    };
+    document.querySelectorAll('#householdPresetBar .opt-tile').forEach((ch) => {
+      ch.addEventListener('click', () => {
+        document.querySelectorAll('#householdPresetBar .opt-tile').forEach((c) => c.classList.remove('active'));
+        ch.classList.add('active');
+        const p = HH_PRESETS[ch.getAttribute('data-hh')];
+        if (p) {
+          Object.assign(state.profile, p);
+          syncProfileInputs();
+          renderAll();
+        }
+      });
+    });
 
     // Populate ISP Catalog datalist & wire Search + Auto-Detect ISP
     if ($('ispCatalogList')) {
