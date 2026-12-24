@@ -5,17 +5,17 @@
   const STOP_SVG = '<svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>';
 
   const ISP_CATALOG = [
-    { id: 'tmobile', name: 'T-Mobile 5G Home', match: /t-?mobile/i, type: '5g', cost: 50, defIdx: 1, tiers: [{ d: 100, u: 15, l: '100M' }, { d: 250, u: 25, l: '250M' }, { d: 400, u: 35, l: '400M' }, { d: 500, u: 50, l: '500M' }] },
-    { id: 'liberty', name: 'Liberty (Cable / Fiber)', match: /liberty/i, type: 'cable', cost: 65, defIdx: 2, tiers: [{ d: 100, u: 15, l: '100M' }, { d: 200, u: 20, l: '200M' }, { d: 400, u: 30, l: '400M' }, { d: 1000, u: 50, l: '1 Gbps' }] },
-    { id: 'claro', name: 'Claro Fiber / DSL', match: /claro|america movil|prtc/i, type: 'fiber', cost: 55, defIdx: 1, tiers: [{ d: 50, u: 10, l: '50M' }, { d: 100, u: 50, l: '100M' }, { d: 300, u: 150, l: '300M' }, { d: 1000, u: 500, l: '1 Gbps' }] },
-    { id: 'optico', name: 'Optico Fiber', match: /optico|critical hub/i, type: 'fiber', cost: 70, defIdx: 1, tiers: [{ d: 100, u: 100, l: '100M' }, { d: 500, u: 500, l: '500M' }, { d: 1000, u: 1000, l: '1 Gbps' }, { d: 2000, u: 2000, l: '2 Gbps' }] },
-    { id: 'att', name: 'AT&T Fiber / Internet', match: /at&t|att\b/i, type: 'fiber', cost: 65, defIdx: 1, tiers: [{ d: 100, u: 100, l: '100M' }, { d: 300, u: 300, l: '300M' }, { d: 500, u: 500, l: '500M' }, { d: 1000, u: 1000, l: '1 Gbps' }] },
-    { id: 'verizon', name: 'Verizon 5G Home / Fios', match: /verizon/i, type: '5g', cost: 60, defIdx: 1, tiers: [{ d: 100, u: 15, l: '100M' }, { d: 300, u: 30, l: '300M' }, { d: 500, u: 500, l: '500M' }, { d: 1000, u: 880, l: '1 Gbps' }] },
-    { id: 'xfinity', name: 'Xfinity / Comcast', match: /comcast|xfinity/i, type: 'cable', cost: 70, defIdx: 1, tiers: [{ d: 150, u: 20, l: '150M' }, { d: 300, u: 25, l: '300M' }, { d: 500, u: 35, l: '500M' }, { d: 1000, u: 40, l: '1 Gbps' }] },
-    { id: 'spectrum', name: 'Spectrum', match: /spectrum|charter/i, type: 'cable', cost: 75, defIdx: 1, tiers: [{ d: 100, u: 10, l: '100M' }, { d: 300, u: 15, l: '300M' }, { d: 500, u: 20, l: '500M' }, { d: 1000, u: 35, l: '1 Gbps' }] },
-    { id: 'starlink', name: 'Starlink Satellite', match: /starlink|spacex/i, type: 'starlink', cost: 120, defIdx: 1, tiers: [{ d: 50, u: 10, l: '50M' }, { d: 150, u: 20, l: '150M' }, { d: 250, u: 30, l: '250M' }, { d: 350, u: 40, l: '350M' }] },
-    { id: 'googlefiber', name: 'Google Fiber', match: /google fiber/i, type: 'fiber', cost: 70, defIdx: 1, tiers: [{ d: 300, u: 300, l: '300M' }, { d: 1000, u: 1000, l: '1 Gbps' }, { d: 2000, u: 1000, l: '2 Gbps' }, { d: 5000, u: 5000, l: '5 Gbps' }] },
-    { id: 'generic', name: 'Other / Custom ISP', match: null, type: 'fiber', cost: 65, defIdx: 2, tiers: [{ d: 50, u: 10, l: '50M' }, { d: 100, u: 20, l: '100M' }, { d: 300, u: 30, l: '300M' }, { d: 1000, u: 100, l: '1 Gbps' }] },
+    { id: 'tmobile', name: 'T-Mobile 5G Home', match: /t-?mobile/i, type: '5g', cost: 50, modem: 'T-Mobile 5G Gateway (G4SE / G4AR)', defIdx: 1, tiers: [{ d: 100, u: 15, l: '100M' }, { d: 250, u: 25, l: '250M' }, { d: 400, u: 35, l: '400M' }, { d: 500, u: 50, l: '500M' }] },
+    { id: 'liberty', name: 'Liberty (Cable / Fiber)', match: /liberty/i, type: 'cable', cost: 65, modem: 'Liberty Cable / Arris Modem', defIdx: 2, tiers: [{ d: 100, u: 15, l: '100M' }, { d: 200, u: 20, l: '200M' }, { d: 400, u: 30, l: '400M' }, { d: 1000, u: 50, l: '1 Gbps' }] },
+    { id: 'claro', name: 'Claro Fiber / DSL', match: /claro|america movil|prtc/i, type: 'fiber', cost: 55, modem: 'Claro Fiber ONT / Modem', defIdx: 1, tiers: [{ d: 50, u: 10, l: '50M' }, { d: 100, u: 50, l: '100M' }, { d: 300, u: 150, l: '300M' }, { d: 1000, u: 500, l: '1 Gbps' }] },
+    { id: 'optico', name: 'Optico Fiber', match: /optico|critical hub/i, type: 'fiber', cost: 70, modem: 'Optico Fiber ONT', defIdx: 1, tiers: [{ d: 100, u: 100, l: '100M' }, { d: 500, u: 500, l: '500M' }, { d: 1000, u: 1000, l: '1 Gbps' }, { d: 2000, u: 2000, l: '2 Gbps' }] },
+    { id: 'att', name: 'AT&T Fiber / Internet', match: /at&t|att\b/i, type: 'fiber', cost: 65, modem: 'AT&T BGW320 Fiber Gateway', defIdx: 1, tiers: [{ d: 100, u: 100, l: '100M' }, { d: 300, u: 300, l: '300M' }, { d: 500, u: 500, l: '500M' }, { d: 1000, u: 1000, l: '1 Gbps' }] },
+    { id: 'verizon', name: 'Verizon 5G Home / Fios', match: /verizon/i, type: '5g', cost: 60, modem: 'Verizon 5G / Fios Router', defIdx: 1, tiers: [{ d: 100, u: 15, l: '100M' }, { d: 300, u: 30, l: '300M' }, { d: 500, u: 500, l: '500M' }, { d: 1000, u: 880, l: '1 Gbps' }] },
+    { id: 'xfinity', name: 'Xfinity / Comcast', match: /comcast|xfinity/i, type: 'cable', cost: 70, modem: 'Xfinity xFi Gateway (XB7 / XB8)', defIdx: 1, tiers: [{ d: 150, u: 20, l: '150M' }, { d: 300, u: 25, l: '300M' }, { d: 500, u: 35, l: '500M' }, { d: 1000, u: 40, l: '1 Gbps' }] },
+    { id: 'spectrum', name: 'Spectrum', match: /spectrum|charter/i, type: 'cable', cost: 75, modem: 'Spectrum DOCSIS 3.1 Modem', defIdx: 1, tiers: [{ d: 100, u: 10, l: '100M' }, { d: 300, u: 15, l: '300M' }, { d: 500, u: 20, l: '500M' }, { d: 1000, u: 35, l: '1 Gbps' }] },
+    { id: 'starlink', name: 'Starlink Satellite', match: /starlink|spacex/i, type: 'starlink', cost: 120, modem: 'Starlink Router (Gen 2 / Gen 3)', defIdx: 1, tiers: [{ d: 50, u: 10, l: '50M' }, { d: 150, u: 20, l: '150M' }, { d: 250, u: 30, l: '250M' }, { d: 350, u: 40, l: '350M' }] },
+    { id: 'googlefiber', name: 'Google Fiber', match: /google fiber/i, type: 'fiber', cost: 70, modem: 'Google Fiber Jack / Nest Pro', defIdx: 1, tiers: [{ d: 300, u: 300, l: '300M' }, { d: 1000, u: 1000, l: '1 Gbps' }, { d: 2000, u: 1000, l: '2 Gbps' }, { d: 5000, u: 5000, l: '5 Gbps' }] },
+    { id: 'generic', name: 'Other / Custom ISP', match: null, type: 'fiber', cost: 65, modem: '', defIdx: 2, tiers: [{ d: 50, u: 10, l: '50M' }, { d: 100, u: 20, l: '100M' }, { d: 300, u: 30, l: '300M' }, { d: 1000, u: 100, l: '1 Gbps' }] },
   ];
 
   function applyIspPreset(ispObj, rawLabel) {
@@ -31,6 +31,10 @@
     if ($('inPlanDown')) $('inPlanDown').value = defTier.d;
     if ($('inPlanUp')) $('inPlanUp').value = defTier.u;
     if ($('inCost')) $('inCost').value = ispObj.cost;
+    if (ispObj.modem && !state.profile.ispModem) {
+      state.profile.ispModem = ispObj.modem;
+      if ($('inIspModem')) $('inIspModem').value = ispObj.modem;
+    }
 
     const bar = $('planTierBar');
     if (bar) {
@@ -1724,6 +1728,15 @@
         : 'Search or type your ISP (e.g. T-Mobile, Liberty, AT&T, Xfinity...)';
     }
     if ($('btnAutoDetectIspLbl')) $('btnAutoDetectIspLbl').textContent = es ? 'Detectar ISP' : 'Detect ISP';
+    if ($('lblWallConcrete')) $('lblWallConcrete').textContent = es ? 'Hormigón / Bloque' : 'Concrete / Block';
+    if ($('lblWallDrywall')) $('lblWallDrywall').textContent = es ? 'Drywall / Madera' : 'Drywall / Wood';
+    if ($('lblCost')) $('lblCost').textContent = es ? '$ / Mes' : '$ / Month';
+    if ($('lblPeople')) $('lblPeople').textContent = es ? 'Personas' : 'People';
+    if ($('lblCalls')) $('lblCalls').textContent = es ? 'Videollamadas' : 'Video Calls';
+    if ($('lblRouterModel')) $('lblRouterModel').textContent = es ? 'Router / Mesh (opcional)' : 'Router / Mesh (optional)';
+    if ($('lblIspModem')) $('lblIspModem').textContent = es ? 'Módem ISP (opcional)' : 'ISP Modem (optional)';
+    if ($('inRouterModel')) $('inRouterModel').placeholder = es ? 'Elige de la lista o escribe...' : 'Pick from list or type...';
+    if ($('inIspModem')) $('inIspModem').placeholder = es ? 'Elige de la lista o escribe...' : 'Pick from list or type...';
     if ($('planSubtitle')) {
       $('planSubtitle').textContent = es
         ? 'Elige tu plan y tipo de internet para ver si pagas de más o si tu Wi-Fi lo frena.'
