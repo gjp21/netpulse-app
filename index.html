@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="NetPulse" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="icon.svg?v=1.2.15" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="icon.svg?v=1.2.15" />
+  <link rel="icon" href="icon.svg?v=1.2.16" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg?v=1.2.16" />
   <title>NetPulse</title>
   <!-- Purge any legacy Service Worker caches immediately so CSS/HTML never mismatch -->
   <script>
@@ -30,7 +30,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="css/netpulse.css?v=1.2.15" />
+  <link rel="stylesheet" href="css/netpulse.css?v=1.2.16" />
 </head>
 <body>
   <!-- Slim Modern Header -->
@@ -478,9 +478,19 @@
           </div>
         </div>
 
+        <div class="isp-picker-row">
+          <input id="inIspSearch" class="walk-room-input isp-search-input" list="ispCatalogList" placeholder="Buscar o escribir tu ISP (ej. T-Mobile, Liberty, Claro, AT&T...)" autocomplete="off" />
+          <datalist id="ispCatalogList"></datalist>
+          <button id="btnAutoDetectIsp" class="btn btn-sm isp-auto-btn" type="button" title="Auto-detect my ISP">
+            <svg class="ico ico-xs" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span id="btnAutoDetectIspLbl">Detectar ISP</span>
+          </button>
+        </div>
+        <div id="ispDetectedNote" class="isp-detected-note" style="display:none;"></div>
+
         <div class="seg-ctrl seg-ctrl-4" id="planTierBar" style="margin-bottom:8px;">
+          <button class="seg-btn" data-plan="100" data-up="20" type="button">100M</button>
           <button class="seg-btn" data-plan="250" data-up="25" type="button">250M</button>
-          <button class="seg-btn" data-plan="300" data-up="30" type="button">300M</button>
           <button class="seg-btn active" data-plan="500" data-up="50" type="button">500M</button>
           <button class="seg-btn" data-plan="1000" data-up="100" type="button">1 Gbps</button>
         </div>
@@ -557,7 +567,7 @@
           <h2 data-i18n="wifiTitle">Recomendación Wi-Fi 6 / 7</h2>
         </div>
         <div id="wifiBadge" class="verdict-badge" style="margin-bottom:14px;"></div>
-        <details class="acc" style="margin-bottom:0;">
+        <details class="acc" open style="margin-bottom:0;">
           <summary><span class="sum-left"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><span data-i18n="accWifiWhy">Ver detalle y comparativa Wi-Fi 5 / 6 / 6E / 7</span></span></summary>
           <div class="acc-body">
             <div id="wifiExplainText" style="font-size:13px;color:var(--text-dim);margin-bottom:14px;"></div>
@@ -899,12 +909,12 @@
     <button id="npToastClose" class="np-toast-x" type="button" aria-label="Close">×</button>
   </div>
 
-  <script src="js/i18n.js?v=1.2.15"></script>
-  <script src="js/glossary.js?v=1.2.15"></script>
-  <script src="js/browser-probes.js?v=1.2.15"></script>
-  <script src="js/analyzer.js?v=1.2.15"></script>
-  <script src="js/charts.js?v=1.2.15"></script>
-  <script src="js/exporter.js?v=1.2.15"></script>
-  <script src="js/main.js?v=1.2.15"></script>
+  <script src="js/i18n.js?v=1.2.16"></script>
+  <script src="js/glossary.js?v=1.2.16"></script>
+  <script src="js/browser-probes.js?v=1.2.16"></script>
+  <script src="js/analyzer.js?v=1.2.16"></script>
+  <script src="js/charts.js?v=1.2.16"></script>
+  <script src="js/exporter.js?v=1.2.16"></script>
+  <script src="js/main.js?v=1.2.16"></script>
 </body>
 </html>

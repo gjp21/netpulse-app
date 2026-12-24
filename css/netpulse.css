@@ -1653,6 +1653,13 @@ html[data-theme="light"] .walk-room-card { background: #ffffff; border-color: rg
 html[data-theme="light"] .walk-empty-state { background: #f8fafc; border-color: rgba(15, 23, 42, 0.22); }
 html[data-theme="light"] .stab-kpi, html[data-theme="light"] .stab-timeline-box, html[data-theme="light"] .walk-rc-kpi { background: #eef3f9; border-color: rgba(15, 23, 42, 0.16); }
 
+.isp-picker-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+.isp-search-input { height: 38px; font-size: 12.5px; }
+.isp-auto-btn { height: 38px; padding: 0 13px; white-space: nowrap; }
+.isp-detected-note { font-size: 11.5px; color: var(--accent); margin: -2px 0 8px 2px; font-weight: 600; }
+@media (max-width: 520px) { .isp-picker-row { grid-template-columns: 1fr; } }
+html[data-layout="mobile"] .isp-picker-row { grid-template-columns: 1fr !important; }
+
 @media print {
   body { background: #fff !important; color: #0f172a !important; }
   .desktop-nav, .mobile-nav, .top-right, .no-print, .btn, .orb-btn, .seg-ctrl, .room-grid { display: none !important; }

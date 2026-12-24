@@ -4,6 +4,90 @@
   const PLAY_SVG = '<svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="margin-left:2px;"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
   const STOP_SVG = '<svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>';
 
+  const ISP_CATALOG = [
+    { id: 'tmobile', name: 'T-Mobile 5G Home', match: /t-?mobile/i, type: '5g', cost: 50, defIdx: 1, tiers: [{ d: 100, u: 15, l: '100M' }, { d: 250, u: 25, l: '250M' }, { d: 400, u: 35, l: '400M' }, { d: 500, u: 50, l: '500M' }] },
+    { id: 'liberty', name: 'Liberty (Cable / Fiber)', match: /liberty/i, type: 'cable', cost: 65, defIdx: 2, tiers: [{ d: 100, u: 15, l: '100M' }, { d: 200, u: 20, l: '200M' }, { d: 400, u: 30, l: '400M' }, { d: 1000, u: 50, l: '1 Gbps' }] },
+    { id: 'claro', name: 'Claro Fiber / DSL', match: /claro|america movil|prtc/i, type: 'fiber', cost: 55, defIdx: 1, tiers: [{ d: 50, u: 10, l: '50M' }, { d: 100, u: 50, l: '100M' }, { d: 300, u: 150, l: '300M' }, { d: 1000, u: 500, l: '1 Gbps' }] },
+    { id: 'optico', name: 'Optico Fiber', match: /optico|critical hub/i, type: 'fiber', cost: 70, defIdx: 1, tiers: [{ d: 100, u: 100, l: '100M' }, { d: 500, u: 500, l: '500M' }, { d: 1000, u: 1000, l: '1 Gbps' }, { d: 2000, u: 2000, l: '2 Gbps' }] },
+    { id: 'att', name: 'AT&T Fiber / Internet', match: /at&t|att\b/i, type: 'fiber', cost: 65, defIdx: 1, tiers: [{ d: 100, u: 100, l: '100M' }, { d: 300, u: 300, l: '300M' }, { d: 500, u: 500, l: '500M' }, { d: 1000, u: 1000, l: '1 Gbps' }] },
+    { id: 'verizon', name: 'Verizon 5G Home / Fios', match: /verizon/i, type: '5g', cost: 60, defIdx: 1, tiers: [{ d: 100, u: 15, l: '100M' }, { d: 300, u: 30, l: '300M' }, { d: 500, u: 500, l: '500M' }, { d: 1000, u: 880, l: '1 Gbps' }] },
+    { id: 'xfinity', name: 'Xfinity / Comcast', match: /comcast|xfinity/i, type: 'cable', cost: 70, defIdx: 1, tiers: [{ d: 150, u: 20, l: '150M' }, { d: 300, u: 25, l: '300M' }, { d: 500, u: 35, l: '500M' }, { d: 1000, u: 40, l: '1 Gbps' }] },
+    { id: 'spectrum', name: 'Spectrum', match: /spectrum|charter/i, type: 'cable', cost: 75, defIdx: 1, tiers: [{ d: 100, u: 10, l: '100M' }, { d: 300, u: 15, l: '300M' }, { d: 500, u: 20, l: '500M' }, { d: 1000, u: 35, l: '1 Gbps' }] },
+    { id: 'starlink', name: 'Starlink Satellite', match: /starlink|spacex/i, type: 'starlink', cost: 120, defIdx: 1, tiers: [{ d: 50, u: 10, l: '50M' }, { d: 150, u: 20, l: '150M' }, { d: 250, u: 30, l: '250M' }, { d: 350, u: 40, l: '350M' }] },
+    { id: 'googlefiber', name: 'Google Fiber', match: /google fiber/i, type: 'fiber', cost: 70, defIdx: 1, tiers: [{ d: 300, u: 300, l: '300M' }, { d: 1000, u: 1000, l: '1 Gbps' }, { d: 2000, u: 1000, l: '2 Gbps' }, { d: 5000, u: 5000, l: '5 Gbps' }] },
+    { id: 'generic', name: 'Other / Custom ISP', match: null, type: 'fiber', cost: 65, defIdx: 2, tiers: [{ d: 50, u: 10, l: '50M' }, { d: 100, u: 20, l: '100M' }, { d: 300, u: 30, l: '300M' }, { d: 1000, u: 100, l: '1 Gbps' }] },
+  ];
+
+  function applyIspPreset(ispObj, rawLabel) {
+    if (!ispObj) return;
+    const es = state.lang === 'es';
+    state.profile.ispType = ispObj.type;
+    state.profile.monthlyCost = ispObj.cost;
+    const defTier = ispObj.tiers[ispObj.defIdx] || ispObj.tiers[0];
+    state.profile.planDown = defTier.d;
+    state.profile.planUp = defTier.u;
+    if ($('inIspSearch')) $('inIspSearch').value = ispObj.name;
+    if ($('inIspType')) $('inIspType').value = ispObj.type;
+    if ($('inPlanDown')) $('inPlanDown').value = defTier.d;
+    if ($('inPlanUp')) $('inPlanUp').value = defTier.u;
+    if ($('inCost')) $('inCost').value = ispObj.cost;
+
+    const bar = $('planTierBar');
+    if (bar) {
+      bar.innerHTML = ispObj.tiers.map((tr, idx) =>
+        `<button class="seg-btn ${idx === ispObj.defIdx ? 'active' : ''}" data-plan="${tr.d}" data-up="${tr.u}" type="button">${tr.l}</button>`
+      ).join('');
+      bar.querySelectorAll('.seg-btn').forEach((ch) => {
+        ch.addEventListener('click', () => {
+          bar.querySelectorAll('.seg-btn').forEach((c) => c.classList.remove('active'));
+          ch.classList.add('active');
+          state.profile.planDown = Number(ch.getAttribute('data-plan'));
+          state.profile.planUp = Number(ch.getAttribute('data-up'));
+          if ($('inPlanDown')) $('inPlanDown').value = state.profile.planDown;
+          if ($('inPlanUp')) $('inPlanUp').value = state.profile.planUp;
+          renderAll();
+        });
+      });
+    }
+    if ($('ispDetectedNote')) {
+      $('ispDetectedNote').style.display = 'block';
+      $('ispDetectedNote').textContent = rawLabel
+        ? (es ? `✓ Detectado: ${rawLabel} → planes de ${ispObj.name} cargados (puedes editar abajo)` : `✓ Detected: ${rawLabel} → loaded ${ispObj.name} tiers (editable below)`)
+        : (es ? `✓ Planes de ${ispObj.name} cargados (puedes elegir otro o editar en Detalles)` : `✓ Loaded ${ispObj.name} tiers (pick another or edit in Details)`);
+    }
+    renderAll();
+  }
+
+  async function autoDetectIsp(silent = false) {
+    const es = state.lang === 'es';
+    const btn = $('btnAutoDetectIsp');
+    if (btn && !silent) btn.disabled = true;
+    try {
+      let ispRaw = state.system && state.system.publicInfo && state.system.publicInfo.isp;
+      if (!ispRaw) {
+        const res = await fetch('https://speed.cloudflare.com/meta', { cache: 'no-store' });
+        if (res.ok) {
+          const meta = await res.json();
+          ispRaw = meta.asOrganization || '';
+        }
+      }
+      if (ispRaw) {
+        const matched = ISP_CATALOG.find((x) => x.match && x.match.test(ispRaw)) || ISP_CATALOG[ISP_CATALOG.length - 1];
+        applyIspPreset(matched, ispRaw);
+      } else if (!silent && $('ispDetectedNote')) {
+        $('ispDetectedNote').style.display = 'block';
+        $('ispDetectedNote').textContent = es ? 'No se pudo detectar el ISP; búscalo arriba o edita tus Mbps.' : 'Could not auto-detect ISP; search above or enter your Mbps.';
+      }
+    } catch {
+      if (!silent && $('ispDetectedNote')) {
+        $('ispDetectedNote').style.display = 'block';
+        $('ispDetectedNote').textContent = es ? 'No se pudo detectar el ISP ahora; elígelo de la lista.' : 'Could not auto-detect ISP now; pick from the list.';
+      }
+    } finally {
+      if (btn && !silent) btn.disabled = false;
+    }
+  }
+
   const detectBrowserLang = () => {
     try {
       const l = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
@@ -1634,6 +1718,12 @@
       <span class="pill info pill-ico">${ICONS.award}<span>${es ? 'Ideal' : 'Ideal'}: ${roi.idealTier}–500M</span></span>`;
     $('roiExplainText').textContent = `${roi.headline}. ${roi.explanation}`;
     const wallLbl = roi.walls === 'concrete' ? (es ? 'Hormigón' : 'Concrete') : 'Drywall';
+    if ($('inIspSearch')) {
+      $('inIspSearch').placeholder = es
+        ? 'Buscar o escribir tu ISP (ej. T-Mobile, Liberty, Claro, AT&T...)'
+        : 'Search or type your ISP (e.g. T-Mobile, Liberty, AT&T, Xfinity...)';
+    }
+    if ($('btnAutoDetectIspLbl')) $('btnAutoDetectIspLbl').textContent = es ? 'Detectar ISP' : 'Detect ISP';
     if ($('planSubtitle')) {
       $('planSubtitle').textContent = es
         ? 'Elige tu plan y tipo de internet para ver si pagas de más o si tu Wi-Fi lo frena.'
@@ -1959,6 +2049,22 @@
       }
     });
     $('btnClearWalk').addEventListener('click', () => { state.roomTests = []; $('walkStatus').textContent = ''; renderAll(); });
+
+    // Populate ISP Catalog datalist & wire Search + Auto-Detect ISP
+    if ($('ispCatalogList')) {
+      $('ispCatalogList').innerHTML = ISP_CATALOG.map((x) => `<option value="${x.name}"></option>`).join('');
+    }
+    if ($('inIspSearch')) {
+      $('inIspSearch').addEventListener('change', (e) => {
+        const val = (e.target.value || '').trim();
+        if (!val) return;
+        const found = ISP_CATALOG.find((x) => x.name.toLowerCase() === val.toLowerCase() || (x.match && x.match.test(val)));
+        if (found) applyIspPreset(found, null);
+      });
+    }
+    if ($('btnAutoDetectIsp')) {
+      $('btnAutoDetectIsp').addEventListener('click', () => autoDetectIsp(false));
+    }
 
     // Symmetrical Plan Tier (4-col) & Wall Type (2-col) Bars
     document.querySelectorAll('#planTierBar .seg-btn').forEach((ch) => {
