@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="NetPulse" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="icon.svg?v=1.2.20" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="icon.svg?v=1.2.20" />
+  <link rel="icon" href="icon.svg?v=1.2.21" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg?v=1.2.21" />
   <title>NetPulse</title>
   <!-- Purge any legacy Service Worker caches immediately so CSS/HTML never mismatch -->
   <script>
@@ -30,7 +30,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="css/netpulse.css?v=1.2.20" />
+  <link rel="stylesheet" href="css/netpulse.css?v=1.2.21" />
 </head>
 <body>
   <!-- Slim Modern Header -->
@@ -509,15 +509,11 @@
         </div>
         <div id="ispDetectedNote" class="isp-detected-note" style="display:none;"></div>
 
-        <div class="seg-ctrl seg-ctrl-4" id="planTierBar" style="margin-bottom:8px;">
+        <div class="seg-ctrl seg-ctrl-4" id="planTierBar" style="margin-bottom:14px;">
           <button class="seg-btn" data-plan="100" data-up="20" type="button">100M</button>
           <button class="seg-btn" data-plan="250" data-up="25" type="button">250M</button>
           <button class="seg-btn active" data-plan="500" data-up="50" type="button">500M</button>
           <button class="seg-btn" data-plan="1000" data-up="100" type="button">1 Gbps</button>
-        </div>
-        <div class="seg-ctrl seg-ctrl-2" id="ispQuickBar" style="margin-bottom:14px;">
-          <button class="seg-btn active" data-isp="fiber" type="button">Fiber / Cable</button>
-          <button class="seg-btn" data-isp="5g" type="button">5G Home</button>
         </div>
 
         <div class="stat-strip">
@@ -952,12 +948,12 @@
     <button id="npToastClose" class="np-toast-x" type="button" aria-label="Close">×</button>
   </div>
 
-  <script src="js/i18n.js?v=1.2.20"></script>
-  <script src="js/glossary.js?v=1.2.20"></script>
-  <script src="js/browser-probes.js?v=1.2.20"></script>
-  <script src="js/analyzer.js?v=1.2.20"></script>
-  <script src="js/charts.js?v=1.2.20"></script>
-  <script src="js/exporter.js?v=1.2.20"></script>
-  <script src="js/main.js?v=1.2.20"></script>
+  <script src="js/i18n.js?v=1.2.21"></script>
+  <script src="js/glossary.js?v=1.2.21"></script>
+  <script src="js/browser-probes.js?v=1.2.21"></script>
+  <script src="js/analyzer.js?v=1.2.21"></script>
+  <script src="js/charts.js?v=1.2.21"></script>
+  <script src="js/exporter.js?v=1.2.21"></script>
+  <script src="js/main.js?v=1.2.21"></script>
 </body>
 </html>
