@@ -1035,33 +1035,51 @@
         const worst = sorted[sorted.length - 1];
         const dropPct = best.downloadMbps > 0 ? Math.round(((best.downloadMbps - worst.downloadMbps) / best.downloadMbps) * 100) : 0;
         const tip = dropPct >= 40
-          ? (es ? `Caída de -${dropPct}% en ${worst.room}: acerca un nodo Mesh o cambia a 5 GHz / mejor línea de vista.` : `-${dropPct}% drop in ${worst.room}: consider moving a Mesh node closer.`)
-          : (es ? `Cobertura muy pareja entre cuartos (variación de ${dropPct}%).` : `Consistent coverage across rooms (${dropPct}% variance).`);
+          ? (es ? `Caída de -${dropPct}% en ${worst.room}: acerca un nodo Mesh o revisa si te conectaste en 2.4 GHz.` : `-${dropPct}% drop in ${worst.room}: move a Mesh node closer or check if on 2.4 GHz.`)
+          : (es ? `Cobertura pareja entre cuartos (variación de ${dropPct}%).` : `Consistent coverage across rooms (${dropPct}% variance).`);
+        const rankScale = Math.max(best.downloadMbps || 10, 50);
+        const rankHtml = sorted.map((r) => {
+          const rm = gradeForRoom(r);
+          const wPct = Math.max(6, Math.min(100, Math.round(((r.downloadMbps || 0) / rankScale) * 100)));
+          return `<div class="walk-rank-row"><span class="walk-rank-name">${r.room}</span><span class="walk-rank-track"><span class="walk-rank-fill" style="width:${wPct}%;background:${rm.col};"></span></span><span class="walk-rank-val mono">${r.downloadMbps}M</span></div>`;
+        }).join('');
         sumEl.style.display = 'flex';
         sumEl.innerHTML = `
-          <div class="walk-sum-stats">
-            <span class="walk-sum-pill"><span class="dot-ind dot-ok"></span>${es ? 'Mejor' : 'Best'}: <strong>${best.room}</strong> (${best.downloadMbps} Mbps)</span>
-            <span class="walk-sum-pill"><span class="dot-ind ${dropPct >= 40 ? 'dot-bad' : 'dot-warn'}"></span>${es ? 'Más débil' : 'Weakest'}: <strong>${worst.room}</strong> (${worst.downloadMbps} Mbps)</span>
+          <div class="walk-sum-top">
+            <div class="walk-sum-stats">
+              <span class="walk-sum-pill"><span class="dot-ind dot-ok"></span>${es ? 'Mejor' : 'Best'}: <strong>${best.room}</strong> (${best.downloadMbps}M)</span>
+              <span class="walk-sum-pill"><span class="dot-ind ${dropPct >= 40 ? 'dot-bad' : 'dot-warn'}"></span>${es ? 'Más débil' : 'Weakest'}: <strong>${worst.room}</strong> (${worst.downloadMbps}M)</span>
+            </div>
+            <div class="walk-sum-tip">${tip}</div>
           </div>
-          <div class="walk-sum-tip">${tip}</div>`;
+          <div class="walk-rank-bars">${rankHtml}</div>`;
       } else {
         sumEl.style.display = 'flex';
         sumEl.innerHTML = `
-          <div class="walk-sum-stats">
-            <span class="walk-sum-pill"><span class="dot-ind dot-info"></span>${es ? '1 cuarto medido' : '1 room measured'}</span>
-          </div>
-          <div class="walk-sum-tip">${es ? 'Camina a un segundo cuarto y mídelo para comparar tu cobertura automáticamente.' : 'Walk to a second room and measure it to compare coverage automatically.'}</div>`;
+          <div class="walk-sum-top">
+            <div class="walk-sum-stats"><span class="walk-sum-pill"><span class="dot-ind dot-info"></span>${es ? '1 cuarto medido' : '1 room measured'}</span></div>
+            <div class="walk-sum-tip">${es ? 'Camina a un segundo cuarto y mídelo para ver el ranking visual de tu casa.' : 'Walk to a second room and measure it to see your visual home coverage ranking.'}</div>
+          </div>`;
       }
     }
+
+    const sigBarsHtml = (g, col) => {
+      const lit = g === 'A' ? 4 : (g === 'B' ? 3 : (g === 'C' ? 2 : 1));
+      return `<span class="sig-bars" aria-hidden="true">${[1, 2, 3, 4].map((n) => `<i style="${n <= lit ? `background:${col};` : ''}"></i>`).join('')}</span>`;
+    };
 
     grid.innerHTML = list.map((r, idx) => {
       const m = gradeForRoom(r);
       const pctBar = Math.max(8, Math.min(100, Math.round(((r.downloadMbps || 0) / maxDown) * 100)));
       const bgPill = isLt ? `${m.col}1c` : `${m.col}22`;
+      const tv4k = (r.downloadMbps || 0) >= 25 ? 'ok' : ((r.downloadMbps || 0) >= 12 ? 'warn' : 'bad');
+      const calls = (r.uploadMbps || 0) >= 5 && (r.idlePingMs ?? 50) <= 120 ? 'ok' : ((r.uploadMbps || 0) >= 2 && (r.idlePingMs ?? 50) <= 200 ? 'warn' : 'bad');
+      const gaming = (r.idlePingMs ?? 99) <= 55 && !String(r.bufferbloatGrade || '').match(/^[DF]/) ? 'ok' : ((r.idlePingMs ?? 99) <= 100 ? 'warn' : 'bad');
+      const ico = (s) => s === 'ok' ? '✓' : (s === 'warn' ? '!' : '✕');
       return `
         <div class="walk-room-card">
           <div class="walk-rc-top">
-            <div class="walk-rc-title">${ICONS.pin}<span>${r.room}</span></div>
+            <div class="walk-rc-title">${sigBarsHtml(m.g, m.col)}<span>${r.room}</span></div>
             <div class="walk-rc-right">
               <span class="cat-score-pill" style="background:${bgPill};border-color:${m.col}66;color:${m.col};"><strong>${m.g}</strong> · ${m.lbl}</span>
               <button class="walk-rc-del" data-del-room="${idx}" type="button" title="${es ? 'Quitar' : 'Remove'}">×</button>
@@ -1073,6 +1091,11 @@
             <div class="walk-rc-kpi"><small>${es ? 'Subida' : 'Up'}</small><strong>${r.uploadMbps}M</strong></div>
             <div class="walk-rc-kpi"><small>Ping</small><strong>${r.idlePingMs ?? '-'}ms</strong></div>
             <div class="walk-rc-kpi"><small>Bloat</small><strong>${r.bufferbloatGrade || '-'}</strong></div>
+          </div>
+          <div class="walk-rc-ready">
+            <span class="walk-ready-pill ${tv4k}">${ico(tv4k)} TV 4K</span>
+            <span class="walk-ready-pill ${calls}">${ico(calls)} ${es ? 'Videollamadas' : 'Video Calls'}</span>
+            <span class="walk-ready-pill ${gaming}">${ico(gaming)} Gaming</span>
           </div>
         </div>`;
     }).join('');
