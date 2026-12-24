@@ -22,6 +22,8 @@
     devQuery: '',
     speedProvider: (['cloudflare', 'mlab', 'fastly'].includes(localStorage.getItem('np_speed_provider')) ? localStorage.getItem('np_speed_provider') : 'cloudflare'),
     running: false,
+    stabilityRunning: false,
+    stability: null,
     system: null,
     dns: null,
     mtu: null,
@@ -984,6 +986,325 @@
     }).join('') : `<tr><td colspan="5" class="card-sub" style="text-align:center;padding:18px;">${es ? 'No hay equipos para este filtro. Toca Re-escanear.' : 'No matching devices. Click Rescan.'}</td></tr>`;
   }
 
+  function renderRoomsView(es, planDown) {
+    const grid = $('walkCardsGrid');
+    const sumEl = $('walkSummaryBanner');
+    const clrBtn = $('btnClearWalk');
+    if (!grid) return;
+
+    if ($('walkSubtitle')) {
+      $('walkSubtitle').textContent = es
+        ? 'Camina a cada cuarto, selecciónalo y toca Medir para encontrar puntos débiles.'
+        : 'Walk to each room, select it, and tap Measure to spot weak Wi-Fi zones.';
+    }
+    if ($('inWalkRoom')) {
+      $('inWalkRoom').placeholder = es ? 'Nombre del cuarto...' : 'Room name...';
+    }
+    if (clrBtn) clrBtn.style.display = state.roomTests.length ? 'inline-flex' : 'none';
+
+    const list = state.roomTests || [];
+    if (!list.length) {
+      if (sumEl) sumEl.style.display = 'none';
+      grid.innerHTML = `
+        <div class="walk-empty-state">
+          <svg class="ico" width="28" height="28" viewBox="0 0 24 24" fill="rgba(251,146,60,0.18)" stroke="#fb923c" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <strong>${es ? 'Aún no has medido ningún cuarto' : 'No rooms measured yet'}</strong>
+          <p>${es ? 'Elige un cuarto arriba y toca "Medir este cuarto" desde tu celular, tablet o laptop.' : 'Pick a room above and tap "Measure Room" from your phone, tablet, or laptop.'}</p>
+        </div>`;
+      return;
+    }
+
+    const isLt = state.theme === 'light';
+    const maxDown = Math.max(...list.map((r) => r.downloadMbps || 0), 10);
+    const gradeForRoom = (r) => {
+      const pct = (r.downloadMbps || 0) / Math.max(25, Math.min(planDown || 300, maxDown));
+      if (r.downloadMbps >= 120 || pct >= 0.8) return { g: 'A', col: isLt ? '#059669' : '#34d399', lbl: es ? 'Excelente' : 'Great' };
+      if (r.downloadMbps >= 60 || pct >= 0.55) return { g: 'B', col: isLt ? '#0d9488' : '#2dd4bf', lbl: es ? 'Buena' : 'Good' };
+      if (r.downloadMbps >= 30 || pct >= 0.35) return { g: 'C', col: isLt ? '#d97706' : '#fbbf24', lbl: es ? 'Media' : 'Fair' };
+      if (r.downloadMbps >= 15) return { g: 'D', col: isLt ? '#ea580c' : '#fb923c', lbl: es ? 'Débil' : 'Weak' };
+      return { g: 'F', col: isLt ? '#dc2626' : '#f87171', lbl: es ? 'Crítica' : 'Poor' };
+    };
+
+    if (sumEl) {
+      if (list.length >= 2) {
+        const sorted = [...list].sort((a, b) => (b.downloadMbps || 0) - (a.downloadMbps || 0));
+        const best = sorted[0];
+        const worst = sorted[sorted.length - 1];
+        const dropPct = best.downloadMbps > 0 ? Math.round(((best.downloadMbps - worst.downloadMbps) / best.downloadMbps) * 100) : 0;
+        const tip = dropPct >= 40
+          ? (es ? `Caída de -${dropPct}% en ${worst.room}: acerca un nodo Mesh o cambia a 5 GHz / mejor línea de vista.` : `-${dropPct}% drop in ${worst.room}: consider moving a Mesh node closer.`)
+          : (es ? `Cobertura muy pareja entre cuartos (variación de ${dropPct}%).` : `Consistent coverage across rooms (${dropPct}% variance).`);
+        sumEl.style.display = 'flex';
+        sumEl.innerHTML = `
+          <div class="walk-sum-stats">
+            <span class="walk-sum-pill"><span class="dot-ind dot-ok"></span>${es ? 'Mejor' : 'Best'}: <strong>${best.room}</strong> (${best.downloadMbps} Mbps)</span>
+            <span class="walk-sum-pill"><span class="dot-ind ${dropPct >= 40 ? 'dot-bad' : 'dot-warn'}"></span>${es ? 'Más débil' : 'Weakest'}: <strong>${worst.room}</strong> (${worst.downloadMbps} Mbps)</span>
+          </div>
+          <div class="walk-sum-tip">${tip}</div>`;
+      } else {
+        sumEl.style.display = 'flex';
+        sumEl.innerHTML = `
+          <div class="walk-sum-stats">
+            <span class="walk-sum-pill"><span class="dot-ind dot-info"></span>${es ? '1 cuarto medido' : '1 room measured'}</span>
+          </div>
+          <div class="walk-sum-tip">${es ? 'Camina a un segundo cuarto y mídelo para comparar tu cobertura automáticamente.' : 'Walk to a second room and measure it to compare coverage automatically.'}</div>`;
+      }
+    }
+
+    grid.innerHTML = list.map((r, idx) => {
+      const m = gradeForRoom(r);
+      const pctBar = Math.max(8, Math.min(100, Math.round(((r.downloadMbps || 0) / maxDown) * 100)));
+      const bgPill = isLt ? `${m.col}1c` : `${m.col}22`;
+      return `
+        <div class="walk-room-card">
+          <div class="walk-rc-top">
+            <div class="walk-rc-title">${ICONS.pin}<span>${r.room}</span></div>
+            <div class="walk-rc-right">
+              <span class="cat-score-pill" style="background:${bgPill};border-color:${m.col}66;color:${m.col};"><strong>${m.g}</strong> · ${m.lbl}</span>
+              <button class="walk-rc-del" data-del-room="${idx}" type="button" title="${es ? 'Quitar' : 'Remove'}">×</button>
+            </div>
+          </div>
+          <div class="walk-rc-bar"><span style="width:${pctBar}%;background:${m.col};"></span></div>
+          <div class="walk-rc-kpis">
+            <div class="walk-rc-kpi"><small>${es ? 'Bajada' : 'Down'}</small><strong>${r.downloadMbps}M</strong></div>
+            <div class="walk-rc-kpi"><small>${es ? 'Subida' : 'Up'}</small><strong>${r.uploadMbps}M</strong></div>
+            <div class="walk-rc-kpi"><small>Ping</small><strong>${r.idlePingMs ?? '-'}ms</strong></div>
+            <div class="walk-rc-kpi"><small>Bloat</small><strong>${r.bufferbloatGrade || '-'}</strong></div>
+          </div>
+        </div>`;
+    }).join('');
+
+    grid.querySelectorAll('[data-del-room]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const i = Number(btn.getAttribute('data-del-room'));
+        if (!Number.isNaN(i)) { state.roomTests.splice(i, 1); renderAll(); }
+      });
+    });
+  }
+
+  function renderStabilityCard(es) {
+    const el = $('stabilityResultCard');
+    if (!el) return;
+    const st = state.stability;
+    if (!st || state.running) { el.style.display = 'none'; return; }
+    el.style.display = 'block';
+    const isLt = state.theme === 'light';
+    const col = st.grade === 'A' ? (isLt ? '#059669' : '#34d399')
+      : (st.grade === 'B' ? (isLt ? '#0d9488' : '#2dd4bf')
+        : (st.grade === 'C' ? (isLt ? '#d97706' : '#fbbf24')
+          : (st.grade === 'D' ? (isLt ? '#ea580c' : '#fb923c') : (isLt ? '#dc2626' : '#f87171'))));
+    const pillBg = isLt ? `${col}1c` : `${col}22`;
+    const callsOk = st.lossPct <= 1 && st.jitterMs <= 20 && st.maxMs <= 160;
+    const gameOk = st.lossPct === 0 && st.jitterMs <= 12 && st.avgMs <= 55;
+
+    const samples = st.samples || [];
+    const maxY = Math.max(100, ...samples.map((x) => x || 0));
+    const w = 520, h = 68;
+    const pts = samples.map((v, i) => {
+      const x = samples.length > 1 ? (i / (samples.length - 1)) * w : w / 2;
+      const y = v === null ? 4 : h - Math.max(4, Math.min(h - 4, (v / maxY) * (h - 8)));
+      return { x, y, v };
+    });
+    const pathD = pts.filter((p) => p.v !== null).map((p, idx) => `${idx === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+    const dropDots = pts.filter((p) => p.v === null).map((p) => `<circle cx="${p.x.toFixed(1)}" cy="8" r="3.5" fill="#f87171"/>`).join('');
+
+    el.innerHTML = `
+      <div class="stab-head">
+        <div class="card-title-row">
+          <span class="card-ico-badge cib-violet">${ICONS.ping}</span>
+          <h2>${es ? 'Test de Estabilidad (30s)' : '30s Stability Test'}</h2>
+          <span class="cat-score-pill" style="background:${pillBg};border-color:${col}66;color:${col};"><strong>${es ? 'Grado' : 'Grade'} ${st.grade}</strong></span>
+        </div>
+        <div class="stab-badges">
+          <span class="pill ${callsOk ? 'ok' : 'warn'}">${es ? 'Videollamadas' : 'Video Calls'}: ${callsOk ? 'OK' : (es ? 'Picos' : 'Spikes')}</span>
+          <span class="pill ${gameOk ? 'ok' : 'warn'}">Gaming: ${gameOk ? 'OK' : (es ? 'Variable' : 'Variable')}</span>
+          <span class="pill">${st.totalCount} ${es ? 'muestras' : 'samples'}</span>
+        </div>
+      </div>
+      <div class="stab-kpi-row">
+        <div class="stab-kpi"><small>${es ? 'Ping Promedio' : 'Avg Ping'}</small><strong>${st.avgMs} ms</strong></div>
+        <div class="stab-kpi"><small>Jitter</small><strong>±${st.jitterMs} ms</strong></div>
+        <div class="stab-kpi"><small>${es ? 'Pico Máximo' : 'Max Spike'}</small><strong>${st.maxMs} ms</strong></div>
+        <div class="stab-kpi"><small>${es ? 'Pérdida / Cortes' : 'Packet Loss'}</small><strong style="color:${st.lossPct > 0 ? '#f87171' : col};">${st.lossPct}%</strong></div>
+      </div>
+      <div class="stab-timeline-box">
+        <div class="stab-timeline-head">
+          <span>${es ? 'Línea de latencia (30s)' : 'Latency timeline (30s)'}</span>
+          <span>Min ${st.minMs} ms · Max ${st.maxMs} ms</span>
+        </div>
+        <svg viewBox="0 0 ${w} ${h}" width="100%" height="68" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="0" y1="${h * 0.5}" x2="${w}" y2="${h * 0.5}" stroke="rgba(148,163,184,0.16)" stroke-dasharray="4 4"/>
+          <path d="${pathD}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          ${dropDots}
+        </svg>
+      </div>`;
+  }
+
+  async function runStabilityTest() {
+    if (state.running) {
+      if (state.stabilityRunning) stopActiveRun();
+      return;
+    }
+    const es = state.lang === 'es';
+    const myToken = ++activeRunToken;
+    state.running = true;
+    state.stabilityRunning = true;
+    const stabBtn = $('btnRunStability');
+    if (stabBtn) stabBtn.classList.add('is-running');
+    if ($('btnRunStabilityLbl')) $('btnRunStabilityLbl').textContent = es ? 'Detener 30s' : 'Stop 30s';
+    setControlsLocked(true);
+    $('btnRunFull').classList.add('scanning');
+    $('orbIco').innerHTML = STOP_SVG;
+    $('orbLabel').textContent = es ? 'DETENER' : 'STOP';
+    resetLiveTelemetry('cloudflare');
+    setLiveVisualState('running');
+    $('resultSummaryCard').style.display = 'none';
+    if ($('stabilityResultCard')) $('stabilityResultCard').style.display = 'none';
+
+    const samples = [];
+    let dropped = 0;
+    const totalProbes = 38;
+    const startedAt = Date.now();
+    const durationMs = 30000;
+
+    try {
+      for (let i = 0; i < totalProbes; i++) {
+        if (activeRunToken !== myToken) break;
+        const elapsed = Date.now() - startedAt;
+        if (elapsed >= durationMs) break;
+        const remSec = Math.max(0, Math.ceil((durationMs - elapsed) / 1000));
+        const pct = Math.min(99, Math.round((elapsed / durationMs) * 100));
+        setLiveProgress(es ? `Midiendo estabilidad... ${remSec}s restantes` : `Measuring stability... ${remSec}s left`, pct, 'running');
+
+        const t0 = performance.now();
+        let ms = null;
+        try {
+          const ac = new AbortController();
+          const timer = setTimeout(() => ac.abort(), 2200);
+          await fetch(`https://speed.cloudflare.com/__down?bytes=0&t=${Date.now()}_${i}`, { cache: 'no-store', signal: ac.signal });
+          clearTimeout(timer);
+          ms = Math.round(performance.now() - t0);
+        } catch {
+          dropped += 1;
+          ms = null;
+        }
+        samples.push(ms);
+        if (ms !== null) {
+          updateLiveTelemetry('ping', { pingMs: ms, sample: ms, activeServer: `Cloudflare · ${remSec}s`, serverKey: 'cloudflare' });
+        }
+        const waitMs = Math.max(120, 760 - (performance.now() - t0));
+        await new Promise((r) => setTimeout(r, waitMs));
+      }
+
+      if (activeRunToken === myToken && samples.length >= 4) {
+        const valid = samples.filter((v) => v !== null);
+        const avgMs = valid.length ? Math.round(valid.reduce((a, b) => a + b, 0) / valid.length) : 0;
+        const minMs = valid.length ? Math.min(...valid) : 0;
+        const maxMs = valid.length ? Math.max(...valid) : 0;
+        let jitSum = 0;
+        for (let j = 1; j < valid.length; j++) jitSum += Math.abs(valid[j] - valid[j - 1]);
+        const jitterMs = valid.length > 1 ? +(jitSum / (valid.length - 1)).toFixed(1) : 0;
+        const lossPct = +(dropped / samples.length * 100).toFixed(1);
+        const spikes = valid.filter((v) => v > Math.max(120, avgMs * 2.2)).length;
+        let grade = 'A';
+        if (lossPct >= 5 || jitterMs > 45 || spikes >= 6) grade = 'F';
+        else if (lossPct >= 2 || jitterMs > 28 || spikes >= 4) grade = 'D';
+        else if (lossPct > 0 || jitterMs > 16 || spikes >= 2) grade = 'C';
+        else if (jitterMs > 8 || avgMs > 55) grade = 'B';
+
+        state.stability = {
+          timestamp: new Date().toISOString(),
+          totalCount: samples.length,
+          dropped, lossPct, avgMs, minMs, maxMs, jitterMs, spikes, grade, samples,
+        };
+      }
+    } finally {
+      if (activeRunToken === myToken) {
+        state.running = false;
+        state.stabilityRunning = false;
+        setControlsLocked(false);
+        $('btnRunFull').classList.remove('scanning');
+        $('orbIco').innerHTML = PLAY_SVG;
+        $('orbLabel').textContent = T().orbStart;
+        $('liveBar').classList.remove('show');
+        if (stabBtn) stabBtn.classList.remove('is-running');
+        if ($('btnRunStabilityLbl')) $('btnRunStabilityLbl').textContent = es ? 'Estabilidad 30s' : '30s Stability';
+        renderAll();
+        if ($('stabilityResultCard') && state.stability) {
+          $('stabilityResultCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+    }
+  }
+
+  function exportExecutivePdf() {
+    const es = state.lang === 'es';
+    const analysis = window.NetPulseAnalyzer.evaluate(state, state.profile, state.lang);
+    const sp = state.speed || {};
+    const sys = state.system || {};
+    const w = sys.wifi || {};
+    const modeLbl = state.online ? 'Local Studio' : 'Web App';
+    const dateStr = new Date().toLocaleString();
+    const topDos = (analysis.dos || []).slice(0, 3);
+    const rooms = state.roomTests || [];
+    const st = state.stability;
+
+    const html = `<!doctype html><html lang="${state.lang}"><head><meta charset="utf-8"/><title>NetPulse Executive Report</title>
+<style>
+  @page { size: letter; margin: 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; margin: 0; padding: 18px; background: #fff; font-size: 12.5px; line-height: 1.45; }
+  .head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0ea5e9; padding-bottom: 10px; margin-bottom: 16px; }
+  .brand { font-size: 20px; font-weight: 800; color: #0f172a; }
+  .brand small { display: block; font-size: 11px; font-weight: 600; color: #64748b; }
+  .meta { text-align: right; font-size: 11px; color: #475569; }
+  .hero { display: grid; grid-template-columns: 140px 1fr; gap: 14px; margin-bottom: 16px; }
+  .score-box { border: 2px solid #0ea5e9; border-radius: 12px; padding: 14px; text-align: center; background: #f0f9ff; }
+  .score-num { font-size: 36px; font-weight: 800; color: #0369a1; line-height: 1; }
+  .score-g { font-size: 13px; font-weight: 700; margin-top: 4px; color: #0f172a; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .kpi { border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; background: #f8fafc; }
+  .kpi small { display: block; font-size: 10px; text-transform: uppercase; color: #64748b; font-weight: 700; }
+  .kpi strong { display: block; font-size: 18px; margin-top: 3px; }
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: #0369a1; margin: 14px 0 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
+  .cat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .cat { border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; }
+  .cat b { float: right; color: #0369a1; }
+  .tip { border-left: 3px solid #0ea5e9; background: #f8fafc; padding: 8px 10px; margin-bottom: 7px; border-radius: 0 8px 8px 0; }
+  .tip strong { display: block; font-size: 12.5px; margin-bottom: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  th, td { border-bottom: 1px solid #e2e8f0; padding: 5px 8px; text-align: left; }
+  th { background: #f1f5f9; font-weight: 700; }
+  .foot { margin-top: 16px; font-size: 10.5px; color: #64748b; text-align: center; border-top: 1px solid #e2e8f0; padding-top: 8px; }
+</style></head><body>
+  <div class="head">
+    <div class="brand">NetPulse <small>${es ? 'Reporte Ejecutivo de Red' : 'Executive Network Report'} · ${modeLbl} ${APP_VERSION}</small></div>
+    <div class="meta">${dateStr}<br/>${w.connected ? `${w.generation || 'Wi-Fi'} · ${w.band || ''} · ${w.signalPct || ''}%` : (sys.hostname || 'Web Client')}</div>
+  </div>
+  <div class="hero">
+    <div class="score-box"><div class="score-num">${analysis.overall}</div><div class="score-g">${es ? 'Grado' : 'Grade'} ${analysis.grade}</div></div>
+    <div class="kpi-grid">
+      <div class="kpi"><small>${es ? 'Descarga' : 'Download'}</small><strong>${sp.downloadMbps ?? '-'} Mbps</strong></div>
+      <div class="kpi"><small>${es ? 'Subida' : 'Upload'}</small><strong>${sp.uploadMbps ?? '-'} Mbps</strong></div>
+      <div class="kpi"><small>${es ? 'Latencia' : 'Latency'}</small><strong>${sp.idlePingMs ?? '-'} ms</strong></div>
+      <div class="kpi"><small>${es ? 'Estabilidad' : 'Stability'}</small><strong>${sp.bufferbloatGrade || '-'} (+${sp.bufferbloatDeltaMs ?? 0}ms)</strong></div>
+    </div>
+  </div>
+  <h3>${es ? 'Desglose por Categoría' : 'Category Breakdown'}</h3>
+  <div class="cat-row">${analysis.categories.map((c) => `<div class="cat"><span>${c.id.toUpperCase()}</span><b>${c.score}/100</b><div style="font-size:10.5px;color:#64748b;margin-top:2px;">${c.note}</div></div>`).join('')}</div>
+  ${st ? `<h3>${es ? 'Test de Estabilidad (30s)' : '30s Stability Test'}</h3><p style="margin:0 0 6px;"><strong>${es ? 'Grado' : 'Grade'} ${st.grade}</strong> · Avg ${st.avgMs} ms · Jitter ±${st.jitterMs} ms · Max ${st.maxMs} ms · ${es ? 'Pérdida' : 'Loss'} ${st.lossPct}%</p>` : ''}
+  ${rooms.length ? `<h3>${es ? 'Cobertura por Cuartos' : 'Room Coverage'}</h3><table><thead><tr><th>${es ? 'Cuarto' : 'Room'}</th><th>Down</th><th>Up</th><th>Ping</th><th>Bloat</th></tr></thead><tbody>${rooms.map((r) => `<tr><td><strong>${r.room}</strong></td><td>${r.downloadMbps} Mbps</td><td>${r.uploadMbps} Mbps</td><td>${r.idlePingMs ?? '-'} ms</td><td>${r.bufferbloatGrade || '-'}</td></tr>`).join('')}</tbody></table>` : ''}
+  <h3>${es ? 'Top 3 Acciones Prioritarias' : 'Top 3 Priority Actions'}</h3>
+  ${topDos.length ? topDos.map((d, i) => `<div class="tip"><strong>${i + 1}. ${d.title}</strong><div>${d.action || d.desc}</div></div>`).join('') : `<p>${es ? 'Tu red está en excelente estado; no se detectaron problemas urgentes.' : 'Your network looks healthy; no urgent issues detected.'}</p>`}
+  <div class="foot">NetPulse Studio ${APP_VERSION} · https://gjp21.github.io/netpulse-app/</div>
+  <script>window.onload = () => { setTimeout(() => window.print(), 250); };</script>
+</body></html>`;
+
+    const win = window.open('', '_blank', 'width=900,height=760');
+    if (win) { win.document.open(); win.document.write(html); win.document.close(); }
+    else { window.print(); }
+  }
+
   function renderAll() {
     const t = T();
     const es = state.lang === 'es';
@@ -1182,11 +1503,16 @@
       `;
     }
 
-    // Room Walk Test
-    window.NetPulseCharts.renderRoomWalkChart($('walkChart'), state.roomTests, analysis.roi.planDown, state.lang);
-    $('walkTableAcc').style.display = state.roomTests.length ? 'block' : 'none';
-    $('walkTableBody').innerHTML = state.roomTests.map((r) => `
-      <tr><td><strong>${r.room}</strong></td><td class="mono">${r.downloadMbps}M</td><td class="mono">${r.uploadMbps}M</td><td class="mono">${r.idlePingMs ?? '-'}ms</td><td><span class="pill ${r.bufferbloatDeltaMs <= 45 ? 'ok' : (r.bufferbloatDeltaMs <= 120 ? 'warn' : 'bad')}">${r.bufferbloatGrade}</span></td></tr>`).join('');
+    // Update bilingual labels on Export menu & 30s Stability pill
+    if ($('btnExportMenuLbl')) $('btnExportMenuLbl').textContent = es ? 'Exportar' : 'Export';
+    if ($('expAiSub')) $('expAiSub').textContent = es ? 'Reporte técnico para ChatGPT / Claude / Gemini' : 'Technical bundle for ChatGPT / Claude / Gemini';
+    if ($('expPdfTitle')) $('expPdfTitle').textContent = es ? 'Reporte Ejecutivo (PDF)' : 'Executive Report (PDF)';
+    if ($('expPdfSub')) $('expPdfSub').textContent = es ? 'Resumen limpio de 1 página para compartir' : 'Clean 1-page printable summary';
+    if ($('btnRunStabilityLbl') && !state.stabilityRunning) $('btnRunStabilityLbl').textContent = es ? 'Estabilidad 30s' : '30s Stability';
+
+    // 30s Stability Card + Clean Visual Rooms View
+    renderStabilityCard(es);
+    renderRoomsView(es, analysis.roi.planDown);
 
     // Plan ROI
     const roi = analysis.roi;
@@ -1540,10 +1866,33 @@
       $('npToastClose').addEventListener('click', () => $('npToast').classList.remove('show'));
     }
 
+    if ($('btnRunStability')) {
+      $('btnRunStability').addEventListener('click', () => runStabilityTest());
+    }
+    if ($('btnExportMenuToggle') && $('exportMenuWrap')) {
+      $('btnExportMenuToggle').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = $('exportMenuWrap').classList.toggle('open');
+        $('btnExportMenuToggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      document.addEventListener('click', (e) => {
+        if ($('exportMenuWrap') && !$('exportMenuWrap').contains(e.target)) {
+          $('exportMenuWrap').classList.remove('open');
+          $('btnExportMenuToggle').setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
     if ($('btnQuickExportAi')) {
       $('btnQuickExportAi').addEventListener('click', () => {
+        if ($('exportMenuWrap')) $('exportMenuWrap').classList.remove('open');
         const ts = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
         window.NetPulseExporter.downloadText(`NetPulse-AI-Report-${ts}.md`, getAiMarkdown());
+      });
+    }
+    if ($('btnQuickExportPdf')) {
+      $('btnQuickExportPdf').addEventListener('click', () => {
+        if ($('exportMenuWrap')) $('exportMenuWrap').classList.remove('open');
+        exportExecutivePdf();
       });
     }
 
