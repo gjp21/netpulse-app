@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="NetPulse" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="icon.svg?v=1.2.19" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="icon.svg?v=1.2.19" />
+  <link rel="icon" href="icon.svg?v=1.2.20" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg?v=1.2.20" />
   <title>NetPulse</title>
   <!-- Purge any legacy Service Worker caches immediately so CSS/HTML never mismatch -->
   <script>
@@ -30,7 +30,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="css/netpulse.css?v=1.2.19" />
+  <link rel="stylesheet" href="css/netpulse.css?v=1.2.20" />
 </head>
 <body>
   <!-- Slim Modern Header -->
@@ -543,54 +543,14 @@
         <div id="roiChart" style="margin-bottom:14px;"></div>
 
         <details class="acc" style="margin-bottom:0;">
-          <summary><span class="sum-left"><svg class="ico ico-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg><span id="planCustomizeSummary">Detalles del hogar · 500M · Hormigón</span></span></summary>
+          <summary><span class="sum-left"><svg class="ico ico-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg><span id="planCustomizeSummary">Ajuste fino (opcional) · 500M</span></span></summary>
           <div class="acc-body">
-            <div class="seg-ctrl seg-ctrl-2" id="wallTypeBar" style="margin-bottom:16px;">
-              <button class="seg-btn active" data-wall="concrete" type="button">
-                <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="12" y1="3" x2="12" y2="9"/><line x1="8" y1="9" x2="8" y2="15"/><line x1="16" y1="15" x2="16" y2="21"/></svg>
-                <span id="lblWallConcrete">Hormigón / Bloque</span>
-              </button>
-              <button class="seg-btn" data-wall="drywall" type="button">
-                <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-                <span id="lblWallDrywall">Drywall / Madera</span>
-              </button>
-            </div>
-
             <div class="form-grid">
               <div class="field"><label id="lblPlanDown">Plan Down (Mbps)</label><input id="inPlanDown" type="number" value="500" min="10" max="10000" /></div>
               <div class="field"><label id="lblPlanUp">Plan Up (Mbps)</label><input id="inPlanUp" type="number" value="50" min="5" max="10000" /></div>
-              <div class="field">
-                <label>ISP</label>
-                <select id="inIspType">
-                  <option value="fiber">Fiber</option>
-                  <option value="cable">Cable</option>
-                  <option value="5g">5G / LTE Home</option>
-                  <option value="starlink">Starlink</option>
-                  <option value="dsl">DSL</option>
-                </select>
-              </div>
               <div class="field"><label id="lblCost">$ / Mes</label><input id="inCost" type="number" value="75" min="0" max="500" /></div>
-              <div class="field"><label id="lblPeople">Personas</label><input id="inPeople" type="number" value="3" min="1" max="20" /></div>
-              <div class="field"><label>TVs 4K</label><input id="inStreams" type="number" value="2" min="0" max="10" /></div>
-              <div class="field"><label id="lblCalls">Videollamadas</label><input id="inCalls" type="number" value="1" min="0" max="10" /></div>
-              <div class="field"><label>Gamers</label><input id="inGamers" type="number" value="1" min="0" max="10" /></div>
-              <div class="field"><label>IoT / Smart</label><input id="inSmart" type="number" value="18" min="0" max="150" /></div>
-              <div class="field">
-                <label id="lblRouterModel">Router / Mesh (opcional)</label>
-                <input id="inRouterModel" list="routerPresetsList" placeholder="Elige o escribe (ej. ASUS, Deco, eero)" autocomplete="off" />
-                <datalist id="routerPresetsList">
-                  <option value="ISP Router Only"></option>
-                  <option value="ASUS ZenWiFi AX (XT8 / XT9)"></option>
-                  <option value="ASUS RT-AX / ROG Wi-Fi 6"></option>
-                  <option value="TP-Link Deco (Wi-Fi 6 / 6E / 7)"></option>
-                  <option value="Amazon eero (6 / Pro / 7)"></option>
-                  <option value="Google Nest WiFi Pro"></option>
-                  <option value="Netgear Orbi Mesh"></option>
-                  <option value="Ubiquiti UniFi"></option>
-                </datalist>
-              </div>
-              <div class="field">
-                <label id="lblIspModem">Módem ISP (opcional)</label>
+              <div class="field" style="grid-column: 1 / -1;">
+                <label id="lblIspModem">Módem ISP (opcional — mejora el reporte AI)</label>
                 <input id="inIspModem" list="modemPresetsList" placeholder="Elige o escribe (ej. T-Mobile G4SE)" autocomplete="off" />
                 <datalist id="modemPresetsList">
                   <option value="T-Mobile 5G Gateway (G4SE / G4AR)"></option>
@@ -604,16 +564,52 @@
                 </datalist>
               </div>
             </div>
+            <!-- Hidden synced inputs controlled by the 1-tap Lifestyle Quiz & ISP Picker -->
+            <div style="display:none;">
+              <select id="inIspType"><option value="fiber">Fiber</option><option value="cable">Cable</option><option value="5g">5G</option><option value="starlink">Starlink</option><option value="dsl">DSL</option></select>
+              <input id="inPeople" type="number" value="3" />
+              <input id="inStreams" type="number" value="2" />
+              <input id="inCalls" type="number" value="1" />
+              <input id="inGamers" type="number" value="1" />
+              <input id="inSmart" type="number" value="18" />
+            </div>
           </div>
         </details>
       </div>
 
       <div class="card">
-        <div class="card-title-row" style="margin-bottom:14px;">
+        <div class="card-title-row" style="margin-bottom:12px;">
           <span class="card-ico-badge cib-cyan"><svg class="ico ico-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></span>
           <h2 data-i18n="wifiTitle">Recomendación Wi-Fi 6 / 7</h2>
         </div>
-        <div id="wifiBadge" class="verdict-badge" style="margin-bottom:14px;"></div>
+
+        <div class="seg-ctrl seg-ctrl-2" id="wallTypeBar" style="margin-bottom:10px;">
+          <button class="seg-btn active" data-wall="concrete" type="button">
+            <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="12" y1="3" x2="12" y2="9"/><line x1="8" y1="9" x2="8" y2="15"/><line x1="16" y1="15" x2="16" y2="21"/></svg>
+            <span id="lblWallConcrete">Hormigón / Bloque</span>
+          </button>
+          <button class="seg-btn" data-wall="drywall" type="button">
+            <svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            <span id="lblWallDrywall">Drywall / Madera</span>
+          </button>
+        </div>
+
+        <div class="field" style="margin-bottom:12px;">
+          <label id="lblRouterModel">Router / Mesh (opcional — mejora tu reporte AI)</label>
+          <input id="inRouterModel" list="routerPresetsList" placeholder="Elige o escribe (ej. ASUS, Deco, eero)" autocomplete="off" />
+          <datalist id="routerPresetsList">
+            <option value="ISP Router Only"></option>
+            <option value="ASUS ZenWiFi AX (XT8 / XT9)"></option>
+            <option value="ASUS RT-AX / ROG Wi-Fi 6"></option>
+            <option value="TP-Link Deco (Wi-Fi 6 / 6E / 7)"></option>
+            <option value="Amazon eero (6 / Pro / 7)"></option>
+            <option value="Google Nest WiFi Pro"></option>
+            <option value="Netgear Orbi Mesh"></option>
+            <option value="Ubiquiti UniFi"></option>
+          </datalist>
+        </div>
+
+        <div id="wifiBadge" class="verdict-badge" style="margin-bottom:12px;"></div>
         <details class="acc" open style="margin-bottom:0;">
           <summary><span class="sum-left"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><span data-i18n="accWifiWhy">Ver detalle y comparativa Wi-Fi 5 / 6 / 6E / 7</span></span></summary>
           <div class="acc-body">
@@ -956,12 +952,12 @@
     <button id="npToastClose" class="np-toast-x" type="button" aria-label="Close">×</button>
   </div>
 
-  <script src="js/i18n.js?v=1.2.19"></script>
-  <script src="js/glossary.js?v=1.2.19"></script>
-  <script src="js/browser-probes.js?v=1.2.19"></script>
-  <script src="js/analyzer.js?v=1.2.19"></script>
-  <script src="js/charts.js?v=1.2.19"></script>
-  <script src="js/exporter.js?v=1.2.19"></script>
-  <script src="js/main.js?v=1.2.19"></script>
+  <script src="js/i18n.js?v=1.2.20"></script>
+  <script src="js/glossary.js?v=1.2.20"></script>
+  <script src="js/browser-probes.js?v=1.2.20"></script>
+  <script src="js/analyzer.js?v=1.2.20"></script>
+  <script src="js/charts.js?v=1.2.20"></script>
+  <script src="js/exporter.js?v=1.2.20"></script>
+  <script src="js/main.js?v=1.2.20"></script>
 </body>
 </html>
