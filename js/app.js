@@ -4,8 +4,15 @@
   const PLAY_SVG = '<svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="margin-left:2px;"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
   const STOP_SVG = '<svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>';
 
+  const detectBrowserLang = () => {
+    try {
+      const l = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
+      return /^es\b/i.test(l) ? 'es' : 'en';
+    } catch { return 'en'; }
+  };
+
   const state = {
-    lang: 'es',
+    lang: detectBrowserLang(),
     theme: (localStorage.getItem('np_theme') === 'light' ? 'light' : 'dark'),
     layout: (localStorage.getItem('np_layout') === 'mobile' ? 'mobile' : 'desktop'),
     online: false,
