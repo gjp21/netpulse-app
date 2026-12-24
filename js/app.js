@@ -1028,6 +1028,17 @@
       return { g: 'D', col: isLt ? '#ea580c' : '#fb923c', lbl: es ? 'Débil' : 'Weak' };
     };
 
+    const roomIconBadge = (name) => {
+      const n = String(name || '').toLowerCase();
+      if (/sala|living/.test(n)) return '<span class="room-ico-pill ri-cyan"><svg class="ico ico-xs" width="13" height="13" viewBox="0 0 24 24" fill="rgba(56,189,248,0.24)" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="12" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="19" x2="12" y2="21"/></svg></span>';
+      if (/master|principal/.test(n)) return '<span class="room-ico-pill ri-violet"><svg class="ico ico-xs" width="13" height="13" viewBox="0 0 24 24" fill="rgba(167,139,250,0.26)" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>';
+      if (/oficina|office|estudio|desk/.test(n)) return '<span class="room-ico-pill ri-green"><svg class="ico ico-xs" width="13" height="13" viewBox="0 0 24 24" fill="rgba(52,211,153,0.24)" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg></span>';
+      if (/cocina|kitchen/.test(n)) return '<span class="room-ico-pill ri-amber"><svg class="ico ico-xs" width="13" height="13" viewBox="0 0 24 24" fill="rgba(251,191,36,0.24)" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1" fill="none"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/></svg></span>';
+      if (/cuarto|bed|room|habit/.test(n)) return '<span class="room-ico-pill ri-pink"><svg class="ico ico-xs" width="13" height="13" viewBox="0 0 24 24" fill="rgba(244,114,182,0.24)" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22" fill="none"/></svg></span>';
+      if (/patio|garaje|garage|parking|balc/.test(n)) return '<span class="room-ico-pill ri-orange"><svg class="ico ico-xs" width="13" height="13" viewBox="0 0 24 24" fill="rgba(251,146,60,0.28)" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg></span>';
+      return `<span class="room-ico-pill ri-cyan">${ICONS.pin}</span>`;
+    };
+
     if (sumEl) {
       if (list.length >= 2) {
         const sorted = [...list].sort((a, b) => (b.downloadMbps || 0) - (a.downloadMbps || 0));
@@ -1041,7 +1052,7 @@
         const rankHtml = sorted.map((r) => {
           const rm = gradeForRoom(r);
           const wPct = Math.max(6, Math.min(100, Math.round(((r.downloadMbps || 0) / rankScale) * 100)));
-          return `<div class="walk-rank-row"><span class="walk-rank-name">${r.room}</span><span class="walk-rank-track"><span class="walk-rank-fill" style="width:${wPct}%;background:${rm.col};"></span></span><span class="walk-rank-val mono">${r.downloadMbps}M</span></div>`;
+          return `<div class="walk-rank-row"><span class="walk-rank-name" style="display:inline-flex;align-items:center;gap:7px;">${roomIconBadge(r.room)}<span style="overflow:hidden;text-overflow:ellipsis;">${r.room}</span></span><span class="walk-rank-track"><span class="walk-rank-fill" style="width:${wPct}%;background:${rm.col};"></span></span><span class="walk-rank-val mono">${r.downloadMbps}M</span></div>`;
         }).join('');
         sumEl.style.display = 'flex';
         sumEl.innerHTML = `
@@ -1079,7 +1090,7 @@
       return `
         <div class="walk-room-card">
           <div class="walk-rc-top">
-            <div class="walk-rc-title">${sigBarsHtml(m.g, m.col)}<span>${r.room}</span></div>
+            <div class="walk-rc-title">${roomIconBadge(r.room)}<span>${r.room}</span>${sigBarsHtml(m.g, m.col)}</div>
             <div class="walk-rc-right">
               <span class="cat-score-pill" style="background:${bgPill};border-color:${m.col}66;color:${m.col};"><strong>${m.g}</strong> · ${m.lbl}</span>
               <button class="walk-rc-del" data-del-room="${idx}" type="button" title="${es ? 'Quitar' : 'Remove'}">×</button>
