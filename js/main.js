@@ -162,6 +162,7 @@
     const provNames = { cloudflare: 'Cloudflare', mlab: 'M-Lab (Google)', fastly: 'Fastly CDN', multi: 'Cloudflare + M-Lab' };
     liveWaveSamples = [];
     liveWavePhase = 'ping';
+    $('liveTelemetryCard').classList.toggle('mode-stability', !!state.stabilityRunning);
     $('liveTelemetryCard').style.display = 'flex';
     $('view-home').classList.add('has-results');
     $('ltProviderChip').innerHTML = `${providerIconSvg(providerKey)}<span>${provNames[providerKey] || providerKey}</span>`;
@@ -1403,7 +1404,10 @@
     // Only reveal final Score Card once Speedtest actually completed AND we are not mid-scan!
     const hasCompleteResult = !state.running && !!state.speed;
     $('view-home').classList.toggle('has-results', hasCompleteResult || state.running);
-    if (!state.running) $('liveTelemetryCard').style.display = 'none';
+    if (!state.running) {
+      $('liveTelemetryCard').classList.remove('mode-stability');
+      $('liveTelemetryCard').style.display = 'none';
+    }
 
     $('resultSummaryCard').style.display = hasCompleteResult ? 'flex' : 'none';
     $('accTechSummary').style.display = hasCompleteResult ? 'block' : 'none';
