@@ -643,9 +643,7 @@
         state.providerRuns[pKey] = entry;
         state.runHistory = [entry, ...(state.runHistory || [])].slice(0, 10);
         // Auto-open full-width Performance Breakdown on Desktop (>=920px) or whenever Compare mode ran!
-        if (window.innerWidth >= 920 || lockedProvider === 'multi' || (state.speed.comparison && state.speed.comparison.length >= 2)) {
-          $('accTechSummary').open = true;
-        }
+        $('accTechSummary').open = true;
       }
       renderAll();
       // Hide progress bar & return orb ring to clean idle once Network Summary takes over
