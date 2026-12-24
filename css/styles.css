@@ -1557,9 +1557,20 @@ html[data-theme="light"] .stab-pill-btn:hover:not(:disabled) { background: #ddd6
 .walk-header-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
 .walk-header-actions { display: flex; align-items: center; gap: 8px; }
 .walk-sub { margin: 2px 0 0; font-size: 12.5px; color: var(--text-dim); }
-.room-grid-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 0; }
-@media (max-width: 900px) { .room-grid-7 { grid-template-columns: repeat(4, 1fr); } }
-@media (max-width: 560px) { .room-grid-7 { grid-template-columns: repeat(3, 1fr); } }
+.room-grid-7 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-bottom: 0; }
+.room-grid-7 .opt-tile { padding: 0 8px; white-space: nowrap; overflow: hidden; }
+@media (max-width: 900px) { .room-grid-7 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+  .room-grid-7 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .walk-header-actions { width: 100%; }
+  .walk-measure-btn { flex: 1; }
+}
+html[data-layout="mobile"] .room-grid-7 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+html[data-layout="mobile"] .walk-header-actions { width: 100%; }
+html[data-layout="mobile"] .walk-measure-btn { flex: 1; }
+html[data-layout="mobile"] .walk-cards-grid { grid-template-columns: 1fr !important; }
+html[data-layout="mobile"] .stab-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+html[data-layout="mobile"] .lt-stage { grid-template-columns: 1fr !important; gap: 12px; }
 .opt-tile-custom { border-style: dashed; }
 .walk-custom-row { margin-top: 10px; }
 .walk-room-input {
