@@ -1720,7 +1720,12 @@
     $('roiBadge').innerHTML = `
       <span class="verdict-left"><span class="dot-ind ${roiDotCls}"></span>${ICONS.plan}<span>${shortRoi}</span></span>
       <span class="pill info pill-ico">${ICONS.award}<span>${es ? 'Ideal' : 'Ideal'}: ${roi.idealTier}–500M</span></span>`;
-    $('roiExplainText').textContent = `${roi.headline}. ${roi.explanation}`;
+    const ispModeHint = roi.ispType === '5g'
+      ? (es ? 'Modo 5G Home activo: la velocidad varía en hora pico (QCI 9) y los consejos desactivan QoS automático.' : '5G Home mode active: speeds vary during peak hours (QCI 9) and tips disable auto-QoS.')
+      : (roi.ispType === 'starlink'
+        ? (es ? 'Modo Starlink activo: latencia satelital variable (~25–60 ms).' : 'Starlink mode active: variable satellite latency (~25–60 ms).')
+        : (es ? 'Modo Fiber / Cable activo: velocidad estable 24/7 y consejos optimizados con QoS/SQM.' : 'Fiber / Cable mode active: steady 24/7 throughput and QoS/SQM-ready tips.'));
+    $('roiExplainText').textContent = `${roi.headline}. ${roi.explanation} ${ispModeHint}`;
     const wallLbl = roi.walls === 'concrete' ? (es ? 'Hormigón' : 'Concrete') : 'Drywall';
     if ($('inIspSearch')) {
       $('inIspSearch').placeholder = es
