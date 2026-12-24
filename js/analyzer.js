@@ -478,6 +478,103 @@ window.NetPulseAnalyzer = (function () {
       }
     }
 
+    // 30s Stability Test findings (Web + Local)
+    if (state.stability) {
+      const st = state.stability;
+      if (st.lossPct > 0 || st.jitterMs > 20 || st.maxMs > 180) {
+        dos.push({
+          priority: st.lossPct >= 2 || st.jitterMs > 30 ? 'high' : 'med',
+          title: es
+            ? `Inestabilidad en prueba de 30s (Jitter ±${st.jitterMs} ms · Pérdida ${st.lossPct}%)`
+            : `Instability in 30s test (Jitter ±${st.jitterMs} ms · Loss ${st.lossPct}%)`,
+          desc: es
+            ? `Tu ping promedio fue ${st.avgMs} ms pero tuvo picos hasta ${st.maxMs} ms${st.lossPct > 0 ? ` y ${st.lossPct}% de cortes` : ''}. Esto causa congelamientos en videollamadas y lag en juegos aunque la descarga parezca buena.`
+            : `Average ping was ${st.avgMs} ms with spikes up to ${st.maxMs} ms${st.lossPct > 0 ? ` and ${st.lossPct}% packet loss` : ''}. This causes video call freezes and gaming stutter even when download speed looks fine.`,
+          action: es
+            ? '1) Pausa subidas en la nube (OneDrive, iCloud, Dropbox) o apps de VPN/Threat Protection en segundo plano. 2) Si usas Wi-Fi, confirma que estás en 5 GHz (no 2.4 GHz). 3) En 5G Home Internet, prueba mover el módem cerca de una ventana mirando hacia la torre.'
+            : '1) Pause background cloud uploads (OneDrive, iCloud, Dropbox) or VPN/Threat Protection filters. 2) Confirm you are on 5 GHz Wi-Fi (not 2.4 GHz). 3) On 5G Home Internet, place the gateway near a window facing the cell tower.',
+        });
+      }
+    }
+
+    // Room Walk Test coverage gap findings (Web + Local)
+    if (state.roomTests && state.roomTests.length >= 2) {
+      const sortedR = [...state.roomTests].sort((a, b) => (b.downloadMbps || 0) - (a.downloadMbps || 0));
+      const bestR = sortedR[0];
+      const worstR = sortedR[sortedR.length - 1];
+      const dropPct = bestR.downloadMbps > 0 ? Math.round(((bestR.downloadMbps - worstR.downloadMbps) / bestR.downloadMbps) * 100) : 0;
+      if (dropPct >= 40) {
+        dos.push({
+          priority: dropPct >= 60 ? 'high' : 'med',
+          title: es
+            ? `Zona débil detectada en ${worstR.room} (-${dropPct}% vs ${bestR.room})`
+            : `Weak Wi-Fi zone detected in ${worstR.room} (-${dropPct}% vs ${bestR.room})`,
+          desc: es
+            ? `En ${bestR.room} mediste ${bestR.downloadMbps} Mbps, pero en ${worstR.room} bajó a ${worstR.downloadMbps} Mbps. Esto confirma pérdida de señal por distancia o paredes.`
+            : `${bestR.room} reached ${bestR.downloadMbps} Mbps, while ${worstR.room} dropped to ${worstR.downloadMbps} Mbps due to distance or walls.`,
+          action: es
+            ? `1) Coloca un nodo Mesh a mitad de camino entre tu router principal y ${worstR.room} (no dentro de la zona muerta). 2) Fija (Bind) los equipos estacionarios de ${worstR.room} a ese nodo más cercano. 3) Nunca uses repetidores baratos sin backhaul dedicado.`
+            : `1) Place a Mesh node halfway between your main router and ${worstR.room} (not inside the dead zone). 2) Bind stationary devices in ${worstR.room} to that nearest node. 3) Avoid cheap single-band repeaters without dedicated backhaul.`,
+        });
+      }
+    }
+
+    // 5G Home Internet (T-Mobile / Verizon) real-world playbook (Web + Local)
+    if (roi.ispType === '5g') {
+      dos.push({
+        priority: 'med',
+        title: es ? 'Optimización clave para 5G Home Internet (MTU 1420, sin Wi-Fi doble ni QoS)' : 'Essential 5G Home Internet tuning (MTU 1420, no double Wi-Fi, no auto-QoS)',
+        desc: es
+          ? 'En 5G Home Internet (como T-Mobile G4SE o Verizon), dejar el Wi-Fi del módem encendido choca con tu Mesh, el MTU 1500 fragmenta paquetes (464XLAT usa 1420) y las horas pico (5–10 PM) bajan prioridad (QCI 9).'
+          : 'On 5G Home Internet (T-Mobile G4SE / Verizon), leaving the gateway Wi-Fi on interferes with your Mesh, MTU 1500 fragments 464XLAT packets (1420 is optimal), and evening peak hours (5–10 PM) deprioritize traffic (QCI 9).',
+        action: es
+          ? '1) Apaga el Wi-Fi del módem ISP (en T-Mobile usa la app HINT Control) para que solo transmita tu Mesh. 2) En tu router fija WAN MTU = 1420, DNS = 1.1.1.1 / 8.8.8.8 y deja QoS automático apagado. 3) Si notas pausas de 5–10s al abrir apps, desactiva IPv6 Passthrough.'
+          : '1) Turn OFF the ISP gateway Wi-Fi (use HINT Control app on T-Mobile) so only your Mesh broadcasts. 2) Set router WAN MTU = 1420, DNS = 1.1.1.1 / 8.8.8.8, and keep auto-QoS OFF. 3) If apps pause 5–10s on load, disable IPv6 Passthrough.',
+      });
+    }
+
+    // Smart Home / IoT & Philips Hue Zigbee Coexistence (Web + Local when >= 12 smart devices)
+    if ((Number(profile.smartDevices) || 0) >= 12) {
+      dos.push({
+        priority: 'low',
+        title: es ? 'Optimiza 2.4 GHz para Smart Home, Philips Hue, A/Cs y abanicos Wi-Fi' : 'Optimize 2.4 GHz for Smart Home, Philips Hue, A/Cs & smart fans',
+        desc: es
+          ? 'Los equipos IoT (switches Philips Hue Zigbee, abanicos Hunter, aires Midea/AirMax, cerraduras Yale y cámaras) sufren cortes cuando 2.4 GHz usa 40 MHz, canal 11 solapado con Zigbee o Airtime Fairness.'
+          : 'IoT gear (Philips Hue Zigbee switches, smart ceiling fans, A/Cs, Yale locks, and cameras) drop commands when 2.4 GHz uses 40 MHz, overlaps Zigbee on Ch 11, or runs Airtime Fairness.',
+        action: es
+          ? '1) En tu router 2.4 GHz: fija Canal 1, ancho 20 MHz, WPA2-AES, Airtime Fairness OFF, Roaming Assistant 2.4G OFF y DTIM = 3 (protege baterías de cámaras y smart locks). 2) En Philips Hue cambia el canal Zigbee a 20 (mayor potencia y cero choque con Wi-Fi Canal 1). 3) Fija (Bind) equipos fijos (TVs, abanicos, A/Cs, horno) y deja libres los móviles (celulares, Roombas, Switch).'
+          : '1) On router 2.4 GHz: lock Channel 1, 20 MHz width, WPA2-AES, Airtime Fairness OFF, 2.4G Roaming Assistant OFF, and DTIM = 3 (protects battery locks/cameras). 2) Set Philips Hue Zigbee channel to 20 (stronger TX power & zero overlap with Wi-Fi Ch 1). 3) Bind stationary gear (TVs, fans, A/Cs) and leave movable gear (phones, Roombas, Switch) unbound.',
+      });
+    }
+
+    // Concrete / Mesh Backhaul DFS Radar guidance (Web + Local)
+    if (roi.walls === 'concrete') {
+      dos.push({
+        priority: 'low',
+        title: es ? 'Paredes de hormigón + Mesh: fija el Backhaul en UNII-3 (Canal 149/80 sin DFS)' : 'Concrete walls + Mesh: pin Backhaul to non-DFS UNII-3 (Channel 149/80)',
+        desc: es
+          ? 'Los canales DFS (52–144) sufren desconexiones por radar y bajan potencia. Fijar el enlace Mesh (5 GHz-2) en Canal 149 a 80 MHz da máxima potencia legal y atraviesa mucho mejor el concreto.'
+          : 'DFS channels (52–144) drop when radar is detected and run lower TX power. Pinning Mesh backhaul (5 GHz-2) to Channel 149 at 80 MHz delivers maximum legal power through concrete.',
+        action: es
+          ? '1) En tu router Mesh → Wireless → 5 GHz-2 (Backhaul) → desactiva Auto DFS y fija Canal 149 a 80 MHz. 2) En concreto, Wi-Fi 6 (5 GHz) rinde mejor que 6 GHz a través de paredes.'
+          : '1) In your Mesh router → Wireless → 5 GHz-2 (Backhaul) → disable Auto DFS and set Channel 149 at 80 MHz. 2) Through concrete, Wi-Fi 6 (5 GHz) holds stronger range than 6 GHz.',
+      });
+    }
+
+    // High idle ping or low speed in Web mode -> practical background upload / VPN check
+    if (state.speed && !state.online && ((spd.idlePingMs || 0) > 65 || (spd.downloadMbps || 999) < 55)) {
+      dos.push({
+        priority: 'med',
+        title: es ? 'Revisa subidas en segundo plano (OneDrive / iCloud) y filtros VPN' : 'Check background uploads (OneDrive / iCloud) & VPN traffic filters',
+        desc: es
+          ? `Mediste ${spd.downloadMbps} Mbps y ${spd.idlePingMs} ms de ping. Una subida silenciosa de fotos/backups o un filtro VPN (como Threat Protection activo aunque el VPN esté desconectado) satura la subida y dispara la latencia.`
+          : `Measured ${spd.downloadMbps} Mbps and ${spd.idlePingMs} ms ping. A silent cloud backup upload or VPN filter (like Threat Protection running while disconnected) saturates upload and spikes latency.`,
+        action: es
+          ? '1) Pausa OneDrive / iCloud / Google Drive por 1 minuto y vuelve a medir. 2) Desactiva Threat Protection o cierra tu app de VPN temporalmente. 3) Corre NetPulse Studio Local en PC/Mac para detectar automáticamente qué app está frenando tu red.'
+          : '1) Pause OneDrive / iCloud / Google Drive for 1 minute and re-test. 2) Disable Threat Protection or quit your VPN app briefly. 3) Run NetPulse Studio Local on PC/Mac to auto-detect background apps and Wi-Fi/Bluetooth conflicts.',
+      });
+    }
+
     // Stationary devices rule
     const stationaryCount = dev.devices ? dev.devices.filter((d) => d.stationaryCandidate).length : 0;
     if (stationaryCount >= 3) {
