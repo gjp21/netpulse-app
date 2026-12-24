@@ -1015,14 +1015,17 @@
     }
 
     const isLt = state.theme === 'light';
-    const maxDown = Math.max(...list.map((r) => r.downloadMbps || 0), 10);
+    const maxDown = Math.max(...list.map((r) => r.downloadMbps || 0), 100);
+    // Absolute, independent room grade (never shifts retroactively when other rooms are measured!)
     const gradeForRoom = (r) => {
-      const pct = (r.downloadMbps || 0) / Math.max(25, Math.min(planDown || 300, maxDown));
-      if (r.downloadMbps >= 120 || pct >= 0.8) return { g: 'A', col: isLt ? '#059669' : '#34d399', lbl: es ? 'Excelente' : 'Great' };
-      if (r.downloadMbps >= 60 || pct >= 0.55) return { g: 'B', col: isLt ? '#0d9488' : '#2dd4bf', lbl: es ? 'Buena' : 'Good' };
-      if (r.downloadMbps >= 30 || pct >= 0.35) return { g: 'C', col: isLt ? '#d97706' : '#fbbf24', lbl: es ? 'Media' : 'Fair' };
-      if (r.downloadMbps >= 15) return { g: 'D', col: isLt ? '#ea580c' : '#fb923c', lbl: es ? 'Débil' : 'Weak' };
-      return { g: 'F', col: isLt ? '#dc2626' : '#f87171', lbl: es ? 'Crítica' : 'Poor' };
+      const down = r.downloadMbps || 0;
+      const ping = r.idlePingMs ?? 40;
+      const bloatF = String(r.bufferbloatGrade || '').startsWith('F');
+      if (down < 12 || ping > 400) return { g: 'F', col: isLt ? '#dc2626' : '#f87171', lbl: es ? 'Crítica' : 'Poor' };
+      if (down >= 120 && ping <= 65 && !bloatF) return { g: 'A', col: isLt ? '#059669' : '#34d399', lbl: es ? 'Excelente' : 'Great' };
+      if (down >= 60 && ping <= 95 && !bloatF) return { g: 'B', col: isLt ? '#0d9488' : '#2dd4bf', lbl: es ? 'Buena' : 'Good' };
+      if (down >= 25 && ping <= 160) return { g: 'C', col: isLt ? '#d97706' : '#fbbf24', lbl: es ? 'Media' : 'Fair' };
+      return { g: 'D', col: isLt ? '#ea580c' : '#fb923c', lbl: es ? 'Débil' : 'Weak' };
     };
 
     if (sumEl) {
