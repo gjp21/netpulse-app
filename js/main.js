@@ -1922,7 +1922,10 @@
       try {
         const res = await window.NetPulseBrowserProbes.runBrowserSpeedtest(true, state.speedProvider, onWalkStage);
         const dev = window.NetPulseBrowserProbes.detectDeviceInfo();
-        state.roomTests.push({ room, notes, device: dev.osLabel, downloadMbps: res.downloadMbps, uploadMbps: res.uploadMbps, idlePingMs: res.idlePingMs, bufferbloatDeltaMs: res.bufferbloatDeltaMs, bufferbloatGrade: res.bufferbloatGrade });
+        const roomEntry = { room, notes, device: dev.osLabel, downloadMbps: res.downloadMbps, uploadMbps: res.uploadMbps, idlePingMs: res.idlePingMs, bufferbloatDeltaMs: res.bufferbloatDeltaMs, bufferbloatGrade: res.bufferbloatGrade };
+        const existIdx = state.roomTests.findIndex((x) => (x.room || '').trim().toLowerCase() === room.toLowerCase());
+        if (existIdx >= 0) state.roomTests[existIdx] = roomEntry;
+        else state.roomTests.push(roomEntry);
         if (!state.speed) state.speed = res;
         if (pctEl) pctEl.textContent = '100%';
         if (fillEl) fillEl.style.width = '100%';
