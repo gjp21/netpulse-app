@@ -361,16 +361,58 @@
 
   function applyTranslations() {
     const t = T();
+    const es = state.lang === 'es';
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       const k = el.getAttribute('data-i18n');
       if (t[k]) el.textContent = t[k];
     });
     if (state.running) {
-      $('orbLabel').textContent = state.lang === 'es' ? 'DETENER' : 'STOP';
+      $('orbLabel').textContent = es ? 'DETENER' : 'STOP';
       $('orbSub').style.display = 'none';
     }
-    $('langEs').classList.toggle('active', state.lang === 'es');
-    $('langEn').classList.toggle('active', state.lang === 'en');
+    // Translate Room chips & active input value seamlessly when switching ES <-> EN
+    const curRoomVal = $('inWalkRoom') ? $('inWalkRoom').value.trim() : '';
+    document.querySelectorAll('#roomChips .opt-tile').forEach((ch) => {
+      const rEs = ch.getAttribute('data-room-es');
+      const rEn = ch.getAttribute('data-room-en');
+      const lEs = ch.getAttribute('data-lbl-es');
+      const lEn = ch.getAttribute('data-lbl-en');
+      const targetRoom = es ? rEs : rEn;
+      const targetLbl = es ? lEs : lEn;
+      if (targetRoom) ch.setAttribute('data-room', targetRoom);
+      const sp = ch.querySelector('.room-chip-lbl');
+      if (sp && targetLbl) sp.textContent = targetLbl;
+      if ($('inWalkRoom') && (curRoomVal === rEs || curRoomVal === rEn)) {
+        $('inWalkRoom').value = targetRoom;
+      }
+    });
+    if ($('histHintText')) {
+      $('histHintText').textContent = es
+        ? 'Toca cualquier prueba para ver su resumen y detalle técnico.'
+        : 'Tap any test to view its summary and technical breakdown.';
+    }
+    if ($('btnClearHistory')) $('btnClearHistory').textContent = es ? 'Limpiar historial' : 'Clear history';
+    if ($('guideModalTitle')) $('guideModalTitle').textContent = es ? 'Guía Rápida' : 'Quick Guide';
+    if ($('guideRows')) {
+      const rows = es
+        ? [
+            ['INICIAR', 'Mide tu red, puntuación y estabilidad en ~15 seg'],
+            ['Cuartos', 'Camina por la casa para detectar zonas débiles'],
+            ['Plan', 'Compara tu plan ISP y recomendación Wi-Fi 6 / 7'],
+            ['Consejos', 'Toca cualquier tarjeta para ver el detalle paso a paso'],
+            ['Avanzado', 'Exportar PDF, reporte para IA (.md) y datos técnicos'],
+          ]
+        : [
+            ['START', 'Measures your speed, score, and stability in ~15s'],
+            ['Rooms', 'Walk around your home to spot weak Wi-Fi zones'],
+            ['Plan', 'Check ISP plan value and Wi-Fi 6 / 7 advice'],
+            ['Tips', 'Tap any card for clear step-by-step fixes'],
+            ['Advanced', 'Export PDF, AI report (.md), and pro diagnostics'],
+          ];
+      $('guideRows').innerHTML = rows.map((r, i) => `<div class="guide-row"><span class="guide-num">${i + 1}</span><div><strong>${r[0]}</strong><div class="card-sub">${r[1]}</div></div></div>`).join('');
+    }
+    $('langEs').classList.toggle('active', es);
+    $('langEn').classList.toggle('active', !es);
     syncProviderUI();
     updateStatusHeader();
     renderAll();
