@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="NetPulse" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="icon.svg?v=1.2.7" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="icon.svg?v=1.2.7" />
+  <link rel="icon" href="icon.svg?v=1.2.8" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg?v=1.2.8" />
   <title>NetPulse</title>
   <!-- Purge any legacy Service Worker caches immediately so CSS/HTML never mismatch -->
   <script>
@@ -30,7 +30,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="css/netpulse.css?v=1.2.7" />
+  <link rel="stylesheet" href="css/netpulse.css?v=1.2.8" />
 </head>
 <body>
   <!-- Slim Modern Header -->
@@ -391,7 +391,7 @@
     </section>
 
     <!-- ======================================================
-         VIEW 2: CLEAN VISUAL ROOM WALK TEST
+         VIEW 2: CLEAN VISUAL ROOM WALK TEST (CONSOLIDATED)
          ====================================================== -->
     <section id="view-walk" class="view">
       <div class="card walk-hero-card">
@@ -400,16 +400,22 @@
             <span class="card-ico-badge cib-orange"><svg class="ico ico-sm" width="15" height="15" viewBox="0 0 24 24" fill="rgba(251,146,60,0.22)" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3" fill="var(--surface)"/></svg></span>
             <div>
               <h2 data-i18n="walkTitle">Prueba Wi-Fi por Cuartos</h2>
-              <p id="walkSubtitle" class="walk-sub">Camina a cada cuarto, selecciónalo y toca Medir para encontrar puntos débiles.</p>
+              <p id="walkSubtitle" class="walk-sub">Elige el cuarto y toca Medir para comparar cobertura.</p>
             </div>
           </div>
-          <button id="btnClearWalk" class="btn btn-ghost btn-sm" type="button" style="display:none;">
-            <svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
-            <span data-i18n="walkClear">Limpiar</span>
-          </button>
+          <div class="walk-header-actions">
+            <button id="btnClearWalk" class="btn btn-ghost btn-sm" type="button" style="display:none;">
+              <svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+              <span data-i18n="walkClear">Limpiar</span>
+            </button>
+            <button id="btnRunWalk" class="btn btn-primary btn-sm walk-measure-btn" type="button">
+              <svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span id="btnRunWalkLbl">Medir Sala</span>
+            </button>
+          </div>
         </div>
 
-        <div class="room-grid room-grid-6" id="roomChips">
+        <div class="room-grid room-grid-7" id="roomChips">
           <button class="opt-tile active" data-room="Sala" data-room-es="Sala" data-room-en="Living Room" data-lbl-es="Sala" data-lbl-en="Living" type="button">
             <span class="room-ico-pill ri-cyan"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="rgba(56,189,248,0.24)" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="12" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="19" x2="12" y2="21"/></svg></span>
             <span class="room-chip-lbl">Sala</span>
@@ -434,15 +440,14 @@
             <span class="room-ico-pill ri-orange"><svg class="ico ico-sm" width="14" height="14" viewBox="0 0 24 24" fill="rgba(251,146,60,0.28)" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg></span>
             <span class="room-chip-lbl">Patio</span>
           </button>
+          <button class="opt-tile opt-tile-custom" id="btnCustomRoomChip" data-custom="1" type="button">
+            <span class="room-chip-lbl" id="customRoomChipLbl">+ Otro</span>
+          </button>
         </div>
 
-        <div class="walk-action-bar">
+        <div id="walkCustomRow" class="walk-custom-row" style="display:none;">
           <input id="inWalkRoom" class="walk-room-input" value="Sala" aria-label="Room name" placeholder="Nombre del cuarto..." />
           <input id="inWalkNotes" type="hidden" value="" />
-          <button id="btnRunWalk" class="btn btn-primary walk-measure-btn" type="button">
-            <svg class="ico ico-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-            <span data-i18n="walkBtn">Medir este cuarto</span>
-          </button>
         </div>
         <div id="walkLiveBox" class="walk-live-box" style="display:none;">
           <div class="walk-live-head">
@@ -452,7 +457,7 @@
           </div>
           <div class="progress-track"><div id="walkProgressFill" class="progress-fill" style="width:0%;"></div></div>
         </div>
-        <div id="walkStatus" class="walk-status-line"></div>
+        <div id="walkStatus" class="walk-status-line" style="display:none;"></div>
       </div>
 
       <div id="walkSummaryBanner" class="card walk-summary-banner" style="display:none;"></div>
@@ -889,12 +894,12 @@
     <button id="npToastClose" class="np-toast-x" type="button" aria-label="Close">×</button>
   </div>
 
-  <script src="js/i18n.js?v=1.2.7"></script>
-  <script src="js/glossary.js?v=1.2.7"></script>
-  <script src="js/browser-probes.js?v=1.2.7"></script>
-  <script src="js/analyzer.js?v=1.2.7"></script>
-  <script src="js/charts.js?v=1.2.7"></script>
-  <script src="js/exporter.js?v=1.2.7"></script>
-  <script src="js/main.js?v=1.2.7"></script>
+  <script src="js/i18n.js?v=1.2.8"></script>
+  <script src="js/glossary.js?v=1.2.8"></script>
+  <script src="js/browser-probes.js?v=1.2.8"></script>
+  <script src="js/analyzer.js?v=1.2.8"></script>
+  <script src="js/charts.js?v=1.2.8"></script>
+  <script src="js/exporter.js?v=1.2.8"></script>
+  <script src="js/main.js?v=1.2.8"></script>
 </body>
 </html>

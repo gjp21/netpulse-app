@@ -386,6 +386,11 @@
         $('inWalkRoom').value = targetRoom;
       }
     });
+    if ($('customRoomChipLbl')) $('customRoomChipLbl').textContent = es ? '+ Otro' : '+ Custom';
+    if ($('btnRunWalkLbl') && !$('btnRunWalk').disabled) {
+      const cur = ($('inWalkRoom') ? $('inWalkRoom').value.trim() : '') || (es ? 'Sala' : 'Living Room');
+      $('btnRunWalkLbl').textContent = es ? `Medir ${cur}` : `Measure ${cur}`;
+    }
     if ($('histHintText')) {
       $('histHintText').textContent = es
         ? 'Toca cualquier prueba para ver su resumen y detalle técnico.'
@@ -1516,6 +1521,11 @@
     const hist = state.runHistory || [];
     $('accRunHistory').style.display = (!state.running && hist.length > 0) ? 'block' : 'none';
     $('runHistorySummary').textContent = es ? `Historial de pruebas recientes (${hist.length})` : `Recent test history (${hist.length})`;
+    if ($('customRoomChipLbl')) $('customRoomChipLbl').textContent = es ? '+ Otro' : '+ Custom';
+    if ($('btnRunWalkLbl') && !$('btnRunWalk').disabled) {
+      const cur = ($('inWalkRoom') ? $('inWalkRoom').value.trim() : '') || (es ? 'Sala' : 'Living Room');
+      $('btnRunWalkLbl').textContent = es ? `Medir ${cur}` : `Measure ${cur}`;
+    }
     if ($('histHintText')) {
       $('histHintText').textContent = es
         ? 'Toca cualquier prueba para cargar su resumen y detalle técnico.'
@@ -1843,14 +1853,29 @@
       });
     });
 
-    // Symmetrical 3x2 Room Grid
+    // Consolidated Room Chips (+ optional Custom inline input)
+    const syncWalkBtnLabel = () => {
+      const es = state.lang === 'es';
+      const cur = ($('inWalkRoom') ? $('inWalkRoom').value.trim() : '') || (es ? 'Sala' : 'Living Room');
+      if ($('btnRunWalkLbl') && !$('btnRunWalk').disabled) {
+        $('btnRunWalkLbl').textContent = es ? `Medir ${cur}` : `Measure ${cur}`;
+      }
+    };
     document.querySelectorAll('#roomChips .opt-tile').forEach((ch) => {
       ch.addEventListener('click', () => {
         document.querySelectorAll('#roomChips .opt-tile').forEach((c) => c.classList.remove('active'));
         ch.classList.add('active');
-        $('inWalkRoom').value = ch.getAttribute('data-room');
+        if (ch.getAttribute('data-custom') === '1') {
+          if ($('walkCustomRow')) $('walkCustomRow').style.display = 'block';
+          if ($('inWalkRoom')) { $('inWalkRoom').value = ''; $('inWalkRoom').focus(); }
+        } else {
+          if ($('walkCustomRow')) $('walkCustomRow').style.display = 'none';
+          $('inWalkRoom').value = ch.getAttribute('data-room') || '';
+        }
+        syncWalkBtnLabel();
       });
     });
+    if ($('inWalkRoom')) $('inWalkRoom').addEventListener('input', syncWalkBtnLabel);
     $('btnRunWalk').addEventListener('click', async () => {
       const es = state.lang === 'es';
       const room = ($('inWalkRoom').value || 'Sala').trim();
