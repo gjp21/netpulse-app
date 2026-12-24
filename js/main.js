@@ -1773,19 +1773,65 @@
       });
     });
     $('btnRunWalk').addEventListener('click', async () => {
+      const es = state.lang === 'es';
       const room = ($('inWalkRoom').value || 'Sala').trim();
       const notes = ($('inWalkNotes').value || '').trim();
-      $('btnRunWalk').disabled = true;
-      $('walkStatus').textContent = `${room}...`;
+      const btn = $('btnRunWalk');
+      const btnLbl = btn.querySelector('span');
+      const origLbl = btnLbl ? btnLbl.textContent : '';
+      const liveBox = $('walkLiveBox');
+      const stageEl = $('walkLiveStage');
+      const metricEl = $('walkLiveMetric');
+      const pctEl = $('walkLivePct');
+      const fillEl = $('walkProgressFill');
+
+      btn.disabled = true;
+      if (btnLbl) btnLbl.textContent = es ? 'Midiendo...' : 'Measuring...';
+      $('walkStatus').textContent = '';
+      if (liveBox) liveBox.style.display = 'flex';
+      if (stageEl) stageEl.textContent = es ? `Conectando en ${room}...` : `Connecting in ${room}...`;
+      if (metricEl) metricEl.textContent = '';
+      if (pctEl) pctEl.textContent = '8%';
+      if (fillEl) fillEl.style.width = '8%';
+
+      const onWalkStage = (stage, pct, live) => {
+        const p = Math.max(8, Math.min(98, Math.round(pct || 10)));
+        if (pctEl) pctEl.textContent = `${p}%`;
+        if (fillEl) fillEl.style.width = `${p}%`;
+        const d = live || {};
+        if (stage === 'ping') {
+          if (stageEl) stageEl.textContent = es ? `${room} · Midiendo latencia...` : `${room} · Measuring latency...`;
+          if (metricEl && d.pingMs != null) metricEl.textContent = `${d.pingMs} ms`;
+        } else if (stage === 'download') {
+          if (stageEl) stageEl.textContent = es ? `${room} · Midiendo descarga...` : `${room} · Measuring download...`;
+          const v = d.liveMbps ?? d.downMbps;
+          if (metricEl && v > 0) metricEl.textContent = `↓ ${v} Mbps`;
+        } else if (stage === 'upload') {
+          if (stageEl) stageEl.textContent = es ? `${room} · Midiendo subida...` : `${room} · Measuring upload...`;
+          const v = d.liveMbps ?? d.upMbps;
+          if (metricEl && v > 0) metricEl.textContent = `↑ ${v} Mbps`;
+        } else if (stage === 'scoring') {
+          if (stageEl) stageEl.textContent = es ? `${room} · Finalizando...` : `${room} · Finishing...`;
+        }
+      };
+
       try {
-        const res = await window.NetPulseBrowserProbes.runBrowserSpeedtest(true, state.speedProvider);
+        const res = await window.NetPulseBrowserProbes.runBrowserSpeedtest(true, state.speedProvider, onWalkStage);
         const dev = window.NetPulseBrowserProbes.detectDeviceInfo();
         state.roomTests.push({ room, notes, device: dev.osLabel, downloadMbps: res.downloadMbps, uploadMbps: res.uploadMbps, idlePingMs: res.idlePingMs, bufferbloatDeltaMs: res.bufferbloatDeltaMs, bufferbloatGrade: res.bufferbloatGrade });
         if (!state.speed) state.speed = res;
-        $('walkStatus').textContent = `${room}: ${res.downloadMbps}↓ / ${res.uploadMbps}↑ Mbps (${res.bufferbloatGrade})`;
+        if (pctEl) pctEl.textContent = '100%';
+        if (fillEl) fillEl.style.width = '100%';
+        $('walkStatus').textContent = es
+          ? `✓ ${room} medido: ${res.downloadMbps}↓ / ${res.uploadMbps}↑ Mbps · ${res.idlePingMs ?? '-'} ms (Bloat ${res.bufferbloatGrade})`
+          : `✓ ${room} measured: ${res.downloadMbps}↓ / ${res.uploadMbps}↑ Mbps · ${res.idlePingMs ?? '-'} ms (Bloat ${res.bufferbloatGrade})`;
         renderAll();
       } catch (e) { $('walkStatus').textContent = `Error: ${e.message}`; }
-      finally { $('btnRunWalk').disabled = false; }
+      finally {
+        btn.disabled = false;
+        if (btnLbl) btnLbl.textContent = origLbl || T().walkBtn;
+        if (liveBox) liveBox.style.display = 'none';
+      }
     });
     $('btnClearWalk').addEventListener('click', () => { state.roomTests = []; $('walkStatus').textContent = ''; renderAll(); });
 
